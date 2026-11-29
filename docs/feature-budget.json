@@ -2,7 +2,7 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "e8e0a2f00df7985454d35c525ff1d6c384ecedff",
+  "snapshot_main_sha": "3df16a52083c57751c77b11625fcffee133714aa",
   "max_opened_prs_per_feature": 5,
   "active_feature_id": "PACKAGING-01",
   "features": [
@@ -1217,12 +1217,13 @@
       "status": "ACTIVE",
       "prs": [
         347,
-        348
+        348,
+        349
       ],
-      "summary": "#348 initial head failed CPack TGZ due to missing package description. Same-PR correction adds description; local substitute fixture TGZ generated with expected five entries, actual repo CI pending. All assertions retained, 2/5, no redistribution or release.",
-      "last_merged_pr": 347,
-      "last_merge_sha": "e8e0a2f00df7985454d35c525ff1d6c384ecedff",
-      "tested_head_sha": "e35292c379a19ef4b825e5e03225c52c42b698dd"
+      "summary": "#349 initial head 13/14 jobs PASS; Clang C17 Release failed strict NEEDED cmp. Correct same PR: narrow libc/libm oracle with actual names and libc6 package-file mapping, negative controls; all payload and refusal tests retained; CI pending; 3/5, no release.",
+      "last_merged_pr": 348,
+      "last_merge_sha": "3df16a52083c57751c77b11625fcffee133714aa",
+      "tested_head_sha": "330d1260a1b39d11d62af4ced68172de5b2a9e85"
     },
     {
       "id": "RELEASE-PIPELINE-01",

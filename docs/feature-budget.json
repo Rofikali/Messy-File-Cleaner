@@ -1201,7 +1201,8 @@
       "status": "ACTIVE",
       "prs": [
         338,
-        343
+        343,
+        344
       ],
       "summary": "#343 merged: 13/13 returned jobs PASS. Third evidence-only candidate records local image identity, ELF metadata/hash and runtime installed package list/hash. CI pending; ownership/license/import/redistribution/release blocked.",
       "last_merged_pr": 343,

@@ -30,7 +30,9 @@
         "require_code_owner_review": false,
         "require_last_push_approval": false,
         "required_approving_review_count": 0,
-        "required_review_thread_resolution": true
+        "required_review_thread_resolution": true,
+        "require_extra_approval_for_unattributed_changes": true,
+        "required_reviewers": []
       }
     },
     {
@@ -42,6 +44,9 @@
             "context": "Five-PR feature delivery contract"
           },
           {
+            "context": "build-and-test (11, Debug)"
+          },
+          {
             "context": "build-and-test (11, Release)"
           },
           {
@@ -51,12 +56,31 @@
             "context": "build-and-test (17, Release)"
           },
           {
+            "context": "build-and-test (23, Debug)"
+          },
+          {
             "context": "build-and-test (23, Release)"
           },
           {
             "context": "docker-build-and-smoke"
+          },
+          {
+            "context": "C11 build and tests"
+          },
+          {
+            "context": "C17 build and tests"
+          },
+          {
+            "context": "C23 build and tests"
+          },
+          {
+            "context": "Build Ubuntu development and production images"
+          },
+          {
+            "context": "Makefile safety and validation targets"
           }
-        ]
+        ],
+        "do_not_enforce_on_create": false
       }
     }
   ]

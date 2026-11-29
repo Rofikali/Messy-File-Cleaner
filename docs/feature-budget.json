@@ -2,9 +2,9 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "2c1c4410f97f5dbd0ed5552b9088324b0303e9f5",
+  "snapshot_main_sha": "ce3a00569ad27bf8c1ef202db6f3820c53b2ca50",
   "max_opened_prs_per_feature": 5,
-  "active_feature_id": "REL-01",
+  "active_feature_id": "OWNER-DECISION-01",
   "features": [
     {
       "id": "PERF-01",
@@ -1265,7 +1265,7 @@
     {
       "id": "REL-01",
       "title": "Manual acceptance and authorized release",
-      "status": "ACTIVE",
+      "status": "PARTIAL",
       "prs": [
         373,
         374,
@@ -1273,10 +1273,10 @@
         376,
         377
       ],
-      "summary": "#376 merged 13/13 PR PASS; native verifier and negative controls PASS; observed libc.so.6 / GLIBC_2.34 highest requirement; integrated initially pending. Final candidate operator Ubuntu amd64 acceptance runner and CI rehearsal; PR #377 opened (5/5). No sixth REL-01 PR. Public release remains BLOCKED pending independent host, rights/license, trust/admin and exact publication GO.",
-      "last_merged_pr": 376,
-      "last_merge_sha": "2c1c4410f97f5dbd0ed5552b9088324b0303e9f5",
-      "tested_head_sha": "bb49395a36c21d2dc5584b5e563a723bf161ccba"
+      "summary": "Closed PARTIAL 5/5: #377 merged; 13/13 exact PR and 13/13 integrated-main PASS; native archive/verifier and Ubuntu host rehearsal PASS, independent acceptance NOT_RUN. No sixth PR. Publication BLOCKED pending rights/license, trusted artifact, independent host, actual branch protection and exact scope GO.",
+      "last_merged_pr": 377,
+      "last_merge_sha": "ce3a00569ad27bf8c1ef202db6f3820c53b2ca50",
+      "tested_head_sha": "6f0a3284f9baa162d61c06273cf47c80643b848a"
     },
     {
       "id": "PRODUCTION-SDK-01",
@@ -1419,9 +1419,9 @@
     {
       "id": "OWNER-DECISION-01",
       "title": "Cross-feature release owner decision and acceptance hold",
-      "status": "PLANNED",
+      "status": "ACTIVE",
       "prs": [],
-      "summary": "Owner-approved native preview preparation active under REL-01; legal/rights/admin decisions pending, restore hold after preparation exhausted. No license or publication grant."
+      "summary": "Governance-only release acceptance hold; REL-01 PARTIAL 5/5 exhausted. Owner imported ruleset but duplicate-name save blocked at screenshot; live six contexts; verify admin save before marking resolved. Obtain independent host, actual rights/notice/legal, publisher trust and final exact-version/asset GO. No new implementation PR or publication."
     }
   ]
 }

@@ -1220,7 +1220,7 @@
         348,
         349
       ],
-      "summary": "#348 merged: 14/14 jobs PASS, C17 Release 112 passed/2 skipped/5 disabled; archive PASS. Third local-only CPack DEB AMD64 Release metadata/payload/refusal; CI pending; no redistribution/release.",
+      "summary": "#349 initial head 13/14 jobs PASS; Clang C17 Release failed strict NEEDED cmp. Correct same PR: narrow libc/libm oracle with actual names and libc6 package-file mapping, negative controls; all payload and refusal tests retained; CI pending; 3/5, no release.",
       "last_merged_pr": 348,
       "last_merge_sha": "3df16a52083c57751c77b11625fcffee133714aa",
       "tested_head_sha": "330d1260a1b39d11d62af4ced68172de5b2a9e85"

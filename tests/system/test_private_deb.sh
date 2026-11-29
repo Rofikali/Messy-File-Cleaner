@@ -22,8 +22,34 @@ readelf -hW "$built_binary" > "$root/elf-header"
 grep -q 'Machine:.*X86-64' "$root/elf-header"
 readelf -dW "$built_binary" > "$root/elf-dynamic"
 sed -n 's/.*(NEEDED).*\[\([^]]*\)\].*/\1/p' "$root/elf-dynamic" > "$root/needed"
-printf 'libc.so.6\n' > "$root/expected-needed"
-cmp "$root/expected-needed" "$root/needed"
+# GCC may omit unused -lm, whereas Clang may retain it. Both SONAMEs
+# must map to libc6 on this Debian-family AMD64 test host.
+echo 'Direct ELF NEEDED entries:'
+cat "$root/needed"
+validate_needed() {
+  awk '$0=="libc.so.6" {c++; next}
+       $0=="libm.so.6" {m++; next}
+       {bad=1}
+       END {exit (bad || c!=1 || m>1)}' "$1"
+}
+# Positive and negative controls for the narrow dependency oracle.
+printf 'libc.so.6\n' > "$root/needed-control"
+validate_needed "$root/needed-control"
+printf 'libm.so.6\nlibc.so.6\n' > "$root/needed-control"
+validate_needed "$root/needed-control"
+for invalid in 'libm.so.6' 'libc.so.6\nlibssl.so.3' 'libc.so.6\nlibc.so.6' 'libc.so.6\nlibm.so.6\nlibm.so.6'; do
+  printf '%b\n' "$invalid" > "$root/needed-control"
+  if validate_needed "$root/needed-control"; then
+    echo "Dependency oracle accepted invalid control" >&2
+    exit 1
+  fi
+done
+validate_needed "$root/needed"
+dpkg-query -L libc6:amd64 > "$root/libc6-files"
+while IFS= read -r soname; do
+  awk -F / -v name="$soname" '$NF==name {found=1} END {exit !found}' "$root/libc6-files"
+done < "$root/needed"
+echo 'Direct dependency names matched installed libc6:amd64 package file list.'
 export FC_PACKAGE_STAGE="$root/stage" FC_PACKAGE_OUT="$root/out" FC_PACKAGE_VERSION="$version"
 cat > "$root/CPackConfig.cmake" <<'CPACK'
 set(CPACK_GENERATOR "DEB")

@@ -1251,7 +1251,8 @@
         357,
         358,
         359,
-        360
+        360,
+        361
       ],
       "summary": "#360 merged: 13/13 jobs PASS, C17 Release 113 passed/2 skipped/5 disabled; blocked policy/eight controls and local OCI evidence PASS. Fifth candidate checks exact existing Docker workflow settings and seven negative mutations; CI pending; close PARTIAL after merge, no sixth PR or release.",
       "last_merged_pr": 360,

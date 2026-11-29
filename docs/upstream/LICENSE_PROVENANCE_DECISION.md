@@ -1,5 +1,7 @@
 # LICENSE-01 — Licensing and provenance decision packet
 
+**Owner commercial-direction evaluation (2026-11-29):** [Decision and acceptance gates](../OWNER_COMMERCIAL_AND_LICENSE_DIRECTION.md). Owner continuation on 2026-11-29 authorizes documenting and evaluating the commercial direction: keep the current preview C engine under existing no-redistribution-approval restrictions; evaluate Apache-2.0 only for independently owned future SDK code, subject to rights, provenance, compatibility and qualified legal review; evaluate paid support/integrations and proprietary products as hypotheses; prefer Linux/POSIX API study and independently implemented, measured hypotheses over unauthorized kernel source copying. This is not a license selection/grant, release GO, SDK/FFI implementation authorization, destructive activation, external import, pricing decision, or spend authority. OWNER-DECISION-01 remains a governance-only hold; no reset of any feature budget.
+
 **Status: PROPOSED / NOT CLEARED FOR REDISTRIBUTION.** Baseline main `a5c845c0cb934cafcde50021f17ac9cc6b204079`, inspected 2026-11-28. No license selected or granted, code import, dependency, tag, package publication, or release authorization. FS-01B-FIX and REL-01 remain blocked.
 
 ## Observed baseline and inventory limits

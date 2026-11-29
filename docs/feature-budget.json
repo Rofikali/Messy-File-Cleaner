@@ -1410,7 +1410,7 @@
       "title": "Cross-feature release owner decision and acceptance hold",
       "status": "ACTIVE",
       "prs": [],
-      "summary": "Governance-only selector hold after verified CI incident closure. No automatic implementation PR; obtain explicit scoped owner decisions and missing acceptance evidence. No budget reset, release or spend."
+      "summary": "Governance-only hold; owner approved documenting/evaluating commercial direction (not license grant): current C engine restrictions retained; independently owned future SDK Apache-2.0 evaluation, support/integration hypotheses and Linux/POSIX evidence-led research. See docs/OWNER_COMMERCIAL_AND_LICENSE_DIRECTION.md. Obtain scoped owner decisions, rights/legal and manual acceptance evidence before further implementation; no budget reset, release or spend."
     }
   ]
 }

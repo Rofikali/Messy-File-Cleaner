@@ -2,7 +2,7 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "fb0866ed7abf91b1778a43484fd99de718a4379e",
+  "snapshot_main_sha": "0a6927907d5881ebce435d9d10525b0cfdd8c029",
   "max_opened_prs_per_feature": 5,
   "active_feature_id": "GHCR-01",
   "features": [
@@ -1250,12 +1250,13 @@
       "prs": [
         357,
         358,
-        359
+        359,
+        360
       ],
-      "summary": "#359 initial Docker job failed after archive checksum PASS; Docker 29.4.2 containerd Id is index, not config. Same-PR correction authenticates index/manifest/config and stored layer digests plus DiffIDs, adds diagnostics, corrects active image-id nomenclature; CI pending; 3/5 no publication.",
-      "last_merged_pr": 358,
-      "last_merge_sha": "fb0866ed7abf91b1778a43484fd99de718a4379e",
-      "tested_head_sha": "4a198396dc6f9cf4ffa54c6d996b00c95f3cff03"
+      "summary": "#359 merged: 13/13 jobs PASS, C17 Release 113 passed/2 skipped/5 disabled; corrected Docker index chain, five layers, archive digest/reload/security PASS. Fourth candidate validates local-only publication policy with eight negative controls; account billing and visibility unverified, CI pending, no publication.",
+      "last_merged_pr": 359,
+      "last_merge_sha": "0a6927907d5881ebce435d9d10525b0cfdd8c029",
+      "tested_head_sha": "39e9bcf9766bc0379b8a9971da9aeb49542a4344"
     },
     {
       "id": "REL-01",

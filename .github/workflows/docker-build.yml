@@ -26,6 +26,12 @@ jobs:
           git diff --quiet HEAD --
           echo "local_candidate_checkout=$revision"
 
+      - name: Verify local-only GHCR policy
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/tests/check_ghcr_local_policy.sh docs/security/ghcr-publication-policy.json
+
       - name: Build and load runtime image
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:

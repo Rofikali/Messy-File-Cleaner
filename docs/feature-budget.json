@@ -1233,7 +1233,8 @@
       "status": "ACTIVE",
       "prs": [
         352,
-        353
+        353,
+        354
       ],
       "summary": "#353 merged: 14/14 jobs PASS, C17 Release 113 passed/2 skipped/5 disabled; all packaging tests PASS. Third scoped SPDX JSON inventory from actual image, executable, package/notice metadata; CI pending; not certified or published.",
       "last_merged_pr": 353,

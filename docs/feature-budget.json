@@ -1231,7 +1231,9 @@
       "id": "RELEASE-PIPELINE-01",
       "title": "Versioned release build and supply-chain provenance",
       "status": "ACTIVE",
-      "prs": [],
+      "prs": [
+        352
+      ],
       "summary": "First unpublished checksum candidate for actual private TGZ and DEB; modified/missing controls, original recheck; candidate CI pending. No tag, upload, registry push, signature or release."
     },
     {

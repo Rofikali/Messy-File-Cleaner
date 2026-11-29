@@ -1232,7 +1232,8 @@
       "title": "Versioned release build and supply-chain provenance",
       "status": "ACTIVE",
       "prs": [
-        352
+        352,
+        353
       ],
       "summary": "#352 merged: 13/13 returned jobs PASS; C17 Release 113 passed/2 skipped/5 disabled; all packaging tests PASS. Second private build identity observation, Git when available, binary/package hashes; CI pending; no signing or release.",
       "last_merged_pr": 352,

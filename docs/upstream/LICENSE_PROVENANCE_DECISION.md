@@ -37,3 +37,7 @@ Sources: [GitHub licensing guidance](https://docs.github.com/en/repositories/man
 ## Runtime evidence collection candidate
 
 See [preview inventory](PREVIEW_SOURCE_PROVENANCE_INVENTORY.md#unpublished-runtime-evidence-candidate). No license decision or clearance; exact-head observations pending.
+
+## Copyright record evidence follow-up
+
+See [preview inventory](PREVIEW_SOURCE_PROVENANCE_INVENTORY.md#runtime-copyright-evidence-candidate). Evidence only; no license text installed, owner selection, legal clearance or redistribution.

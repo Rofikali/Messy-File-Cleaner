@@ -66,6 +66,40 @@ jobs:
           sha256sum "$evidence/installed-packages" | cut -d ' ' -f 1
           echo 'Installed runtime package records (package/version/architecture):'
           cat "$evidence/installed-packages"
+          # Enumerate the installed package copyright paths inside the same
+          # immutable local image. Missing records are evidence gaps, not PASS.
+          # Feed exactly the package inventory already observed in this job.
+          docker run --rm -i --network none --read-only --cap-drop ALL \
+            --security-opt no-new-privileges --entrypoint /bin/sh "$image_id" -eu -c '
+              export LC_ALL=C
+              while IFS="$(printf "\t")" read -r pkg version arch; do
+                case "$pkg" in
+                  ""|*[!a-z0-9+.:~-]*) echo "Invalid package identity" >&2; exit 1 ;;
+                esac
+                name=${pkg%%:*}
+                path="/usr/share/doc/$name/copyright"
+                if [ -f "$path" ] && [ -r "$path" ] && [ -s "$path" ]; then
+                  resolved=$(readlink -f -- "$path")
+                  case "$resolved" in
+                    /usr/share/doc/*) ;;
+                    *) printf "%s\t%s\t%s\tOUTSIDE_DOC_TREE\t-\t-\n" "$pkg" "$version" "$arch"; continue ;;
+                  esac
+                  digest=$(sha256sum -- "$resolved")
+                  digest=${digest%% *}
+                  printf "%s\t%s\t%s\tPRESENT\t%s\t%s\n" "$pkg" "$version" "$arch" "$resolved" "$digest"
+                else
+                  printf "%s\t%s\t%s\tMISSING_OR_UNREADABLE\t-\t-\n" "$pkg" "$version" "$arch"
+                fi
+              done
+            ' < "$evidence/installed-packages" > "$evidence/package-notices"
+          cut -f1-3 "$evidence/package-notices" > "$evidence/notice-identities"
+          cmp "$evidence/installed-packages" "$evidence/notice-identities"
+          awk -F '\t' 'NF != 6 {exit 1} $4 == "PRESENT" && (length($6) != 64 || $6 !~ /^[0-9a-f]+$/) {exit 1} $4 != "PRESENT" && $4 != "MISSING_OR_UNREADABLE" && $4 != "OUTSIDE_DOC_TREE" {exit 1}' "$evidence/package-notices"
+          echo 'Package copyright metadata (package/version/architecture/status/path/SHA-256):'
+          cat "$evidence/package-notices"
+          awk -F '\t' '{n[$4]++} END {printf "notice_present=%d notice_missing_or_unreadable=%d notice_outside_doc_tree=%d\n", n["PRESENT"], n["MISSING_OR_UNREADABLE"], n["OUTSIDE_DOC_TREE"]}' "$evidence/package-notices"
+          printf 'notice_inventory_sha256='
+          sha256sum "$evidence/package-notices" | cut -d ' ' -f 1
           echo 'Evidence only: no license clearance, SBOM certification or publication.'
 
       - name: Verify safe dry-run and destructive refusal in isolated directories

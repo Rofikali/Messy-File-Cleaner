@@ -150,7 +150,7 @@
 
 | Lane | ID / budget / status | Concrete deliverable | What is NOT proven |
 | --- | --- | --- | --- |
-| **NOW — native preview version preparation** | **REL-01 (first candidate)** | Numeric 0.1.0, alpha.1, private metadata and regression checks; [preview acceptance](docs/quality/FIRST_NATIVE_PREVIEW_RELEASE_PLAN.md) | Public release BLOCKED; candidate CI, rights, admin protection, independent host safety and trusted artifacts outstanding |
+| **NOW — native preview version preparation** | **REL-01 (1/5; PR #373)** | Numeric 0.1.0, alpha.1, private metadata and regression checks; [preview acceptance](docs/quality/FIRST_NATIVE_PREVIEW_RELEASE_PLAN.md) | Public release BLOCKED; candidate CI, rights, admin protection, independent host safety and trusted artifacts outstanding |
 | **CLOSED — PARTIAL** | **CI-RECONCILIATION-01 (5/5; #366 merged)** | 13/13 PR and integrated-main PASS; repository full-13 policy verified | P0 administrative rule update still required; actual six of thirteen, no sixth PR |
 | **CLOSED — PARTIAL** | **GHCR-01 (5/5; #361 merged)** | Local-only OCI evidence; 13/13 PR and 13/13 integrated-main jobs PASS | No sixth PR; actual registry, legal and release approval unverified |
 | **PARTIAL** | **TIMERFD-DEADLINE-EVAL-01 (3/5; #336 merged)** | Three reference tests PASS; close early | Existing poll retained; production DEFER; integrated-main CI NOT VERIFIED |

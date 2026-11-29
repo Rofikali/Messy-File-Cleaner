@@ -1266,8 +1266,10 @@
       "id": "REL-01",
       "title": "Manual acceptance and authorized release",
       "status": "ACTIVE",
-      "prs": [],
-      "summary": "Unpublished native preview version consistency candidate: CMake numeric 0.1.0, alpha.1, private version record and CTest; first PR number pending reconciliation. Public release BLOCKED; no destructive activation, DEB/GHCR/SDK/FFI distribution. Existing private evidence and five-PR limits retained."
+      "prs": [
+        373
+      ],
+      "summary": "Unpublished native preview version consistency candidate: CMake numeric 0.1.0, alpha.1, private version record and CTest; PR #373 opened (1/5). Public release BLOCKED; no destructive activation, DEB/GHCR/SDK/FFI distribution. Existing private evidence and five-PR limits retained."
     },
     {
       "id": "PRODUCTION-SDK-01",

@@ -83,6 +83,14 @@ else()
 endif()
 
 if(BUILD_TESTING)
+  # PACKAGING-01: test only a private, disposable install prefix.
+  add_test(NAME packaging_private_install
+    COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tests/system/test_private_install.sh"
+      "${CMAKE_COMMAND}" "${CMAKE_CURRENT_BINARY_DIR}"
+      "$<TARGET_FILE:${PROJECT_NAME}>" "${CMAKE_CURRENT_SOURCE_DIR}/configs/default.conf"
+      "$<CONFIG>")
+  set_tests_properties(packaging_private_install PROPERTIES TIMEOUT 30)
+
   # Inspect the actual executable, not just the source list or an optimized
   # unreachable branch. A missing symbol table is a failure, not evidence.
   add_test(NAME fs01b_preview_binary_boundary

@@ -1,5 +1,7 @@
 # CI/CD, Makefile and Evidence Operations
 
+**Owner directive — full merge gate and ordered release roadmap (2026-11-29):** #365 merged at `c719e6fde44ad4f8b41d15adf52cd9c0dc239a4f`, exact head `7748916f68972e2ce439b4b3fefe59ffda47a097`; 13/13 PR and 13/13 integrated-main jobs PASS. Ubuntu now runs on every main-target PR. Live ruleset 27873400 still requires six contexts; checked-in target JSON now specifies all 13. Effective GitHub enforcement is ADMIN_UPDATE_PENDING until owner/admin edits the existing ruleset and read-back proves all 13 contexts, zero approving reviews, resolved threads, strict up-to-date checks, PR requirement, deletion/non-fast-forward protections and no bypass. Every authorized agent/engineer must already refuse automated merge unless all 13 exact-head/latest-base jobs and applicable conditional security checks succeed; missing, stale, pending, cancelled, skipped or failed required jobs are not PASS. No human approval added for ordinary safe PRs; honest self-review is not independent acceptance. Conditional FCJ4 TSan remains scoped, not a universal required check. No settings write access available. This final CI-RECONCILIATION-01 candidate consumes the fifth slot for the actual checked-in policy correction; no sixth PR. Restore owner hold after validation and administrative disposition; no release, license grant, destructive activation, new dependencies, imports or authorized incremental spend.
+
 **Required-check eligibility correction (2026-11-29):** Owner requested full 13-job merge enforcement after #364 was merged while Ubuntu container and Makefile checks were still running. Active ruleset 27873400 currently requires six checks and zero approvals; no bypass actors. Ubuntu PR trigger has path filters; making its four jobs mandatory before removing that filter could block unaffected PRs indefinitely. This candidate makes Ubuntu run on every PR targeting main, retains push/main and manual dispatch, and changes no job commands, permissions, workflow pins, source, or release policy. Reopen existing CI-RECONCILIATION-01 for this actual governance defect within its remaining budget; OWNER-DECISION-01 returns to hold after incident closure. Only after successful candidate and integrated-main validation, import or edit the owner-controlled ruleset to add the seven missing check contexts. No administrative change claimed; no mandatory human approvals, bypass, external imports, destructive activation, release or authorized incremental spend.
 
 **Linux-native next research (2026-11-28):** #313 merged at `c3d0d9513a3dff49ecb03d26e6c14e44f3d81d8e`; exact-head 14/14 checks PASS, GCC C17 Release and Ubuntu C17 96 passed/1 skipped (97 registered), all four Inotify references PASS (not skipped); integrated-main 12/14 checks PASS, 2 pending at inspection; independent review unverified. WATCH-OVERFLOW-EVAL-01 (5/5; PR #314 open) adds deterministic close/register gap creation after actual overflow and requires rejection of old snapshot despite an empty new queue. Adoption decision: retain production fail-closed watcher; defer automatic recovery. No sixth PR, production recovery, dispatch, source import, spend, release or FS-01B closure. CI pending. [Hypotheses and evidence](upstream/LINUX_NEXT_HYPOTHESES.md).
@@ -176,3 +178,21 @@ PR #224 same-PR repair: keep the anchored CTest selector and all flags on one YA
 
 
 PR #247 same-PR correction: both cache_layout_reference and cpu_opt_reference selectors must remain on single lines with complete anchored regex and shell quotes. Earlier exact head returned seven passing jobs but no CMake workflow; corrected-head matrix mandatory. No check removed or bypassed.
+
+## Full merge gate — exact baseline contexts
+
+- `Five-PR feature delivery contract`
+- `build-and-test (11, Debug)`
+- `build-and-test (11, Release)`
+- `build-and-test (17, Debug)`
+- `build-and-test (17, Release)`
+- `build-and-test (23, Debug)`
+- `build-and-test (23, Release)`
+- `docker-build-and-smoke`
+- `C11 build and tests`
+- `C17 build and tests`
+- `C23 build and tests`
+- `Build Ubuntu development and production images`
+- `Makefile safety and validation targets`
+
+Read back [existing ruleset](https://github.com/Rofikali/Messy-File-Cleaner/rules/27873400) after owner/admin edits. Preserve no bypass, strict checks, no deletion or force push, zero required approvals and resolved threads. The checked-in JSON does not install itself. Verify all contexts on exact head and latest base, applicable conditional TSan/security, then record integrated-main evidence. A check job passing with individual capability skips is not proof those skipped cases passed; record them. Never use a skipped required job as merge evidence. No new workflow or runner minutes assumed from config alone; actual costs unverified.

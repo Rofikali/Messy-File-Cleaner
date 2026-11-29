@@ -2,7 +2,7 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "e500ec6d5042b5b1c537ce5adfe8c319527b6d65",
+  "snapshot_main_sha": "c719e6fde44ad4f8b41d15adf52cd9c0dc239a4f",
   "max_opened_prs_per_feature": 5,
   "active_feature_id": "CI-RECONCILIATION-01",
   "features": [
@@ -1174,12 +1174,13 @@
         298,
         299,
         362,
-        365
+        365,
+        366
       ],
-      "summary": "Closed PARTIAL 3/5: #362 merged; 13/13 PR and 13/13 integrated-main jobs PASS; ten stub cases PASS both; real Docker index retry recovery and container runtime PASS. Actual download-only retry branch stub-verified; permanent network recovery, independent review, FCJ4 TSan and manual acceptance unverified. No further polishing or release. New observed early-merge/required-check eligibility defect after #364; PR #365 opened (4/5). Ubuntu main-target PR trigger corrected; ruleset update requires owner/admin after validation.",
-      "last_merged_pr": 362,
-      "last_merge_sha": "b71b3a56c86346456750872733b2b55a3185ca2a",
-      "tested_head_sha": "95513826449d74f9157c6e012f6dcacdb40e88ca"
+      "summary": "#365 merged; 13/13 PR and integrated-main jobs PASS; Ubuntu unconditional main PR trigger. Final fifth candidate synchronizes checked-in ruleset to all 13 and documents agent fail-closed merge and ordered roadmap. PR #366 opened (5/5). Live ruleset still six; owner/admin update and read-back required. No sixth PR, no release or spend.",
+      "last_merged_pr": 365,
+      "last_merge_sha": "c719e6fde44ad4f8b41d15adf52cd9c0dc239a4f",
+      "tested_head_sha": "7748916f68972e2ce439b4b3fefe59ffda47a097"
     },
     {
       "id": "FS-01B-FIX",

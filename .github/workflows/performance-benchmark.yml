@@ -13,21 +13,6 @@ on:
         type: number
         default: 15
         required: true
-      move_files:
-        description: Files per real-move benchmark run
-        type: number
-        default: 500
-        required: true
-      move_runs:
-        description: Measured real-move repetitions
-        type: number
-        default: 5
-        required: true
-      move_bytes_per_file:
-        description: Fixture payload size in bytes
-        type: number
-        default: 1024
-        required: true
   push:
     branches: ["main"]
     paths:
@@ -48,9 +33,6 @@ jobs:
     env:
       SCAN_FILES: ${{ inputs.scan_files || 5000 }}
       SCAN_RUNS: ${{ inputs.scan_runs || 15 }}
-      MOVE_FILES: ${{ inputs.move_files || 500 }}
-      MOVE_RUNS: ${{ inputs.move_runs || 5 }}
-      MOVE_BYTES: ${{ inputs.move_bytes_per_file || 1024 }}
     steps:
       - name: Check out source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -96,20 +78,9 @@ jobs:
               --output "benchmark-results/scan-workers-$worker_count"
           done
 
-      - name: Benchmark real moves across worker counts
+      - name: Verify preview refusal instead of measuring real moves
         shell: bash
-        run: |
-          set -euo pipefail
-          for worker_count in 1 2 4 8; do
-            python3 tests/performance/benchmark_moves.py \
-              --binary build/benchmark/file-cleaner \
-              --config configs/default.conf \
-              --files "$MOVE_FILES" \
-              --bytes-per-file "$MOVE_BYTES" \
-              --runs "$MOVE_RUNS" \
-              --workers "$worker_count" \
-              --output "benchmark-results/move-workers-$worker_count"
-          done
+        run: bash scripts/tests/check_preview_benchmark_refusal.sh build/benchmark/file-cleaner configs/default.conf benchmark-results/preview-safety.txt
 
       - name: Upload benchmark results
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

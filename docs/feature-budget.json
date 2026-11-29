@@ -1268,9 +1268,10 @@
       "status": "ACTIVE",
       "prs": [
         373,
-        374
+        374,
+        375
       ],
-      "summary": "#374 merged; PR 13/13, integrated main 14/14 PASS incl explicit preview refusal performance oracle. Third candidate exact-source local native archive builder and temporary Ubuntu C17 CI verification; third PR number pending reconciliation. No public binary upload; release BLOCKED pending independent manual safety, rights, trusted artifacts, admin protection and exact GO.",
+      "summary": "#374 merged; PR 13/13, integrated main 14/14 PASS incl explicit preview refusal performance oracle. Third candidate exact-source local native archive builder and temporary Ubuntu C17 CI verification; PR #375 opened (3/5). No public binary upload; release BLOCKED pending independent manual safety, rights, trusted artifacts, admin protection and exact GO.",
       "last_merged_pr": 374,
       "last_merge_sha": "74d806788ce19a7e595cfd5e344175ea28f60d98",
       "tested_head_sha": "72252b12ccc39202ab17cb5fd68a0f9c2f57cff5"

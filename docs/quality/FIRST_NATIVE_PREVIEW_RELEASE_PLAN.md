@@ -1,0 +1,51 @@
+# First native preview release — owner-approved preparation scope
+
+Baseline `db62e5d6e162344cb3caea795d5d8d82f252b76d`, 29 November 2026. **PREPARATION APPROVED / PUBLICATION NO GO.** Owner explicitly approved narrowing the first release and keeping destructive operations disabled, postponing GHCR, production SDK and Rust FFI. No license selection, tag, draft on GitHub, publication, spend, or safety waiver. Existing REL-01 remains BLOCKED, OWNER-DECISION-01 ACTIVE governance-only; no sixth PR for exhausted features.
+
+## Scope and proposed version
+
+- Native Linux amd64 CLI only; Ubuntu 24.04 first manual acceptance target, non-root, disposable regular files. No claim of broad filesystem or distribution support.
+- Candidate label v0.1.0-alpha.1; not assigned/published. CMake currently declares numeric VERSION 1.0.0. Proposed numeric build version 0.1.0, separately record alpha.1 release suffix; inspect all downstream CPack, identity and test expectations before any version change. CMake VERSION accepts numeric components, not a SemVer suffix. Exact version/commit and assets require separate release GO.
+- Initial proposed asset: native executable/config TGZ, exact SHA256SUMS, scoped artifact-specific SBOM and provenance/verification material, applicable notices and source obligations. GitHub generated source archives also require review of the entire tagged tree, including test/research code. Private CI archives are deleted, not approved release assets.
+- No DEB distribution, GHCR push, public .a/.so, production SDK/FFI, destructive execution, recovery or automated moves. Preview refusal must remain technically enforced, not a documentation-only restriction.
+
+## Evidence and acceptance checklist
+
+| Gate | Current state | Required evidence |
+| --- | --- | --- |
+| Baseline | #370 merged; 13/13 PR and integrated-main jobs PASS | Reverify exact candidate commit and all applicable jobs |
+| Main branch | Live ruleset six of 13, admin write unavailable | Owner edits existing ruleset, verifies 13, zero approvals and no bypass |
+| Ownership and license | RIGHTS-01/02 owner-attested, RIGHTS-03 partial, RIGHTS-04 evaluation approved | Actual source/rights and notice review; qualified counsel and explicit scoped license decision |
+| Preview boundary | Existing CI private install/archive/refusal PASS | Independent supported-host disposable fixture acceptance, preservation and refusal; no destructive authorization |
+| Version | CMake 1.0.0 vs proposed alpha | Numeric/suffix mapping, exact artifact identity and reviewed change if needed |
+| Artifact integrity | Private checksum/ephemeral signature evidence | Retained exact native artifact, actual dependency map, notice/SBOM, publisher trust and independent verification |
+| Release decision | REL-01 BLOCKED | Owner exact version, commit, audience, artifact list and applicable gate evidence, then explicit publication GO |
+| Publication tooling | Release endpoint empty; no release-write connector action | Owner GitHub UI or separately authorized appropriate tool; no automatic tag |
+
+## Manual host acceptance (unexecuted recipe)
+
+On a clean disposable Ubuntu 24.04 amd64 environment, as non-root, with GCC, CMake, GNU binutils and existing test prerequisites installed, use a trusted checkout of the exact candidate commit. Do not point the program at personal data or run as root. Record actual OS/kernel, architecture, filesystem type, compiler, CMake and candidate SHA. Build in a fresh private directory with the normal C17 Release configuration and BUILD_TESTING enabled. Run the existing focused CTest oracles; this recipe is not a substitute for separate independent clean-target execution.
+
+```sh
+git rev-parse HEAD
+uname -srmo
+cat /etc/os-release
+id -u
+gcc --version
+cmake --version
+cmake -S . -B build-preview-review -DCMAKE_BUILD_TYPE=Release -DFC_C_STANDARD=17 -DBUILD_TESTING=ON
+cmake --build build-preview-review --parallel
+ctest --test-dir build-preview-review --output-on-failure -R '^(fs01b_preview_binary_boundary|packaging_private_install|packaging_private_archive)$'
+```
+
+Use a new checkout/build directory and disposable fixture only; do not reuse an existing build with unknown state. Existing private install and archive tests check exact contents and bytes, dry_run_moves=1, destructive refusal exit 1 and exact refusal message, preserved source and empty work directory. Independent operator must record actual results, environment, hashes, source bytes/path/inode and output preservation before/after, unsupported cases, and any skips. Failed/missing/skipped acceptance is not PASS. No sudo, source retirement or real-user file tests. Local checkout attempt in this review failed: Could not resolve host github.com; GCC/CMake available, Docker unavailable. No local or independent manual acceptance claimed.
+
+## Draft release notes (not published)
+
+**v0.1.0-alpha.1 — Developer Preview (proposed)**
+
+Early preview of the native C file organization engine for supported Linux amd64 environments. Reports prospective organization in dry-run mode only. Destructive operations are intentionally refused. No production data migration, automatic moves/deletion, crash recovery, package repository, container publication or supported SDK. Use disposable fixtures, keep backups and review output. No production reliability, universal safety, performance or compatibility guarantee. Final release text must reflect actual accepted host, version, checksum, known limitations, license and support contact; do not publish placeholders.
+
+## Stop and handoff
+
+Do not create a tag or public GitHub release merely to activate its UI. Actual repository is public, but no published releases returned. A pre-release is still distribution. Draft-only planning is not an actual GitHub draft. Preserve the 13-check agent gate and no-spend boundary. Review [owner rights register](../upstream/OWNER_RIGHTS_DECISION_REGISTER.md), [release dossier](RELEASE_OWNER_DECISION_DOSSIER.md), [roadmap](../RELEASE_PACKAGING_DISTRIBUTION_ROADMAP.md) and [live selector](../../next.md). Candidate CI pending; no changes to runtime or workflow. Revert docs-only change if scope rejected.

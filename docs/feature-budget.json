@@ -1187,7 +1187,8 @@
         337,
         339,
         340,
-        341
+        341,
+        342
       ],
       "summary": "#341 merged: 13/13 returned jobs PASS; C17 Release 109 passed/2 skipped/5 disabled. Final candidate excludes legacy mover/journal from preview executable; binary oracle pending. Close PARTIAL after verification; no sixth PR, no release.",
       "last_merged_pr": 341,

@@ -82,7 +82,7 @@
 
 | Lane | ID / budget / status | Concrete deliverable | What is NOT proven |
 | --- | --- | --- | --- |
-| **NOW — final candidate** | **FS-01B-FIX (5/5; candidate PR pending registration)** | Exclude legacy mover/journal from preview executable; linked-symbol oracle | Exact-head CI/manual acceptance pending; no sixth PR; release blocked |
+| **NOW — final candidate** | **FS-01B-FIX (5/5; PR #342 draft)** | Exclude legacy mover/journal from preview executable; linked-symbol oracle | Exact-head CI/manual acceptance pending; no sixth PR; release blocked |
 | **PARTIAL** | **TIMERFD-DEADLINE-EVAL-01 (3/5; #336 merged)** | Three reference tests PASS; close early | Existing poll retained; production DEFER; integrated-main CI NOT VERIFIED |
 | **PARTIAL** | **EVENTFD-SATURATION-EVAL-01 (5/5; #333 merged)** | All scoped worker regressions PASS | Existing implementation retained; integrated-main CI NOT VERIFIED; no sixth PR |
 | **PARTIAL** | **PIDFD-LIFECYCLE-EVAL-01 (5/5; #328 merged)** | All five reference tests PASS | Production supervisor DEFER; integrated-main CI NOT VERIFIED; no sixth PR |

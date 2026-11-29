@@ -24,7 +24,7 @@ jobs:
           push: false
           tags: messy-file-cleaner:ci
 
-      - name: Verify safe dry-run and real move in isolated directories
+      - name: Verify safe dry-run and destructive refusal in isolated directories
         shell: bash
         run: |
           set -euo pipefail
@@ -51,10 +51,12 @@ jobs:
           test ! -e "$ROOT/output/Jpeg/dry-run.jpg"
 
           printf 'move fixture\n' > "$ROOT/input/execute.png"
-          # FS-01B-GUARD: a real mover must not retire entries from an
-          # other-writable source. The standalone CTest covers refusal;
-          # this positive Docker smoke now uses private, runner-owned dirs.
+          # Even private, runner-owned directories cannot prove same-UID authority.
           chmod 0700 "$ROOT/input" "$ROOT/output" "$ROOT/state"
+          printf 'uncertain journal\n' > "$ROOT/state/move.log"
+          cp "$ROOT/state/move.log" "$ROOT/journal.expected"
+          cp "$ROOT/input/execute.png" "$ROOT/source.expected"
+          rc=0
           docker run --rm \
             --user "$(id -u):$(id -g)" \
             --network none \
@@ -67,11 +69,12 @@ jobs:
             --mount "type=bind,src=$ROOT/state,dst=/output/journal" \
             --workdir /output \
             messy-file-cleaner:ci \
-            /input --config /app/configs/default.conf --once
-
-          test ! -e "$ROOT/input/execute.png"
-          test -f "$ROOT/output/Png/execute.png"
-          test -s "$ROOT/state/move.log"
+            /input --config /app/configs/default.conf --once > "$ROOT/refusal.log" 2>&1 || rc=$?
+          test "$rc" -eq 1
+          grep -Fxq 'FS-01B: destructive operations disabled; use --dry-run.' "$ROOT/refusal.log"
+          cmp "$ROOT/input/execute.png" "$ROOT/source.expected"
+          test ! -e "$ROOT/output/Png"
+          cmp "$ROOT/state/move.log" "$ROOT/journal.expected"
 
       - name: Verify Compose default and explicit execution modes with disposable files
         shell: bash
@@ -119,12 +122,16 @@ jobs:
           test ! -e output/Jpeg/dry-run.jpg
 
           printf 'compose explicit move fixture\n' > input/execute.png
-          # Preview above intentionally exercises the default non-root UID.
-          # For real moves, match the host fixture owner and restrict the
-          # source, output and state to that UID; never relax the mover gate.
+          # Explicit execute overlay must refuse even with writable mounts.
           chmod 0700 input output state
+          printf 'uncertain journal\n' > state/move.log
+          cp state/move.log "$RUNNER_TEMP/fc-compose-journal.expected"
+          cp input/execute.png "$RUNNER_TEMP/fc-compose-source.expected"
+          rc=0
           PUID="$(id -u)" PGID="$(id -g)" \
-            docker compose -f compose.yaml -f compose.execute.yaml run --rm --no-deps cleaner
-          test ! -e input/execute.png
-          test -f output/Png/execute.png
-          test -s state/move.log
+            docker compose -f compose.yaml -f compose.execute.yaml run --rm --no-deps cleaner > "$RUNNER_TEMP/fc-compose-refusal.log" 2>&1 || rc=$?
+          test "$rc" -eq 1
+          grep -Fq 'FS-01B: destructive operations disabled; use --dry-run.' "$RUNNER_TEMP/fc-compose-refusal.log"
+          cmp input/execute.png "$RUNNER_TEMP/fc-compose-source.expected"
+          test ! -e output/Png
+          cmp state/move.log "$RUNNER_TEMP/fc-compose-journal.expected"

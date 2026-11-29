@@ -37,13 +37,33 @@ grep -q 'Batch complete (preview only)' dry.stdout
 test ! -e journal/move.log
 rm input/dry.jpg
 
-# Real batch mode must move a fixture and persist a journal record.
+# Explicit destructive modes must refuse before any mutation or recovery.
 printf 'move fixture\n' > input/move.png
-"$BIN" "$ROOT/input" --config "$CONFIG" --once >move.stdout 2>move.stderr
-test ! -e input/move.png
-test -f Png/move.png
-test -s journal/move.log
-grep -q 'files_moved=1' move.stderr
+mkdir Png
+printf 'unrelated collision\n' > Png/move.png
+printf 'uncertain legacy journal\n' > journal/move.log
+cp input/move.png source.expected
+cp Png/move.png collision.expected
+cp journal/move.log journal.expected
+for mode in --once --watch; do
+  rc=0
+  "$BIN" "$ROOT/input" --config "$CONFIG" "$mode" --force >move.stdout 2>move.stderr || rc=$?
+  test "$rc" -eq 1
+  grep -Fxq 'FS-01B: destructive operations disabled; use --dry-run.' move.stderr
+  cmp input/move.png source.expected
+  cmp Png/move.png collision.expected
+  cmp journal/move.log journal.expected
+  test "$(find Png -mindepth 1 | wc -l)" -eq 1
+  test "$(find input -mindepth 1 | wc -l)" -eq 1
+done
+# Preview must not attempt legacy recovery, even with an uncertain journal.
+"$BIN" "$ROOT/input" --config "$CONFIG" --dry-run --once >legacy-preview.stdout 2>legacy-preview.stderr
+grep -q 'dry_run_moves=1' legacy-preview.stderr
+cmp journal/move.log journal.expected
+cmp input/move.png source.expected
+cmp Png/move.png collision.expected
+rm input/move.png Png/move.png journal/move.log
+rmdir Png
 
 # A missing root must fail visibly instead of reporting a successful batch.
 if "$BIN" "$ROOT/missing" --config "$CONFIG" --dry-run --once >missing.stdout 2>missing.stderr; then

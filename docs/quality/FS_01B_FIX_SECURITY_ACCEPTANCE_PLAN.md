@@ -44,3 +44,8 @@
 ## 2026-11-29 preview-only containment candidate
 
 Owner approved preview-only initial scope. Verify both public mover APIs refuse with EPERM before directory creation, preserve source and collision bytes/inodes, and report empty destination. Verify non-preview CLI refuses before journal recovery/open; preview remains read-only. Existing successful-move/crash tests and move benchmark assertions require explicit reconciliation; preserve historical evidence, do not relabel old risk tests as passes. Full CI and manual local filesystem acceptance remain pending; no release.
+
+### PR #339 CI reconciliation
+
+**PR #339 CI correction (2026-11-29):** Initial exact head `7e8e371a50582a50b6fe1d0c8b6e5d261ccd8eae` failed Docker, Makefile, CMake and Ubuntu; TSan and five-PR contract passed. C17 Release: six failures from legacy destructive-success expectations. Same-PR correction preserves historical mover/race/permission/crash/move-benchmark tests as explicitly DISABLED / NOT RUN (not passed), retains their source and build targets, and replaces CLI/Docker/Compose success assertions with refusal, source/collision/journal preservation and preview acceptance. Adds FC_TESTING no-bypass regression. New exact-head CI pending; no local/manual acceptance, destructive activation, publication or release.
+Historical tests remain unavailable for current runtime acceptance; their original destructive semantics must be revalidated before any future reactivation. No test-only runtime bypass. Keep journal/parser tests active.

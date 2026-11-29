@@ -8,6 +8,17 @@
 #include <unistd.h>
 #include "mover/mover.h"
 
+#ifdef FC_TESTING
+static int probe_calls;
+static int retirement_probe(int dirfd, const char *name)
+{
+    (void)dirfd;
+    (void)name;
+    ++probe_calls;
+    return 0;
+}
+#endif
+
 int main(void)
 {
     char root[] = "/tmp/fc-preview-only-XXXXXX";
@@ -24,10 +35,26 @@ int main(void)
     assert(f && fputs("unrelated", f) >= 0 && fclose(f) == 0);
     struct stat a, b, after;
     assert(stat(src, &a) == 0 && stat(unrelated, &b) == 0);
+    MoveJournal journal = {0};
+    char journal_path[PATH_MAX];
+    assert(snprintf(journal_path, sizeof journal_path, "%s/journal", root) > 0);
+    assert(journal_open(&journal, journal_path) == 0);
+    struct stat journal_before;
+    assert(stat(journal_path, &journal_before) == 0);
+#ifdef FC_TESTING
+    fc_test_mover_set_retire_probe(retirement_probe);
+#endif
     MoveResult result;
     memset(&result, 0x41, sizeof result);
     assert(move_file(src, missing) == -1 && errno == EPERM);
-    assert(move_file_journaled(src, dest, NULL, &result) == -1 && errno == EPERM);
+    assert(move_file_journaled(src, dest, &journal, &result) == -1 && errno == EPERM);
+    assert(move_file_journaled(src, dest, &journal, &result) == -1 && errno == EPERM);
+#ifdef FC_TESTING
+    assert(probe_calls == 0);
+    fc_test_mover_set_retire_probe(NULL);
+#endif
+    assert(journal_close(&journal) == 0);
+    assert(stat(journal_path, &after) == 0 && after.st_size == journal_before.st_size && after.st_ino == journal_before.st_ino);
     assert(result.error_code == EPERM && result.destination[0] == '\0');
     assert(stat(missing, &after) == -1 && errno == ENOENT);
     assert(stat(src, &after) == 0 && after.st_ino == a.st_ino && after.st_dev == a.st_dev && after.st_size == a.st_size);
@@ -39,6 +66,7 @@ int main(void)
     f = fopen(unrelated, "r");
     assert(f && fread(buf, 1, sizeof buf, f) == 9 && fclose(f) == 0 && strcmp(buf, "unrelated") == 0);
     assert(unlink(src) == 0 && unlink(unrelated) == 0);
+    assert(unlink(journal_path) == 0);
     assert(rmdir(dest) == 0 && rmdir(root) == 0);
     return 0;
 }

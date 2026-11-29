@@ -1187,7 +1187,7 @@
         337,
         339
       ],
-      "summary": "Owner explicitly approved preview-only containment on 2026-11-29; second candidate PR #339 draft, exact-head CI and legacy test reconciliation. No release.",
+      "summary": "PR #339 draft (2/5), initial CI failed four families on legacy destructive expectations; same-PR correction makes five historical tests explicitly disabled/not run, adds positive CLI/Docker/Compose/API refusal oracles. New exact-head CI pending; no release.",
       "last_merged_pr": 337,
       "last_merge_sha": "a5c845c0cb934cafcde50021f17ac9cc6b204079",
       "tested_head_sha": "731a1428a264f965054e760ece31ebf81e6dabf0"

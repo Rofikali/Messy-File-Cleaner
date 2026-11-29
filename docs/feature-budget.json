@@ -1218,7 +1218,8 @@
       "prs": [
         347,
         348,
-        349
+        349,
+        350
       ],
       "summary": "#349 merged: 14/14 jobs PASS, GCC/Clang Debian checks PASS. Fourth local-only private dpkg unpack/upgrade-unpack/remove with changed fixture config and private database, no configure. Candidate CI pending; no distribution/release.",
       "last_merged_pr": 349,

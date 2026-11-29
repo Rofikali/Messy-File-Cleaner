@@ -31,6 +31,7 @@ jobs:
         run: |
           set -euo pipefail
           bash scripts/tests/check_ghcr_local_policy.sh docs/security/ghcr-publication-policy.json
+          bash scripts/tests/check_ghcr_workflow_contract.sh .github/workflows/docker-build.yml
 
       - name: Build and load runtime image
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6

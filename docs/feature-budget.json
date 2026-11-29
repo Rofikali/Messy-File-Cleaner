@@ -2,7 +2,7 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "0a6927907d5881ebce435d9d10525b0cfdd8c029",
+  "snapshot_main_sha": "ae0756980c9c00db16338fe53d0f47726d427d13",
   "max_opened_prs_per_feature": 5,
   "active_feature_id": "GHCR-01",
   "features": [
@@ -1253,10 +1253,10 @@
         359,
         360
       ],
-      "summary": "#359 merged: 13/13 jobs PASS, C17 Release 113 passed/2 skipped/5 disabled; corrected Docker index chain, five layers, archive digest/reload/security PASS. Fourth candidate validates local-only publication policy with eight negative controls; account billing and visibility unverified, CI pending, no publication.",
-      "last_merged_pr": 359,
-      "last_merge_sha": "0a6927907d5881ebce435d9d10525b0cfdd8c029",
-      "tested_head_sha": "39e9bcf9766bc0379b8a9971da9aeb49542a4344"
+      "summary": "#360 merged: 13/13 jobs PASS, C17 Release 113 passed/2 skipped/5 disabled; blocked policy/eight controls and local OCI evidence PASS. Fifth candidate checks exact existing Docker workflow settings and seven negative mutations; CI pending; close PARTIAL after merge, no sixth PR or release.",
+      "last_merged_pr": 360,
+      "last_merge_sha": "ae0756980c9c00db16338fe53d0f47726d427d13",
+      "tested_head_sha": "4253bfe0fccb542cb52cc44957fcee83475eed94"
     },
     {
       "id": "REL-01",

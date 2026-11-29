@@ -2,7 +2,7 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "69930e507c59285a8ea285bfd01b75066077e801",
+  "snapshot_main_sha": "4f40ce7d89f125072e7ac5d168e1274b6a75768b",
   "max_opened_prs_per_feature": 5,
   "active_feature_id": "LICENSE-01",
   "features": [
@@ -1203,12 +1203,13 @@
         338,
         343,
         344,
-        345
+        345,
+        346
       ],
-      "summary": "#344 merged: 13/13 jobs PASS, one direct ELF NEEDED, 92 installed packages. Fourth evidence-only candidate maps installed packages to copyright record hashes or explicit gaps; CI pending; owner rights, license selection and redistribution blocked.",
-      "last_merged_pr": 344,
-      "last_merge_sha": "69930e507c59285a8ea285bfd01b75066077e801",
-      "tested_head_sha": "c3c6b5ac3833fb62b94a3ebf462cf406d894a4f1"
+      "summary": "#345 merged: 13/13 jobs PASS; 92/92 notice records present. Fifth evidence-only candidate archives actual 92 hash/path rows and unresolved rights gates. CI pending; close PARTIAL 5/5 after verified merge; no sixth PR or license/release approval.",
+      "last_merged_pr": 345,
+      "last_merge_sha": "4f40ce7d89f125072e7ac5d168e1274b6a75768b",
+      "tested_head_sha": "67c6618ce90d661d36c687e6e2f295068e2e1b47"
     },
     {
       "id": "PACKAGING-01",

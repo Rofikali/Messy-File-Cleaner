@@ -41,3 +41,7 @@ See [preview inventory](PREVIEW_SOURCE_PROVENANCE_INVENTORY.md#unpublished-runti
 ## Copyright record evidence follow-up
 
 See [preview inventory](PREVIEW_SOURCE_PROVENANCE_INVENTORY.md#runtime-copyright-evidence-candidate). Evidence only; no license text installed, owner selection, legal clearance or redistribution.
+
+## Final evidence assessment candidate
+
+[Evidence assessment](LICENSE_01_EVIDENCE_ASSESSMENT.md) and [92-row metadata snapshot](preview-runtime-notice-evidence.tsv) preserve observed results and distinguish legal gates from technical evidence. No license choice or clearance; candidate CI pending.

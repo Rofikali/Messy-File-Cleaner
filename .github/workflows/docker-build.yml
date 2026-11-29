@@ -24,6 +24,50 @@ jobs:
           push: false
           tags: messy-file-cleaner:ci
 
+      - name: Record unpublished runtime dependency evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          image_id="$(docker image inspect --format '{{.Id}}' messy-file-cleaner:ci)"
+          [[ "$image_id" =~ ^sha256:[0-9a-f]{64}$ ]]
+          docker image inspect --format 'local_image_id={{.Id}} platform={{.Os}}/{{.Architecture}}' "$image_id"
+          evidence="$(mktemp -d "$RUNNER_TEMP/fc-license.XXXXXX")"
+          cid=""
+          cleanup() {
+            if [[ -n "$cid" ]]; then docker rm "$cid" >/dev/null || true; fi
+            rm -rf -- "$evidence"
+          }
+          trap cleanup EXIT
+          cid="$(docker create --network none --read-only --cap-drop ALL --security-opt no-new-privileges "$image_id")"
+          docker cp "$cid:/usr/local/bin/file-cleaner" "$evidence/file-cleaner"
+          test -s "$evidence/file-cleaner"
+          printf 'binary_sha256='
+          sha256sum "$evidence/file-cleaner" | cut -d ' ' -f 1
+          readelf -hW "$evidence/file-cleaner"
+          readelf -lW "$evidence/file-cleaner" > "$evidence/program-headers"
+          grep -F 'Requesting program interpreter:' "$evidence/program-headers"
+          readelf -dW "$evidence/file-cleaner" > "$evidence/dynamic"
+          grep -F '(NEEDED)' "$evidence/dynamic"
+          if grep -Eq '\(RPATH\)|\(RUNPATH\)' "$evidence/dynamic"; then
+            echo "Unexpected ELF library search path; investigate before proceeding" >&2
+            exit 1
+          fi
+          docker run --rm --network none --read-only --cap-drop ALL \
+            --security-opt no-new-privileges --entrypoint /usr/bin/dpkg-query "$image_id" \
+            -W '-f=${db:Status-Abbrev}\t${binary:Package}\t${Version}\t${Architecture}\n' \
+            > "$evidence/package-status"
+          awk -F '\t' '$1 ~ /^ii / {print $2 "\t" $3 "\t" $4}' "$evidence/package-status" \
+            | sort > "$evidence/installed-packages"
+          test -s "$evidence/installed-packages"
+          printf 'installed_package_count='
+          wc -l < "$evidence/installed-packages"
+          printf 'installed_package_inventory_sha256='
+          sha256sum "$evidence/installed-packages" | cut -d ' ' -f 1
+          echo 'Installed runtime package records (package/version/architecture):'
+          cat "$evidence/installed-packages"
+          echo 'Evidence only: no license clearance, SBOM certification or publication.'
+
       - name: Verify safe dry-run and destructive refusal in isolated directories
         shell: bash
         run: |

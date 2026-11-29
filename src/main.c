@@ -23,9 +23,7 @@ _Static_assert(ATOMIC_INT_LOCK_FREE == 2, "signal handler requires lock-free ato
 #include "config/config.h"
 #include "utils/hashmap.h"
 #include "utils/root_path.h"
-#include "journal/journal.h"
 
-#define DEFAULT_JOURNAL_PATH "journal/move.log"
 
 AppContext ctx;
 
@@ -570,7 +568,6 @@ int main(int argc, char *argv[])
     if (start_workers(&ctx, ctx.cfg.worker_threads) != 0)
     {
         fprintf(stderr, "Failed to start worker pool: %s\n", strerror(errno));
-        (void)journal_close(&ctx.journal);
         free(canonical_root);
         free_config(&ctx.cfg);
         return 1;
@@ -671,11 +668,6 @@ int main(int argc, char *argv[])
         print_metrics(&ctx);
     }
 
-    if (journal_close(&ctx.journal) != 0)
-    {
-        fprintf(stderr, "Failed to flush move journal: %s\n", strerror(errno));
-        exit_status = 1;
-    }
     free(canonical_root);
     free_config(&ctx.cfg);
 

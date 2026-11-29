@@ -2,7 +2,7 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "2837f9fae6d691248aa1ffef11a7ab659b4a7e93",
+  "snapshot_main_sha": "ddeaf1aa379c84e1332b5ad90d86a81029f9d6aa",
   "max_opened_prs_per_feature": 5,
   "active_feature_id": "FS-01B-FIX",
   "features": [
@@ -1187,12 +1187,13 @@
         337,
         339,
         340,
-        341
+        341,
+        342
       ],
-      "summary": "PR #341 (4/5) initial exact head failed worker lifecycle test: secondary context not initialized for preview. Same-PR correction initializes mode and asserts join EIO on worker failure. Production guard unchanged; corrected CI pending; no release.",
-      "last_merged_pr": 340,
-      "last_merge_sha": "2837f9fae6d691248aa1ffef11a7ab659b4a7e93",
-      "tested_head_sha": "26430a8a354cfd7a7298d701a90ae3e030a828b4"
+      "summary": "#341 merged: 13/13 returned jobs PASS; C17 Release 109 passed/2 skipped/5 disabled. Final candidate excludes legacy mover/journal from preview executable; binary oracle pending. Close PARTIAL after verification; no sixth PR, no release.",
+      "last_merged_pr": 341,
+      "last_merge_sha": "ddeaf1aa379c84e1332b5ad90d86a81029f9d6aa",
+      "tested_head_sha": "2cc54abcc2dd58145233f1c0de7055d1f7dd948b"
     },
     {
       "id": "LICENSE-01",

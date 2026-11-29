@@ -2,7 +2,7 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "ce3a00569ad27bf8c1ef202db6f3820c53b2ca50",
+  "snapshot_main_sha": "60263fc89faf7d9977397becab2ed3c5889d0467",
   "max_opened_prs_per_feature": 5,
   "active_feature_id": "OWNER-DECISION-01",
   "features": [
@@ -1177,7 +1177,7 @@
         365,
         366
       ],
-      "summary": "Closed PARTIAL 5/5: #366 exact PR and integrated-main 13/13 PASS; checked-in full-13 ruleset and stricter agent gate verified. Live admin ruleset still six, no write access; owner/admin update/read-back remains P0. No sixth PR; no waiver of merge gates.",
+      "summary": "Closed PARTIAL 5/5; #366 exact PR and main 13/13 PASS. Administrative configuration gap RESOLVED: owner saved active ruleset 28336220; direct API confirms all 13 contexts, zero required approvals, strict latest-base, no bypass; old six-context subset remains active. No sixth PR or budget reset; effective branch endpoint/negative merge probe not verified.",
       "last_merged_pr": 366,
       "last_merge_sha": "5e36ae5e30d708c46bda181225dadbd3cd3979d5",
       "tested_head_sha": "310afce88604472b62360f547d51c85fa7df97e5"
@@ -1273,7 +1273,7 @@
         376,
         377
       ],
-      "summary": "Closed PARTIAL 5/5: #377 merged; 13/13 exact PR and 13/13 integrated-main PASS; native archive/verifier and Ubuntu host rehearsal PASS, independent acceptance NOT_RUN. No sixth PR. Publication BLOCKED pending rights/license, trusted artifact, independent host, actual branch protection and exact scope GO.",
+      "summary": "Closed PARTIAL 5/5: #377 13/13 PR and integrated-main PASS; native archive/verifier and host CI rehearsal PASS, independent acceptance NOT_RUN. Main protection configuration verified via active ruleset 28336220. Publication BLOCKED pending rights/license, trusted artifact, independent host and exact scope GO.",
       "last_merged_pr": 377,
       "last_merge_sha": "ce3a00569ad27bf8c1ef202db6f3820c53b2ca50",
       "tested_head_sha": "6f0a3284f9baa162d61c06273cf47c80643b848a"
@@ -1421,7 +1421,7 @@
       "title": "Cross-feature release owner decision and acceptance hold",
       "status": "ACTIVE",
       "prs": [],
-      "summary": "Governance-only release acceptance hold; REL-01 PARTIAL 5/5 exhausted. Owner imported ruleset but duplicate-name save blocked at screenshot; live six contexts; verify admin save before marking resolved. Obtain independent host, actual rights/notice/legal, publisher trust and final exact-version/asset GO. No new implementation PR or publication."
+      "summary": "Governance-only acceptance hold; main protection configuration RESOLVED by owner save/API read-back (13 contexts). REL-01 PARTIAL 5/5 exhausted. Next independent host, actual rights/notice/legal, publisher trust and exact-version/asset GO. No new implementation PR or publication."
     }
   ]
 }

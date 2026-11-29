@@ -13,7 +13,6 @@
 #include <unistd.h>
 
 #include "core/thread_pool.h"
-#include "mover/mover.h"
 #include "classifier/classifier.h"
 
 static WorkerArgs args_storage[MAX_WORKERS];
@@ -264,6 +263,17 @@ static void reject_worker_event(AppContext *ctx)
 
 static void process_event(AppContext *ctx, const FileEvent *event)
 {
+    /* Preview-only containment also applies to direct worker callers.
+     * Refuse before classification; never dispatch a destructive mover. */
+    if (!atomic_load(&ctx->dry_run))
+    {
+        fputs("FS-01B: worker refused non-preview event\n", stderr);
+        atomic_fetch_add(&ctx->metrics.move_failures, 1);
+        atomic_store(&ctx->worker_error, 1);
+        atomic_store(&ctx->running, 0);
+        return;
+    }
+
     if (event->path[0] == '\0' ||
         !memchr(event->path, '\0', sizeof(event->path)))
     {
@@ -278,24 +288,8 @@ static void process_event(AppContext *ctx, const FileEvent *event)
         return;
     }
 
-    if (atomic_load(&ctx->dry_run))
-    {
-        print_worker_diagnostic("Would move: ", event->path, folder, 0, 0);
-        atomic_fetch_add(&ctx->metrics.dry_run_moves, 1);
-        return;
-    }
-
-    MoveResult result;
-    if (move_file_journaled(event->path, folder, &ctx->journal, &result) == 0)
-    {
-        print_worker_diagnostic("Moved: ", event->path, result.destination, 0, 0);
-        atomic_fetch_add(&ctx->metrics.files_moved, 1);
-    }
-    else
-    {
-        print_worker_diagnostic("Move failed: ", event->path, folder, 1, result.error_code);
-        atomic_fetch_add(&ctx->metrics.move_failures, 1);
-    }
+    print_worker_diagnostic("Would move: ", event->path, folder, 0, 0);
+    atomic_fetch_add(&ctx->metrics.dry_run_moves, 1);
 }
 
 static void *worker(void *arg)
@@ -364,6 +358,11 @@ int start_workers(AppContext *ctx, int num_threads)
     if (pool_owner != NULL || ctx->num_workers != 0)
     {
         errno = EBUSY;
+        return -1;
+    }
+    if (!atomic_load(&ctx->dry_run))
+    {
+        errno = EPERM;
         return -1;
     }
     pool_owner = ctx;

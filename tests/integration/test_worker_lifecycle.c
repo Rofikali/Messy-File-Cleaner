@@ -123,6 +123,7 @@ int main(void)
     int original_fd = ctx.efd[0];
     static AppContext other;
     atomic_init(&other.running, 1);
+    atomic_init(&other.dry_run, 1);
     other.num_workers = 0;
     errno = 0;
     assert(start_workers(&ctx, 1) == -1 && errno == EBUSY);
@@ -547,6 +548,47 @@ int main(void)
     assert(feof(trace) && !ferror(trace));
     assert(fclose(trace) == 0);
     puts("eventfd_full_queue=PASS excess_rejected=PASS live_drain=PASS capacity_recovered=PASS fifo_identity=PASS");
+
+    /* Direct callers cannot start a destructive worker pool. Refusal must
+     * happen before allocating descriptors or taking the global pool owner. */
+    atomic_store(&ctx.running, 1);
+    atomic_store(&ctx.dry_run, 0);
+    errno = 0;
+    assert(start_workers(&ctx, 1) == -1 && errno == EPERM);
+    assert(ctx.num_workers == 0 && ctx.efd[0] == -1);
+    assert(atomic_load(&ctx.active_workers) == 0);
+    const unsigned long preview_before = atomic_load(&ctx.metrics.dry_run_moves);
+    const unsigned long failures_before = atomic_load(&ctx.metrics.move_failures);
+    const unsigned long moved_before = atomic_load(&ctx.metrics.files_moved);
+
+    /* Deterministically change the mode after dequeue but before processing.
+     * The worker must report failure, not a move or successful preview. */
+    atomic_store(&ctx.dry_run, 1);
+    lf_init(&ctx.queues[0]);
+    FileEvent refused = {0};
+    refused.type = FILE_FOUND;
+    assert(snprintf(refused.path, sizeof(refused.path),
+                    "/tmp/fc-preview-mode-refusal-fixture") > 0);
+    fc_test_pause_worker_before_process();
+    assert(lf_enqueue(&ctx.queues[0], &refused) == 1);
+    assert(start_workers(&ctx, 1) == 0);
+    assert(fc_test_wait_for_worker_pause(2000) == 0);
+    atomic_store(&ctx.dry_run, 0);
+    fc_test_release_worker();
+    for (int i = 0; i < 2000 && atomic_load(&ctx.active_workers) != 0; ++i)
+        sleep_milliseconds(1);
+    /* A worker failure must propagate through join, even after cleanup. */
+    errno = 0;
+    assert(join_workers(&ctx) == -1 && errno == EIO);
+    assert(atomic_load(&ctx.worker_error) == 1);
+    assert(atomic_load(&ctx.running) == 0);
+    assert(atomic_load(&ctx.metrics.move_failures) == failures_before + 1);
+    assert(atomic_load(&ctx.metrics.files_moved) == moved_before);
+    assert(atomic_load(&ctx.metrics.dry_run_moves) == preview_before);
+    assert(atomic_load(&ctx.active_workers) == 0 && ctx.efd[0] == -1);
+    assert(lf_is_empty(&ctx.queues[0]));
+    atomic_store(&ctx.dry_run, 1);
+    puts("fs01b_worker_refusal=PASS startup=PASS live_mode_change=PASS");
 
     puts("worker lifecycle tests passed");
     return 0;

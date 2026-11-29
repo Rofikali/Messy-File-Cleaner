@@ -128,10 +128,36 @@ private_dpkg() {
 private_status() {
   dpkg-query --admindir="$admin" -W -f='${db:Status-Abbrev}|${Version}\n' "$pkg"
 }
+# Exercise the actual unpacked payload, not just the extracted copy.
+verify_private_preview() {
+  local label=$1 binary="$private_root/usr/bin/file-cleaner"
+  local config="$private_root/usr/share/file-cleaner/default.conf"
+  local fixture="$root/lifecycle-$label" rc=0
+  mkdir -p "$fixture/input" "$fixture/work"
+  printf 'private lifecycle fixture\n' > "$fixture/input/example.jpg"
+  cp "$fixture/input/example.jpg" "$fixture/expected"
+  test -f "$binary" && test ! -L "$binary" && test -x "$binary"
+  test ! -u "$binary" && test ! -g "$binary"
+  test -f "$config" && test ! -L "$config"
+  (
+    cd "$fixture/work"
+    "$binary" "$fixture/input" --config "$config" --dry-run --once > "$fixture/preview.out" 2> "$fixture/preview.err"
+    grep -Eq '(^|[[:space:]])dry_run_moves=1([[:space:]]|$)' "$fixture/preview.err"
+    "$binary" "$fixture/input" --config "$config" --once > "$fixture/refuse.out" 2> "$fixture/refuse.err" || rc=$?
+    test "$rc" -eq 1
+    grep -Fxq 'FS-01B: destructive operations disabled; use --dry-run.' "$fixture/refuse.err"
+  )
+  cmp "$fixture/input/example.jpg" "$fixture/expected"
+  test "$(find "$fixture/input" -mindepth 1 | wc -l)" -eq 1
+  test -z "$(find "$fixture/work" -mindepth 1 -print -quit)"
+  printf 'private_dpkg_payload_%s=PASS\n' "$label"
+}
+
 private_dpkg --unpack "$deb"
 test "$(private_status)" = "iU |$version"
 cmp "$built_binary" "$private_root/usr/bin/file-cleaner"
 cmp "$config_file" "$private_root/usr/share/file-cleaner/default.conf"
+verify_private_preview initial
 # Strictly newer local fixture with changed config, not a project release.
 upgrade_version="$version+local1"
 dpkg --compare-versions "$upgrade_version" gt "$version"
@@ -164,6 +190,7 @@ if cmp -s "$config_file" "$private_root/usr/share/file-cleaner/default.conf"; th
   echo 'Upgrade payload did not change' >&2
   exit 1
 fi
+verify_private_preview upgraded
 private_dpkg --remove "$pkg"
 test ! -e "$private_root/usr/bin/file-cleaner"
 test ! -e "$private_root/usr/share/file-cleaner/default.conf"

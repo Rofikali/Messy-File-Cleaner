@@ -2,7 +2,7 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "7a886863b231c87db414534ec8cec831192e5475",
+  "snapshot_main_sha": "f082c7cbb859336e04a9bc39b66b5d44f53f9f0c",
   "max_opened_prs_per_feature": 5,
   "active_feature_id": "PACKAGING-01",
   "features": [
@@ -1219,12 +1219,13 @@
         347,
         348,
         349,
-        350
+        350,
+        351
       ],
-      "summary": "#349 merged: 14/14 jobs PASS, GCC/Clang Debian checks PASS. Fourth local-only private dpkg unpack/upgrade-unpack/remove with changed fixture config and private database, no configure. Candidate CI pending; no distribution/release.",
-      "last_merged_pr": 349,
-      "last_merge_sha": "7a886863b231c87db414534ec8cec831192e5475",
-      "tested_head_sha": "de7fe6387941ea6f126442eaecbf173d5e02f6f8"
+      "summary": "#350 merged: 14/14 returned jobs PASS; GCC C17 Release 113 passed/2 skipped/5 disabled; all three packaging tests PASS. Fifth candidate checks actual unpacked and upgraded preview/refusal and consolidates gaps; CI pending; close PARTIAL after verified merge, no sixth PR or release.",
+      "last_merged_pr": 350,
+      "last_merge_sha": "f082c7cbb859336e04a9bc39b66b5d44f53f9f0c",
+      "tested_head_sha": "da5b7bf1cf375ee0160b36c30f3ca12ced452c48"
     },
     {
       "id": "RELEASE-PIPELINE-01",

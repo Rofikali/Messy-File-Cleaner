@@ -1235,7 +1235,8 @@
         352,
         353,
         354,
-        355
+        355,
+        356
       ],
       "summary": "#355 merged: 13/13 jobs PASS, C17 Release 113 passed/2 skipped/5 disabled; ephemeral signature and three negative controls PASS. Fifth candidate cross-binds SBOM and evidence with mismatch controls; CI pending; close PARTIAL 5/5 after merge; no sixth PR or publication.",
       "last_merged_pr": 355,

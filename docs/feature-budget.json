@@ -2,9 +2,9 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "c719e6fde44ad4f8b41d15adf52cd9c0dc239a4f",
+  "snapshot_main_sha": "5e36ae5e30d708c46bda181225dadbd3cd3979d5",
   "max_opened_prs_per_feature": 5,
-  "active_feature_id": "CI-RECONCILIATION-01",
+  "active_feature_id": "OWNER-DECISION-01",
   "features": [
     {
       "id": "PERF-01",
@@ -1169,7 +1169,7 @@
     {
       "id": "CI-RECONCILIATION-01",
       "title": "Release baseline CI incident and evidence reconciliation",
-      "status": "ACTIVE",
+      "status": "PARTIAL",
       "prs": [
         298,
         299,
@@ -1177,10 +1177,10 @@
         365,
         366
       ],
-      "summary": "#365 merged; 13/13 PR and integrated-main jobs PASS; Ubuntu unconditional main PR trigger. Final fifth candidate synchronizes checked-in ruleset to all 13 and documents agent fail-closed merge and ordered roadmap. PR #366 opened (5/5). Live ruleset still six; owner/admin update and read-back required. No sixth PR, no release or spend.",
-      "last_merged_pr": 365,
-      "last_merge_sha": "c719e6fde44ad4f8b41d15adf52cd9c0dc239a4f",
-      "tested_head_sha": "7748916f68972e2ce439b4b3fefe59ffda47a097"
+      "summary": "Closed PARTIAL 5/5: #366 exact PR and integrated-main 13/13 PASS; checked-in full-13 ruleset and stricter agent gate verified. Live admin ruleset still six, no write access; owner/admin update/read-back remains P0. No sixth PR; no waiver of merge gates.",
+      "last_merged_pr": 366,
+      "last_merge_sha": "5e36ae5e30d708c46bda181225dadbd3cd3979d5",
+      "tested_head_sha": "310afce88604472b62360f547d51c85fa7df97e5"
     },
     {
       "id": "FS-01B-FIX",
@@ -1410,9 +1410,9 @@
     {
       "id": "OWNER-DECISION-01",
       "title": "Cross-feature release owner decision and acceptance hold",
-      "status": "PLANNED",
+      "status": "ACTIVE",
       "prs": [],
-      "summary": "Governance-only hold; owner approved documenting/evaluating commercial direction (not license grant): current C engine restrictions retained; independently owned future SDK Apache-2.0 evaluation, support/integration hypotheses and Linux/POSIX evidence-led research. See docs/OWNER_COMMERCIAL_AND_LICENSE_DIRECTION.md. Obtain scoped owner decisions, rights/legal and manual acceptance evidence before further implementation; no budget reset, release or spend. Temporarily deferred for approved required-check eligibility correction; no release gate waived."
+      "summary": "Governance-only owner hold: owner directs rights evidence in parallel with outstanding main ruleset admin action. Sampled six file histories include Rofikali and ramdasbhumi-ai account attribution; identities, rights and grants unverified. See docs/upstream/OWNER_RIGHTS_DECISION_REGISTER.md. LICENSE-01 remains PARTIAL 5/5; no license grant, sixth PR, release or spend."
     }
   ]
 }

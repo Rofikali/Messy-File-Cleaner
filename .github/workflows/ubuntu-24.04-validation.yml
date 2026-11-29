@@ -2,16 +2,7 @@ name: Ubuntu 24.04 LTS validation
 
 on:
   pull_request:
-    paths:
-      - ".devcontainer/**"
-      - "Dockerfile"
-      - "CMakeLists.txt"
-      - "AGENTS.md"
-      - "src/**"
-      - "include/**"
-      - "configs/**"
-      - "tests/**"
-      - ".github/workflows/ubuntu-24.04-validation.yml"
+    branches: [main]
   push:
     branches: [main]
   workflow_dispatch:

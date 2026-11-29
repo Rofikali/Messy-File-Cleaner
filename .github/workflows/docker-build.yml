@@ -132,6 +132,8 @@ jobs:
           sha256sum "$evidence/runtime.spdx.json" | cut -d ' ' -f 1
           echo 'Scoped SPDX 2.3 candidate (metadata only; not schema-certified):'
           jq -c . "$evidence/runtime.spdx.json"
+          # Ephemeral test keys prove verification mechanics, not publisher identity.
+          bash scripts/tests/check_private_evidence_signature.sh "$evidence" "$image_id" "$revision"
           echo 'Evidence only: no license clearance, SBOM certification or publication.'
 
       - name: Verify safe dry-run and destructive refusal in isolated directories

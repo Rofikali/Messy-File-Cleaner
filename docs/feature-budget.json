@@ -2,9 +2,9 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "7a40ca53f1e06c9badca8ee9fde72a23fcb42b7e",
+  "snapshot_main_sha": "db62e5d6e162344cb3caea795d5d8d82f252b76d",
   "max_opened_prs_per_feature": 5,
-  "active_feature_id": "OWNER-DECISION-01",
+  "active_feature_id": "REL-01",
   "features": [
     {
       "id": "PERF-01",
@@ -1265,9 +1265,9 @@
     {
       "id": "REL-01",
       "title": "Manual acceptance and authorized release",
-      "status": "BLOCKED",
+      "status": "ACTIVE",
       "prs": [],
-      "summary": "Existing release gate; FS-01B, licensing, supported host/filesystems, recovery and explicit exact-version owner GO."
+      "summary": "Owner-approved unpublished native Linux amd64 preview preparation only; candidate v0.1.0-alpha.1 proposed; public release BLOCKED. Use existing REL-01 budget for actual version/acceptance work, no exhausted feature reset. Preserve destructive refusal; defer DEB/GHCR/SDK/Rust FFI. Rights, actual notice obligations, admin protection, host preservation, trusted artifacts and exact-version/asset publication GO outstanding."
     },
     {
       "id": "PRODUCTION-SDK-01",
@@ -1410,9 +1410,9 @@
     {
       "id": "OWNER-DECISION-01",
       "title": "Cross-feature release owner decision and acceptance hold",
-      "status": "ACTIVE",
+      "status": "PLANNED",
       "prs": [],
-      "summary": "Governance-only hold: RIGHTS-01/02 owner-attested account/source origin; RIGHTS-03 PARTIAL exact 92-row notice match, actual obligations unknown; RIGHTS-04 owner-approved commercial evaluation (free CLI license undecided, independently owned future SDK Apache-2.0 candidate, paid support/integration hypotheses). RIGHTS-05 rights/legal clearance and RIGHTS-06 release BLOCKED. Main ruleset admin P0 remains. LICENSE-01 PARTIAL 5/5; no license grant, sixth PR, release or spend."
+      "summary": "Owner approved narrow native preview preparation; rights/legal and administrative decisions remain outstanding, no license or release grant. Return to owner hold when preparation evidence exhausted."
     }
   ]
 }

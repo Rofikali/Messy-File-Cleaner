@@ -1202,7 +1202,8 @@
       "prs": [
         338,
         343,
-        344
+        344,
+        345
       ],
       "summary": "#344 merged: 13/13 jobs PASS, one direct ELF NEEDED, 92 installed packages. Fourth evidence-only candidate maps installed packages to copyright record hashes or explicit gaps; CI pending; owner rights, license selection and redistribution blocked.",
       "last_merged_pr": 344,

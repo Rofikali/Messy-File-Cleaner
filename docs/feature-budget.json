@@ -2,9 +2,9 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "ae0756980c9c00db16338fe53d0f47726d427d13",
+  "snapshot_main_sha": "14d866124dc0c3518dc9ad6a5d4de3a8f1987aac",
   "max_opened_prs_per_feature": 5,
-  "active_feature_id": "GHCR-01",
+  "active_feature_id": "OWNER-DECISION-01",
   "features": [
     {
       "id": "PERF-01",
@@ -1246,7 +1246,7 @@
     {
       "id": "GHCR-01",
       "title": "Versioned OCI container distribution",
-      "status": "ACTIVE",
+      "status": "PARTIAL",
       "prs": [
         357,
         358,
@@ -1254,10 +1254,10 @@
         360,
         361
       ],
-      "summary": "#360 merged: 13/13 jobs PASS, C17 Release 113 passed/2 skipped/5 disabled; blocked policy/eight controls and local OCI evidence PASS. Fifth candidate checks exact existing Docker workflow settings and seven negative mutations; CI pending; close PARTIAL after merge, no sixth PR or release.",
-      "last_merged_pr": 360,
-      "last_merge_sha": "ae0756980c9c00db16338fe53d0f47726d427d13",
-      "tested_head_sha": "4253bfe0fccb542cb52cc44957fcee83475eed94"
+      "summary": "Closed PARTIAL 5/5: #361 merged; 13/13 returned PR jobs and 13/13 integrated-main push jobs PASS; C17 Release 113 passed/2 skips/5 disabled; local-only workflow and Docker checks PASS. FCJ4 TSan, independent review, registry billing/visibility, legal and manual acceptance unverified. No sixth PR or publication.",
+      "last_merged_pr": 361,
+      "last_merge_sha": "14d866124dc0c3518dc9ad6a5d4de3a8f1987aac",
+      "tested_head_sha": "3d2079c1fa8f1500f330d7d9f77ae1b76695188d"
     },
     {
       "id": "REL-01",
@@ -1403,6 +1403,13 @@
       "last_merged_pr": 336,
       "last_merge_sha": "75dec9537e3b8aa16c0a3214755ff9f7cd806b31",
       "tested_head_sha": "4882e21e371fdc4f8045cd97b2f37015e10aad2c"
+    },
+    {
+      "id": "OWNER-DECISION-01",
+      "title": "Cross-feature release owner decision and acceptance hold",
+      "status": "ACTIVE",
+      "prs": [],
+      "summary": "Governance-only selector hold, not implementation readiness or a reset of any exhausted budget. Decision dossier documents exact independent prerequisites for FS-01B/REL-01, legal/ownership, actual billing, manual acceptance and consumer scope. No automatic feature PR while blocked; resume only on evidence and explicit scoped authority."
     }
   ]
 }

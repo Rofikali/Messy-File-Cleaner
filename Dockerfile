@@ -1,7 +1,8 @@
 FROM ubuntu:24.04 AS build
 ENV DEBIAN_FRONTEND=noninteractive
 # Mirror metadata can change during a fetch. Retry a clean authenticated
-# index refresh, not a failed install; never consume a partial/stale index.
+# index refresh and download-only acquisition, never a failed installation.
+# Never consume a partial/stale index or retry dpkg after a failure.
 RUN set -eu; \
     for attempt in 1 2 3; do \
         rm -rf /var/lib/apt/lists/*; \
@@ -15,7 +16,18 @@ RUN set -eu; \
         echo "APT index refresh failed; retry $attempt of 2" >&2; \
         sleep "$((attempt * 2))"; \
     done; \
-    apt-get install -y --no-install-recommends build-essential cmake ninja-build; \
+    for attempt in 1 2 3; do \
+        if apt-get --download-only install -y --no-install-recommends build-essential cmake ninja-build; then \
+            break; \
+        fi; \
+        if [ "$attempt" -eq 3 ]; then \
+            echo "APT package acquisition failed after 3 attempts" >&2; \
+            exit 1; \
+        fi; \
+        echo "APT package acquisition failed; retry $attempt of 2" >&2; \
+        sleep "$((attempt * 2))"; \
+    done; \
+    apt-get --no-download install -y --no-install-recommends build-essential cmake ninja-build; \
     rm -rf /var/lib/apt/lists/*
 WORKDIR /src
 COPY CMakeLists.txt ./

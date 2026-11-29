@@ -1216,7 +1216,8 @@
       "title": "Local Linux archive and Debian packaging",
       "status": "ACTIVE",
       "prs": [
-        347
+        347,
+        348
       ],
       "summary": "#347 merged: 14/14 jobs PASS, C17 Release 111 passed/2 skipped/5 disabled. Second local-only CPack TGZ round trip; exact member/type and byte checks; CI pending; no redistribution or release.",
       "last_merged_pr": 347,

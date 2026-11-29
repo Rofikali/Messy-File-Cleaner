@@ -1270,9 +1270,10 @@
         373,
         374,
         375,
-        376
+        376,
+        377
       ],
-      "summary": "#376 merged 13/13 PR PASS; native verifier and negative controls PASS; observed libc.so.6 / GLIBC_2.34 highest requirement; integrated initially pending. Final candidate operator Ubuntu amd64 acceptance runner and CI rehearsal; fifth PR number pending reconciliation. No sixth REL-01 PR. Public release remains BLOCKED pending independent host, rights/license, trust/admin and exact publication GO.",
+      "summary": "#376 merged 13/13 PR PASS; native verifier and negative controls PASS; observed libc.so.6 / GLIBC_2.34 highest requirement; integrated initially pending. Final candidate operator Ubuntu amd64 acceptance runner and CI rehearsal; PR #377 opened (5/5). No sixth REL-01 PR. Public release remains BLOCKED pending independent host, rights/license, trust/admin and exact publication GO.",
       "last_merged_pr": 376,
       "last_merge_sha": "2c1c4410f97f5dbd0ed5552b9088324b0303e9f5",
       "tested_head_sha": "bb49395a36c21d2dc5584b5e563a723bf161ccba"

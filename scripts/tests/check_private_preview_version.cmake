@@ -1,0 +1,10 @@
+# REL-01: fixed unpublished preview identity, not a public tag.
+if(NOT DEFINED VERSION_FILE OR NOT EXISTS "${VERSION_FILE}")
+  message(FATAL_ERROR "Missing private preview version record")
+endif()
+file(READ "${VERSION_FILE}" observed)
+set(expected "numeric_version=0.1.0\nprerelease=alpha.1\ncandidate_label=v0.1.0-alpha.1\n")
+if(NOT observed STREQUAL expected)
+  message(FATAL_ERROR "Private preview version record differs from approved candidate")
+endif()
+message(STATUS "private_preview_version=PASS publication=BLOCKED")

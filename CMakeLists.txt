@@ -1,10 +1,14 @@
 cmake_minimum_required(VERSION 3.21)
 
 project(file-cleaner
-  VERSION 1.0.0
+  VERSION 0.1.0
   DESCRIPTION "Messy File Cleaner"
   LANGUAGES C
 )
+
+# REL-01: unpublished preview label; CMake VERSION stays numeric.
+set(FC_PREVIEW_PRERELEASE "alpha.1")
+set(FC_PREVIEW_CANDIDATE_LABEL "v${PROJECT_VERSION}-${FC_PREVIEW_PRERELEASE}")
 
 set(FC_C_STANDARD "17" CACHE STRING "C language standard (11, 17, or 23)")
 set_property(CACHE FC_C_STANDARD PROPERTY STRINGS 11 17 23)
@@ -83,6 +87,13 @@ else()
 endif()
 
 if(BUILD_TESTING)
+  # Test-only version evidence, not an installed artifact or public tag.
+  file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/private-preview-version.txt"
+    CONTENT "numeric_version=${PROJECT_VERSION}\nprerelease=${FC_PREVIEW_PRERELEASE}\ncandidate_label=${FC_PREVIEW_CANDIDATE_LABEL}\n")
+  add_test(NAME rel01_private_preview_version
+    COMMAND "${CMAKE_COMMAND}" "-DVERSION_FILE=${CMAKE_CURRENT_BINARY_DIR}/private-preview-version.txt"
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/scripts/tests/check_private_preview_version.cmake")
+  set_tests_properties(rel01_private_preview_version PROPERTIES TIMEOUT 10)
   # Test evidence only, not embedded provenance or a public release version.
   set(FC_TEST_SOURCE_REVISION "UNAVAILABLE")
   find_package(Git QUIET)
@@ -1244,6 +1255,7 @@ install(TARGETS ${PROJECT_NAME}
 )
 
 message(STATUS "Project      : ${PROJECT_NAME} v${PROJECT_VERSION}")
+message(STATUS "Preview candidate (unpublished): ${FC_PREVIEW_CANDIDATE_LABEL}")
 message(STATUS "Compiler     : ${CMAKE_C_COMPILER}")
 message(STATUS "Build type   : ${CMAKE_BUILD_TYPE}")
 message(STATUS "C standard   : C${CMAKE_C_STANDARD}")

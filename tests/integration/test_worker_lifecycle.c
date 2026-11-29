@@ -123,6 +123,7 @@ int main(void)
     int original_fd = ctx.efd[0];
     static AppContext other;
     atomic_init(&other.running, 1);
+    atomic_init(&other.dry_run, 1);
     other.num_workers = 0;
     errno = 0;
     assert(start_workers(&ctx, 1) == -1 && errno == EBUSY);
@@ -576,7 +577,9 @@ int main(void)
     fc_test_release_worker();
     for (int i = 0; i < 2000 && atomic_load(&ctx.active_workers) != 0; ++i)
         sleep_milliseconds(1);
-    assert(join_workers(&ctx) == 0);
+    /* A worker failure must propagate through join, even after cleanup. */
+    errno = 0;
+    assert(join_workers(&ctx) == -1 && errno == EIO);
     assert(atomic_load(&ctx.worker_error) == 1);
     assert(atomic_load(&ctx.running) == 0);
     assert(atomic_load(&ctx.metrics.move_failures) == failures_before + 1);

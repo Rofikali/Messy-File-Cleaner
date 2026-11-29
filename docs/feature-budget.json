@@ -1215,7 +1215,9 @@
       "id": "PACKAGING-01",
       "title": "Local Linux archive and Debian packaging",
       "status": "ACTIVE",
-      "prs": [],
+      "prs": [
+        347
+      ],
       "summary": "Local test-only first candidate: disposable CMake install prefix, exact tree and installed preview/refusal test; candidate CI pending. No archive/deb, system install, upload, redistribution or release."
     },
     {

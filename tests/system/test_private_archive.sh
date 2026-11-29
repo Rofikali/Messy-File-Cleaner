@@ -66,6 +66,7 @@ cp "$root/input/example.jpg" "$root/source.expected"
 cmp "$root/input/example.jpg" "$root/source.expected"
 test "$(find "$root/input" -mindepth 1 | wc -l)" -eq 1
 test -z "$(find "$root/work" -mindepth 1 -print -quit)"
+bash "$(dirname -- "$0")/../../scripts/tests/check_release_candidate_checksum.sh" "$archive"
 printf 'local_archive_sha256='
 sha256sum "$archive" | cut -d ' ' -f 1
 echo 'private_archive=PASS exact_members=PASS extracted_bytes=PASS preview=PASS destructive_refusal=PASS'

@@ -1186,7 +1186,8 @@
       "prs": [
         337,
         339,
-        340
+        340,
+        341
       ],
       "summary": "#340 merged: 13/13 returned jobs PASS; C17 Release 109 passed/2 skipped/5 disabled. Fourth candidate worker preview-only startup and live event refusal; CI pending; no release.",
       "last_merged_pr": 340,

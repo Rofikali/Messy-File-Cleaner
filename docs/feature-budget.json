@@ -2,7 +2,7 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "ca0dbc771e3d9880c2a1101d6dd557de2c4c4bca",
+  "snapshot_main_sha": "e8e0a2f00df7985454d35c525ff1d6c384ecedff",
   "max_opened_prs_per_feature": 5,
   "active_feature_id": "PACKAGING-01",
   "features": [
@@ -1216,9 +1216,13 @@
       "title": "Local Linux archive and Debian packaging",
       "status": "ACTIVE",
       "prs": [
-        347
+        347,
+        348
       ],
-      "summary": "Local test-only first candidate: disposable CMake install prefix, exact tree and installed preview/refusal test; candidate CI pending. No archive/deb, system install, upload, redistribution or release."
+      "summary": "#348 initial head failed CPack TGZ due to missing package description. Same-PR correction adds description; local substitute fixture TGZ generated with expected five entries, actual repo CI pending. All assertions retained, 2/5, no redistribution or release.",
+      "last_merged_pr": 347,
+      "last_merge_sha": "e8e0a2f00df7985454d35c525ff1d6c384ecedff",
+      "tested_head_sha": "e35292c379a19ef4b825e5e03225c52c42b698dd"
     },
     {
       "id": "RELEASE-PIPELINE-01",

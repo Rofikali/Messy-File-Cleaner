@@ -2,7 +2,7 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "3df16a52083c57751c77b11625fcffee133714aa",
+  "snapshot_main_sha": "7a886863b231c87db414534ec8cec831192e5475",
   "max_opened_prs_per_feature": 5,
   "active_feature_id": "PACKAGING-01",
   "features": [
@@ -1218,12 +1218,13 @@
       "prs": [
         347,
         348,
-        349
+        349,
+        350
       ],
-      "summary": "#349 initial head 13/14 jobs PASS; Clang C17 Release failed strict NEEDED cmp. Correct same PR: narrow libc/libm oracle with actual names and libc6 package-file mapping, negative controls; all payload and refusal tests retained; CI pending; 3/5, no release.",
-      "last_merged_pr": 348,
-      "last_merge_sha": "3df16a52083c57751c77b11625fcffee133714aa",
-      "tested_head_sha": "330d1260a1b39d11d62af4ced68172de5b2a9e85"
+      "summary": "#349 merged: 14/14 jobs PASS, GCC/Clang Debian checks PASS. Fourth local-only private dpkg unpack/upgrade-unpack/remove with changed fixture config and private database, no configure. Candidate CI pending; no distribution/release.",
+      "last_merged_pr": 349,
+      "last_merge_sha": "7a886863b231c87db414534ec8cec831192e5475",
+      "tested_head_sha": "de7fe6387941ea6f126442eaecbf173d5e02f6f8"
     },
     {
       "id": "RELEASE-PIPELINE-01",

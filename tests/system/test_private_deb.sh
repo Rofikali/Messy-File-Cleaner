@@ -114,3 +114,66 @@ test -z "$(find "$root/work" -mindepth 1 -print -quit)"
 printf 'local_deb_sha256='
 sha256sum "$deb" | cut -d ' ' -f 1
 echo 'private_deb=PASS metadata=PASS no_maintainer_scripts=PASS extracted_bytes=PASS preview=PASS destructive_refusal=PASS'
+
+# Private dpkg database and payload root. No configure/apt/dependency
+# override, no maintainer scripts, no triggers and no host installation.
+pkg=file-cleaner-preview-local
+private_root="$root/dpkg-root"
+admin="$private_root/var/lib/dpkg"
+mkdir -p "$admin"
+: > "$admin/status"
+private_dpkg() {
+  dpkg --root="$private_root" --admindir="$admin" --force-not-root --no-triggers "$@"
+}
+private_status() {
+  dpkg-query --admindir="$admin" -W -f='${db:Status-Abbrev}|${Version}\n' "$pkg"
+}
+private_dpkg --unpack "$deb"
+test "$(private_status)" = "iU |$version"
+cmp "$built_binary" "$private_root/usr/bin/file-cleaner"
+cmp "$config_file" "$private_root/usr/share/file-cleaner/default.conf"
+# Strictly newer local fixture with changed config, not a project release.
+upgrade_version="$version+local1"
+dpkg --compare-versions "$upgrade_version" gt "$version"
+mkdir "$root/upgrade-out" "$root/upgrade-control"
+printf '\n' >> "$root/stage/usr/share/file-cleaner/default.conf"
+export FC_PACKAGE_OUT="$root/upgrade-out" FC_PACKAGE_VERSION="$upgrade_version"
+(
+  cd "$root"
+  DESTDIR= "$cpack_bin" --config "$root/CPackConfig.cmake" -G DEB
+)
+upgrade="$root/upgrade-out/file-cleaner-preview-local.deb"
+test -s "$upgrade"
+test "$(dpkg-deb -f "$upgrade" Package)" = "$pkg"
+test "$(dpkg-deb -f "$upgrade" Version)" = "$upgrade_version"
+test "$(dpkg-deb -f "$upgrade" Architecture)" = amd64
+test "$(dpkg-deb -f "$upgrade" Depends)" = libc6
+dpkg-deb -e "$upgrade" "$root/upgrade-control"
+find "$root/upgrade-control" -mindepth 1 -printf '%P\n' | sort > "$root/upgrade-control-tree"
+cmp "$root/expected-control" "$root/upgrade-control-tree"
+dpkg-deb --fsys-tarfile "$upgrade" > "$root/upgrade-data.tar"
+tar -tf "$root/upgrade-data.tar" | sed 's:^\./::; s:/$::' | sort > "$root/upgrade-tree"
+cmp "$root/expected-tree" "$root/upgrade-tree"
+tar -tvf "$root/upgrade-data.tar" > "$root/upgrade-types"
+awk 'substr($0,1,1)!="d" && substr($0,1,1)!="-" {exit 1} END {if(NR!=6)exit 1}' "$root/upgrade-types"
+private_dpkg --unpack "$upgrade"
+test "$(private_status)" = "iU |$upgrade_version"
+cmp "$built_binary" "$private_root/usr/bin/file-cleaner"
+cmp "$root/stage/usr/share/file-cleaner/default.conf" "$private_root/usr/share/file-cleaner/default.conf"
+if cmp -s "$config_file" "$private_root/usr/share/file-cleaner/default.conf"; then
+  echo 'Upgrade payload did not change' >&2
+  exit 1
+fi
+private_dpkg --remove "$pkg"
+test ! -e "$private_root/usr/bin/file-cleaner"
+test ! -e "$private_root/usr/share/file-cleaner/default.conf"
+if private_status > "$root/removed-status" 2> "$root/removed-query.err"; then
+  echo 'Package unexpectedly remained in private database' >&2
+  exit 1
+fi
+if test -d "$private_root/usr"; then
+  test -z "$(find "$private_root/usr" -type f -print -quit)"
+fi
+cmp "$root/input/example.jpg" "$root/source.expected"
+echo 'private_dpkg_lifecycle=PASS unpack=PASS upgrade_unpack=PASS remove=PASS configured=NO'
+

@@ -105,7 +105,7 @@ if(BUILD_TESTING)
         "${CMAKE_COMMAND}" "${CMAKE_CPACK_COMMAND}" "${CMAKE_CURRENT_BINARY_DIR}"
         "$<TARGET_FILE:${PROJECT_NAME}>" "${CMAKE_CURRENT_SOURCE_DIR}/configs/default.conf"
         "$<CONFIG>" "${PROJECT_VERSION}")
-    set_tests_properties(packaging_private_deb PROPERTIES TIMEOUT 45 RESOURCE_LOCK packaging_install_manifest)
+    set_tests_properties(packaging_private_deb PROPERTIES TIMEOUT 90 RESOURCE_LOCK packaging_install_manifest)
   endif()
 
   # Inspect the actual executable, not just the source list or an optimized

@@ -1,5 +1,7 @@
 # First native preview release — owner-approved preparation scope
 
+**REL-01 native preview version candidate (2026-11-29):** #371 merged the owner-approved native preview plan; overlapping #372 closed unmerged. Under existing REL-01 budget, unpublished preparation only: numeric CMake 0.1.0 plus fixed alpha.1 suffix produces candidate label v0.1.0-alpha.1. Generate a separate private version record and test its exact content; keep existing six-field build identity and private numeric CPack archive/DEB tests unchanged. No public tag or version assignment, install of metadata, CLI behavior, dependencies, license grant, release, spend or destructive activation. REL-01 ACTIVE for preparation only; publication BLOCKED pending rights, manual safety, artifact trust, all-13 live protection and exact-scope GO. DEB distribution, GHCR, SDK and Rust FFI deferred. Candidate CI pending; local full suite NOT RUN.
+
 Baseline `db62e5d6e162344cb3caea795d5d8d82f252b76d`, 29 November 2026. **PREPARATION APPROVED / PUBLICATION NO GO.** Owner explicitly approved narrowing the first release and keeping destructive operations disabled, postponing GHCR, production SDK and Rust FFI. No license selection, tag, draft on GitHub, publication, spend, or safety waiver. Existing REL-01 remains BLOCKED, OWNER-DECISION-01 ACTIVE governance-only; no sixth PR for exhausted features.
 
 ## Scope and proposed version

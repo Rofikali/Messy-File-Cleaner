@@ -19,7 +19,7 @@ if ($rows|length)==0 then error("empty inventory") else . end |
   creationInfo:{created:$created,creators:["Tool: messy-file-cleaner-private-inventory"]},
   comment:"Unpublished scoped metadata observation; no exhaustive file analysis, resolved dependency graph, vulnerability assessment or license determination. dataLicense applies to SPDX document metadata only, not the project or components.",
   packages: ([metadata + {SPDXID:"SPDXRef-Image",name:"messy-file-cleaner:ci",
-    comment:("local_image_config_id="+$image+"; checkout_revision="+$revision)},
+    comment:("local_image_id="+$image+"; checkout_revision="+$revision)},
     metadata + {SPDXID:"SPDXRef-Executable",name:"file-cleaner",
     comment:"Single observed executable represented as a metadata-only package",
     checksums:[{algorithm:"SHA256",checksumValue:$binary}]}] + $packages),

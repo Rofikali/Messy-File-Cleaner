@@ -1252,7 +1252,7 @@
         358,
         359
       ],
-      "summary": "#358 merged: 13/13 jobs PASS, C17 Release 113 passed/2 skipped/5 disabled; actual default-user hardened runtime PASS. Third candidate verifies local Docker archive, config hash and ordered DiffIDs, reload identity and runtime recheck; CI pending, no publication.",
+      "summary": "#359 initial Docker job failed after archive checksum PASS; Docker 29.4.2 containerd Id is index, not config. Same-PR correction authenticates index/manifest/config and stored layer digests plus DiffIDs, adds diagnostics, corrects active image-id nomenclature; CI pending; 3/5 no publication.",
       "last_merged_pr": 358,
       "last_merge_sha": "fb0866ed7abf91b1778a43484fd99de718a4379e",
       "tested_head_sha": "4a198396dc6f9cf4ffa54c6d996b00c95f3cff03"

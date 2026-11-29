@@ -24,10 +24,10 @@ done
     [inputs | capture("^(?<sha256>[0-9a-f]{64})  (?<name>[a-zA-Z0-9.-]+)$")] as $subjects |
     if ($subjects | length)!=4 then error("incomplete subjects") else
       {schema:"fc-private-evidence-v1",trust:"EPHEMERAL_TEST_ONLY",
-       local_image_config_id:$image,checkout_revision:$revision,subjects:$subjects}
+       local_image_id:$image,checkout_revision:$revision,subjects:$subjects}
     end' < SHA256SUMS > statement.json
   jq -e --arg image "$image" --arg revision "$revision" '
-    .trust=="EPHEMERAL_TEST_ONLY" and .local_image_config_id==$image and .checkout_revision==$revision and
+    .trust=="EPHEMERAL_TEST_ONLY" and .local_image_id==$image and .checkout_revision==$revision and
     ([.subjects[].name] == ["file-cleaner","installed-packages","package-notices","runtime.spdx.json"])
   ' statement.json >/dev/null
   jq -r '.subjects[] | .sha256 + "  " + .name' statement.json > statement-checksums
@@ -38,7 +38,7 @@ done
   verify_sbom_binding() {
     jq -e --arg image "$1" --arg revision "$2" --arg binary "$3" '
       ([.packages[] | select(.SPDXID=="SPDXRef-Image") | .comment] ==
-        ["local_image_config_id="+$image+"; checkout_revision="+$revision]) and
+        ["local_image_id="+$image+"; checkout_revision="+$revision]) and
       ([.packages[] | select(.SPDXID=="SPDXRef-Executable") | .checksums] ==
         [[{"algorithm":"SHA256","checksumValue":$binary}]])
     ' runtime.spdx.json >/dev/null

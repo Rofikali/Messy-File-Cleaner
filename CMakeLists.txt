@@ -97,6 +97,16 @@ if(BUILD_TESTING)
       "$<TARGET_FILE:${PROJECT_NAME}>" "${CMAKE_CURRENT_SOURCE_DIR}/configs/default.conf"
       "$<CONFIG>" "${PROJECT_VERSION}")
   set_tests_properties(packaging_private_archive PROPERTIES TIMEOUT 45 RESOURCE_LOCK packaging_install_manifest)
+  # Debian candidate is deliberately limited to the observed AMD64 Release ABI.
+  if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64)$"
+     AND CMAKE_BUILD_TYPE STREQUAL "Release")
+    add_test(NAME packaging_private_deb
+      COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tests/system/test_private_deb.sh"
+        "${CMAKE_COMMAND}" "${CMAKE_CPACK_COMMAND}" "${CMAKE_CURRENT_BINARY_DIR}"
+        "$<TARGET_FILE:${PROJECT_NAME}>" "${CMAKE_CURRENT_SOURCE_DIR}/configs/default.conf"
+        "$<CONFIG>" "${PROJECT_VERSION}")
+    set_tests_properties(packaging_private_deb PROPERTIES TIMEOUT 45 RESOURCE_LOCK packaging_install_manifest)
+  endif()
 
   # Inspect the actual executable, not just the source list or an optimized
   # unreachable branch. A missing symbol table is a failure, not evidence.

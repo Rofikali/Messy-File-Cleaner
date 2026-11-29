@@ -2,7 +2,7 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "5e36ae5e30d708c46bda181225dadbd3cd3979d5",
+  "snapshot_main_sha": "7a40ca53f1e06c9badca8ee9fde72a23fcb42b7e",
   "max_opened_prs_per_feature": 5,
   "active_feature_id": "OWNER-DECISION-01",
   "features": [
@@ -1412,7 +1412,7 @@
       "title": "Cross-feature release owner decision and acceptance hold",
       "status": "ACTIVE",
       "prs": [],
-      "summary": "Governance-only hold: account association OWNER-ATTESTED (three accounts; two sampled handles). Owner reports AI-agent-generated source and no direct third-party source copying; RIGHTS-02 declaration OWNER-ATTESTED, not independent provenance/copyright clearance. Next RIGHTS-03 dependency/notice evidence; human authorship, tool terms, history and legal review pending. Main ruleset admin P0 remains. LICENSE-01 PARTIAL 5/5; no license grant, sixth PR, release or spend."
+      "summary": "Governance-only hold: RIGHTS-01/02 owner-attested account/source origin; RIGHTS-03 PARTIAL exact 92-row notice match, actual obligations unknown; RIGHTS-04 owner-approved commercial evaluation (free CLI license undecided, independently owned future SDK Apache-2.0 candidate, paid support/integration hypotheses). RIGHTS-05 rights/legal clearance and RIGHTS-06 release BLOCKED. Main ruleset admin P0 remains. LICENSE-01 PARTIAL 5/5; no license grant, sixth PR, release or spend."
     }
   ]
 }

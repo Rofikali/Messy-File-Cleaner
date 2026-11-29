@@ -2,7 +2,7 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "ca0dbc771e3d9880c2a1101d6dd557de2c4c4bca",
+  "snapshot_main_sha": "e8e0a2f00df7985454d35c525ff1d6c384ecedff",
   "max_opened_prs_per_feature": 5,
   "active_feature_id": "PACKAGING-01",
   "features": [
@@ -1218,7 +1218,10 @@
       "prs": [
         347
       ],
-      "summary": "Local test-only first candidate: disposable CMake install prefix, exact tree and installed preview/refusal test; candidate CI pending. No archive/deb, system install, upload, redistribution or release."
+      "summary": "#347 merged: 14/14 jobs PASS, C17 Release 111 passed/2 skipped/5 disabled. Second local-only CPack TGZ round trip; exact member/type and byte checks; CI pending; no redistribution or release.",
+      "last_merged_pr": 347,
+      "last_merge_sha": "e8e0a2f00df7985454d35c525ff1d6c384ecedff",
+      "tested_head_sha": "e35292c379a19ef4b825e5e03225c52c42b698dd"
     },
     {
       "id": "RELEASE-PIPELINE-01",

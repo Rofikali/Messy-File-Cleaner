@@ -2,7 +2,7 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "076c6ae30f0b5337e18bd10d4ab44c7d812d55dc",
+  "snapshot_main_sha": "d45d65defb971e554c0b4c8a2c5c0d59676bb9f1",
   "max_opened_prs_per_feature": 5,
   "active_feature_id": "FS-01B-FIX",
   "features": [
@@ -1187,10 +1187,10 @@
         337,
         339
       ],
-      "summary": "PR #339 draft (2/5), initial CI failed four families on legacy destructive expectations; same-PR correction makes five historical tests explicitly disabled/not run, adds positive CLI/Docker/Compose/API refusal oracles. New exact-head CI pending; no release.",
-      "last_merged_pr": 337,
-      "last_merge_sha": "a5c845c0cb934cafcde50021f17ac9cc6b204079",
-      "tested_head_sha": "731a1428a264f965054e760ece31ebf81e6dabf0"
+      "summary": "#339 merged: 14/14 returned jobs PASS; C17 Release 109 passed/2 skipped/5 disabled. Third candidate early CLI refusal before configuration and root access; CI pending; no release.",
+      "last_merged_pr": 339,
+      "last_merge_sha": "d45d65defb971e554c0b4c8a2c5c0d59676bb9f1",
+      "tested_head_sha": "6522745ef70f44b01a54f313cebdb0244bea0013"
     },
     {
       "id": "LICENSE-01",

@@ -506,6 +506,15 @@ int main(int argc, char *argv[])
         return cli_result > 0 ? 0 : 1;
     }
 
+    /* FS-01B: reject unsupported destructive requests immediately after
+     * argument parsing, before opening configuration or probing paths.
+     * No force flag or configuration value can grant namespace authority. */
+    if (!opts.dry_run)
+    {
+        fprintf(stderr, "FS-01B: destructive operations disabled; use --dry-run.\n");
+        return 1;
+    }
+
     static HashEntry buffer[64];
     hashmap_init(&ctx.cfg.ext_map, buffer, 64);
     init_config(&ctx.cfg);
@@ -548,16 +557,6 @@ int main(int argc, char *argv[])
     if (install_signal_handlers() != 0)
     {
         fprintf(stderr, "Failed to install signal handlers: %s\n", strerror(errno));
-        free(canonical_root);
-        free_config(&ctx.cfg);
-        return 1;
-    }
-
-    /* FS-01B: same-UID namespace authority cannot currently be proved.
-     * Reject rather than silently convert a requested move to preview. */
-    if (!opts.dry_run)
-    {
-        fprintf(stderr, "FS-01B: destructive operations disabled; use --dry-run.\n");
         free(canonical_root);
         free_config(&ctx.cfg);
         return 1;

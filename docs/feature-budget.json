@@ -2,7 +2,7 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "25efdc7ed7ca4cf3754f267265ca44258683e442",
+  "snapshot_main_sha": "fb0866ed7abf91b1778a43484fd99de718a4379e",
   "max_opened_prs_per_feature": 5,
   "active_feature_id": "GHCR-01",
   "features": [
@@ -1251,10 +1251,10 @@
         357,
         358
       ],
-      "summary": "#357 merged: 13/13 returned jobs PASS, C17 Release 113 passed/2 skipped/5 disabled; local OCI metadata and wrong-revision control PASS. Second candidate verifies actual default user and explicit hardened runtime, preview/refusal; CI pending; no publication.",
-      "last_merged_pr": 357,
-      "last_merge_sha": "25efdc7ed7ca4cf3754f267265ca44258683e442",
-      "tested_head_sha": "25e9a39ec644fae1216fa940a76ddcb9d027d362"
+      "summary": "#358 merged: 13/13 jobs PASS, C17 Release 113 passed/2 skipped/5 disabled; actual default-user hardened runtime PASS. Third candidate verifies local Docker archive, config hash and ordered DiffIDs, reload identity and runtime recheck; CI pending, no publication.",
+      "last_merged_pr": 358,
+      "last_merge_sha": "fb0866ed7abf91b1778a43484fd99de718a4379e",
+      "tested_head_sha": "4a198396dc6f9cf4ffa54c6d996b00c95f3cff03"
     },
     {
       "id": "REL-01",

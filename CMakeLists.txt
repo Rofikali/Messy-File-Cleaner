@@ -662,6 +662,14 @@ int main(void) { return P_PIDFD == P_PID ? 1 : 0; }
   add_test(NAME scanner_security COMMAND test_scanner)
   set_tests_properties(scanner_security PROPERTIES TIMEOUT 30)
 
+  add_executable(test_fs01b_preview_only
+    tests/integration/test_fs01b_preview_only.c src/mover/mover.c src/journal/journal.c)
+  target_include_directories(test_fs01b_preview_only PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
+  target_link_libraries(test_fs01b_preview_only PRIVATE Threads::Threads)
+  target_compile_options(test_fs01b_preview_only PRIVATE -Wall -Wextra -Wpedantic -Wformat=2 -Wshadow -UNDEBUG)
+  add_test(NAME fs01b_preview_only COMMAND test_fs01b_preview_only)
+  set_tests_properties(fs01b_preview_only PROPERTIES TIMEOUT 10)
+
   add_executable(test_mover
     tests/integration/test_mover.c
     src/mover/mover.c
@@ -1163,6 +1171,24 @@ int main(void) { return P_PIDFD == P_PID ? 1 : 0; }
             --output "${CMAKE_CURRENT_BINARY_DIR}/benchmark-smoke/moves"
   )
   set_tests_properties(cli_move_benchmark_smoke PROPERTIES TIMEOUT 60)
+
+  # FS-01B preview-only scope: these historical tests require a successful
+  # destructive move or the retired vulnerable path. Keep their sources and
+  # targets; CTest must report them Disabled, never as PASS. Reactivation
+  # requires separately approved destructive authority and new acceptance.
+  set_tests_properties(mover_security fs01b_known_race_characterization
+    fs01b_untrusted_source_guard process_crash_recovery cli_move_benchmark_smoke
+    PROPERTIES DISABLED TRUE LABELS "historical-destructive;fs01b-not-run")
+
+  # Same refusal oracle with testing hooks compiled in: no bypass permitted.
+  add_executable(test_fs01b_preview_only_hooks
+    tests/integration/test_fs01b_preview_only.c src/mover/mover.c src/journal/journal.c)
+  target_include_directories(test_fs01b_preview_only_hooks PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
+  target_link_libraries(test_fs01b_preview_only_hooks PRIVATE Threads::Threads)
+  target_compile_definitions(test_fs01b_preview_only_hooks PRIVATE FC_TESTING)
+  target_compile_options(test_fs01b_preview_only_hooks PRIVATE -Wall -Wextra -Wpedantic -Wformat=2 -Wshadow -UNDEBUG)
+  add_test(NAME fs01b_preview_only_hooks COMMAND test_fs01b_preview_only_hooks)
+  set_tests_properties(fs01b_preview_only_hooks PROPERTIES TIMEOUT 10)
 
 endif()
 

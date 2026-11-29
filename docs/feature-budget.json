@@ -1185,7 +1185,8 @@
       "status": "ACTIVE",
       "prs": [
         337,
-        339
+        339,
+        340
       ],
       "summary": "#339 merged: 14/14 returned jobs PASS; C17 Release 109 passed/2 skipped/5 disabled. Third candidate early CLI refusal before configuration and root access; CI pending; no release.",
       "last_merged_pr": 339,

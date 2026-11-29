@@ -50,6 +50,23 @@ def main():
             assert stat.S_ISFIFO(fifo.stat().st_mode) and fifo_link.is_symlink()
             assert not (workspace / "journal").exists()
             assert not (workspace / "Others").exists()
+        # FS-01B: refusal precedes configuration and root access, including
+        # missing paths, a FIFO and its symlink. --force cannot authorize a move.
+        for config_path in (fifo, fifo_link, workspace / "absent.conf"):
+            for mode in ("--once", "--watch"):
+                result = subprocess.run(
+                    [binary, str(workspace / "absent-root"), "--config",
+                     str(config_path), mode, "--force"],
+                    cwd=tmp, capture_output=True, text=True, timeout=5, check=False)
+                assert result.returncode == 1, result
+                assert result.stderr.strip() == (
+                    "FS-01B: destructive operations disabled; use --dry-run."), result.stderr
+                assert not result.stdout, result.stdout
+                assert fixture.read_bytes() == b"preserve"
+                assert stat.S_ISFIFO(fifo.stat().st_mode) and fifo_link.is_symlink()
+                assert not (workspace / "journal").exists()
+                assert not (workspace / "Others").exists()
+                assert not (workspace / "absent-root").exists()
         # A regular configuration reached through a symlink remains supported.
         config = workspace / "valid.conf"
         config.write_text("mode=batch\nworker_threads=1\n")

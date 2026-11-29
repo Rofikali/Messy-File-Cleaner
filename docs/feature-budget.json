@@ -1249,7 +1249,8 @@
       "status": "ACTIVE",
       "prs": [
         357,
-        358
+        358,
+        359
       ],
       "summary": "#358 merged: 13/13 jobs PASS, C17 Release 113 passed/2 skipped/5 disabled; actual default-user hardened runtime PASS. Third candidate verifies local Docker archive, config hash and ordered DiffIDs, reload identity and runtime recheck; CI pending, no publication.",
       "last_merged_pr": 358,

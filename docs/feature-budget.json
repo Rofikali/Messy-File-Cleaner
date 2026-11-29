@@ -1412,7 +1412,7 @@
       "title": "Cross-feature release owner decision and acceptance hold",
       "status": "ACTIVE",
       "prs": [],
-      "summary": "Governance-only owner hold: owner directs rights evidence in parallel with outstanding main ruleset admin action. Sampled six file histories include Rofikali and ramdasbhumi-ai account attribution; identities, rights and grants unverified. See docs/upstream/OWNER_RIGHTS_DECISION_REGISTER.md. LICENSE-01 remains PARTIAL 5/5; no license grant, sixth PR, release or spend."
+      "summary": "Governance-only owner hold: owner reports the accounts under discussion are their own (three total); sampled Rofikali and ramdasbhumi-ai attribution is OWNER-ATTESTED, third handle unspecified. Actual authorship, rights, grants, dependencies and legal clearance pending. Main ruleset administrative update remains P0. LICENSE-01 PARTIAL 5/5; no license grant, sixth PR, release or spend."
     }
   ]
 }

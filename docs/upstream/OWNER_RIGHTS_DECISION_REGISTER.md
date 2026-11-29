@@ -1,5 +1,7 @@
 # Owner rights decision register — 29 November 2026
 
+**Owner account-attribution clarification (2026-11-29):** The repository owner reports that the accounts under discussion are their own (three accounts in total). The sampled histories identify two labels, Rofikali and ramdasbhumi-ai; the third account handle was not supplied or verified. RIGHTS-01 account association is OWNER-ATTESTED, not independently verified identity, actual authorship, copyright title, or assignment. Do not infer a separate contributor merely from those two labels. RIGHTS-02 source/history/rights and RIGHTS-03 dependency obligations remain pending; no license grant, redistribution, release or change to safety/protection gates.
+
 **Status: PENDING OWNER EVIDENCE / NOT CLEARED.** Exact baseline `5e36ae5e30d708c46bda181225dadbd3cd3979d5`. Owner authorized documenting branch protection and advancing ownership/licensing review; not a copyright assignment, license grant or release authorization. Governance-only reconciliation of exhausted feature cycles, no sixth PR under CI-RECONCILIATION-01 or LICENSE-01. Do not post private agreements, emails, identification, or confidential employer/client materials to the public repo.
 
 ## Branch-protection checkpoint
@@ -23,7 +25,7 @@ Sampled per-path commit endpoint at exact baseline, maximum ten entries per path
 
 | ID | Required evidence or decision | Status |
 | --- | --- | --- |
-| RIGHTS-01 | Owner privately confirms whether ramdasbhumi-ai is the same person/account operator, a separate contributor, or another arrangement; verify authority, actual authorship and any required permissions/assignments | PENDING |
+| RIGHTS-01 | Owner reports common account ownership for the two observed labels and three accounts total; third handle unspecified; independent identity/authority verification and actual authorship/rights remain separate | OWNER-ATTESTED / NOT INDEPENDENTLY VERIFIED |
 | RIGHTS-02 | Complete source/history and contributor review, employment/client contracts and third-party or generated material; document rights holder and grant scope per component; account identity alone insufficient | PENDING |
 | RIGHTS-03 | Review exact shipped artifact dependency/notice/source obligations, including base image and static/dynamic code; existing 92-row metadata inventory is not legal clearance | PENDING |
 | RIGHTS-04 | Identify intended distribution model: current CLI, independently owned future SDK, commercial support/integrations; evaluate MIT, Apache-2.0, GPL-2.0-only and proprietary terms after provenance | PENDING |

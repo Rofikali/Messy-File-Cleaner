@@ -1173,9 +1173,10 @@
       "prs": [
         298,
         299,
-        362
+        362,
+        365
       ],
-      "summary": "Closed PARTIAL 3/5: #362 merged; 13/13 PR and 13/13 integrated-main jobs PASS; ten stub cases PASS both; real Docker index retry recovery and container runtime PASS. Actual download-only retry branch stub-verified; permanent network recovery, independent review, FCJ4 TSan and manual acceptance unverified. No further polishing or release. New observed early-merge/required-check eligibility defect after #364; fourth PR number to be reconciled immediately after opening. Ubuntu main-target PR trigger corrected; ruleset update requires owner/admin after validation.",
+      "summary": "Closed PARTIAL 3/5: #362 merged; 13/13 PR and 13/13 integrated-main jobs PASS; ten stub cases PASS both; real Docker index retry recovery and container runtime PASS. Actual download-only retry branch stub-verified; permanent network recovery, independent review, FCJ4 TSan and manual acceptance unverified. No further polishing or release. New observed early-merge/required-check eligibility defect after #364; PR #365 opened (4/5). Ubuntu main-target PR trigger corrected; ruleset update requires owner/admin after validation.",
       "last_merged_pr": 362,
       "last_merge_sha": "b71b3a56c86346456750872733b2b55a3185ca2a",
       "tested_head_sha": "95513826449d74f9157c6e012f6dcacdb40e88ca"

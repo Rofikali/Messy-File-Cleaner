@@ -136,7 +136,7 @@
 
 | Lane | ID / budget / status | Concrete deliverable | What is NOT proven |
 | --- | --- | --- | --- |
-| **NOW — required-check eligibility** | **CI-RECONCILIATION-01 (fourth PR candidate)** | Remove Ubuntu PR path filter for main; verify all 13 contexts before owner ruleset edit | Candidate CI and administrative rule update pending; no release or spend |
+| **NOW — required-check eligibility** | **CI-RECONCILIATION-01 (4/5; PR #365)** | Remove Ubuntu PR path filter for main; verify all 13 contexts before owner ruleset edit | Candidate CI and administrative rule update pending; no release or spend |
 | **PLANNED — owner decision hold** | **OWNER-DECISION-01 (0/5; governance only)** | [Commercial direction](docs/OWNER_COMMERCIAL_AND_LICENSE_DIRECTION.md) and [decision dossier](docs/quality/RELEASE_OWNER_DECISION_DOSSIER.md) | Restore hold after CI incident; no automatic implementation PR or license grant |
 | **CLOSED — PARTIAL** | **GHCR-01 (5/5; #361 merged)** | Local-only OCI evidence; 13/13 PR and 13/13 integrated-main jobs PASS | No sixth PR; actual registry, legal and release approval unverified |
 | **PARTIAL** | **TIMERFD-DEADLINE-EVAL-01 (3/5; #336 merged)** | Three reference tests PASS; close early | Existing poll retained; production DEFER; integrated-main CI NOT VERIFIED |

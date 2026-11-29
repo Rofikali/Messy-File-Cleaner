@@ -2,9 +2,9 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "b71b3a56c86346456750872733b2b55a3185ca2a",
+  "snapshot_main_sha": "e500ec6d5042b5b1c537ce5adfe8c319527b6d65",
   "max_opened_prs_per_feature": 5,
-  "active_feature_id": "OWNER-DECISION-01",
+  "active_feature_id": "CI-RECONCILIATION-01",
   "features": [
     {
       "id": "PERF-01",
@@ -1169,13 +1169,13 @@
     {
       "id": "CI-RECONCILIATION-01",
       "title": "Release baseline CI incident and evidence reconciliation",
-      "status": "PARTIAL",
+      "status": "ACTIVE",
       "prs": [
         298,
         299,
         362
       ],
-      "summary": "Closed PARTIAL 3/5: #362 merged; 13/13 PR and 13/13 integrated-main jobs PASS; ten stub cases PASS both; real Docker index retry recovery and container runtime PASS. Actual download-only retry branch stub-verified; permanent network recovery, independent review, FCJ4 TSan and manual acceptance unverified. No further polishing or release.",
+      "summary": "Closed PARTIAL 3/5: #362 merged; 13/13 PR and 13/13 integrated-main jobs PASS; ten stub cases PASS both; real Docker index retry recovery and container runtime PASS. Actual download-only retry branch stub-verified; permanent network recovery, independent review, FCJ4 TSan and manual acceptance unverified. No further polishing or release. New observed early-merge/required-check eligibility defect after #364; fourth PR number to be reconciled immediately after opening. Ubuntu main-target PR trigger corrected; ruleset update requires owner/admin after validation.",
       "last_merged_pr": 362,
       "last_merge_sha": "b71b3a56c86346456750872733b2b55a3185ca2a",
       "tested_head_sha": "95513826449d74f9157c6e012f6dcacdb40e88ca"
@@ -1408,9 +1408,9 @@
     {
       "id": "OWNER-DECISION-01",
       "title": "Cross-feature release owner decision and acceptance hold",
-      "status": "ACTIVE",
+      "status": "PLANNED",
       "prs": [],
-      "summary": "Governance-only hold; owner approved documenting/evaluating commercial direction (not license grant): current C engine restrictions retained; independently owned future SDK Apache-2.0 evaluation, support/integration hypotheses and Linux/POSIX evidence-led research. See docs/OWNER_COMMERCIAL_AND_LICENSE_DIRECTION.md. Obtain scoped owner decisions, rights/legal and manual acceptance evidence before further implementation; no budget reset, release or spend."
+      "summary": "Governance-only hold; owner approved documenting/evaluating commercial direction (not license grant): current C engine restrictions retained; independently owned future SDK Apache-2.0 evaluation, support/integration hypotheses and Linux/POSIX evidence-led research. See docs/OWNER_COMMERCIAL_AND_LICENSE_DIRECTION.md. Obtain scoped owner decisions, rights/legal and manual acceptance evidence before further implementation; no budget reset, release or spend. Temporarily deferred for approved required-check eligibility correction; no release gate waived."
     }
   ]
 }

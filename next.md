@@ -90,7 +90,7 @@
 
 | Lane | ID / budget / status | Concrete deliverable | What is NOT proven |
 | --- | --- | --- | --- |
-| **NOW — final evidence candidate** | **LICENSE-01 (5/5; candidate PR pending registration)** | Consolidate actual package copyright evidence and unresolved rights gates | Close PARTIAL after verified merge; no sixth PR; owner/legal decision and release BLOCKED |
+| **NOW — final evidence candidate** | **LICENSE-01 (5/5; PR #346 draft)** | Consolidate actual package copyright evidence and unresolved rights gates | Close PARTIAL after verified merge; no sixth PR; owner/legal decision and release BLOCKED |
 | **PARTIAL** | **TIMERFD-DEADLINE-EVAL-01 (3/5; #336 merged)** | Three reference tests PASS; close early | Existing poll retained; production DEFER; integrated-main CI NOT VERIFIED |
 | **PARTIAL** | **EVENTFD-SATURATION-EVAL-01 (5/5; #333 merged)** | All scoped worker regressions PASS | Existing implementation retained; integrated-main CI NOT VERIFIED; no sixth PR |
 | **PARTIAL** | **PIDFD-LIFECYCLE-EVAL-01 (5/5; #328 merged)** | All five reference tests PASS | Production supervisor DEFER; integrated-main CI NOT VERIFIED; no sixth PR |

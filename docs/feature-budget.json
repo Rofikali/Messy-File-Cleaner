@@ -1203,7 +1203,8 @@
         338,
         343,
         344,
-        345
+        345,
+        346
       ],
       "summary": "#345 merged: 13/13 jobs PASS; 92/92 notice records present. Fifth evidence-only candidate archives actual 92 hash/path rows and unresolved rights gates. CI pending; close PARTIAL 5/5 after verified merge; no sixth PR or license/release approval.",
       "last_merged_pr": 345,

@@ -45,6 +45,12 @@ jobs:
           bash scripts/tests/check_local_oci_identity.sh messy-file-cleaner:ci "$GITHUB_SHA"
 
 
+      - name: Verify default non-root runtime security
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/tests/check_local_container_security.sh messy-file-cleaner:ci
+
       - name: Record unpublished runtime dependency evidence
         shell: bash
         run: |

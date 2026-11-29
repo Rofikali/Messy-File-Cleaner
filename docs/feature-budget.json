@@ -2,7 +2,7 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "d45d65defb971e554c0b4c8a2c5c0d59676bb9f1",
+  "snapshot_main_sha": "2837f9fae6d691248aa1ffef11a7ab659b4a7e93",
   "max_opened_prs_per_feature": 5,
   "active_feature_id": "FS-01B-FIX",
   "features": [
@@ -1188,10 +1188,10 @@
         339,
         340
       ],
-      "summary": "#339 merged: 14/14 returned jobs PASS; C17 Release 109 passed/2 skipped/5 disabled. Third candidate early CLI refusal before configuration and root access; CI pending; no release.",
-      "last_merged_pr": 339,
-      "last_merge_sha": "d45d65defb971e554c0b4c8a2c5c0d59676bb9f1",
-      "tested_head_sha": "6522745ef70f44b01a54f313cebdb0244bea0013"
+      "summary": "#340 merged: 13/13 returned jobs PASS; C17 Release 109 passed/2 skipped/5 disabled. Fourth candidate worker preview-only startup and live event refusal; CI pending; no release.",
+      "last_merged_pr": 340,
+      "last_merge_sha": "2837f9fae6d691248aa1ffef11a7ab659b4a7e93",
+      "tested_head_sha": "26430a8a354cfd7a7298d701a90ae3e030a828b4"
     },
     {
       "id": "LICENSE-01",

@@ -51,6 +51,13 @@ jobs:
           set -euo pipefail
           bash scripts/tests/check_local_container_security.sh messy-file-cleaner:ci
 
+      - name: Verify local Docker archive integrity
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/tests/check_local_image_archive.sh messy-file-cleaner:ci
+          bash scripts/tests/check_local_container_security.sh messy-file-cleaner:ci
+
       - name: Record unpublished runtime dependency evidence
         shell: bash
         run: |

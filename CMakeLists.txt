@@ -29,14 +29,14 @@ set(FC_SOURCES
   src/core/lf_queue.c
   src/core/queue.c
   src/core/thread_pool.c
-  src/journal/journal.c
-  src/mover/mover.c
   src/scanner/scanner.c
   src/utils/fs_utils.c
   src/utils/hashmap.c
   src/watcher/watcher.c
 )
 
+# FS-01B: the preview executable must not link the historical mover or
+# writable journal implementation. Their separate test targets remain below.
 add_executable(${PROJECT_NAME} ${FC_SOURCES})
 
 target_include_directories(${PROJECT_NAME} PRIVATE
@@ -83,6 +83,14 @@ else()
 endif()
 
 if(BUILD_TESTING)
+  # Inspect the actual executable, not just the source list or an optimized
+  # unreachable branch. A missing symbol table is a failure, not evidence.
+  add_test(NAME fs01b_preview_binary_boundary
+    COMMAND "${CMAKE_COMMAND}" "-DNM=${CMAKE_NM}"
+      "-DBINARY=$<TARGET_FILE:${PROJECT_NAME}>"
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/scripts/tests/check_preview_binary_boundary.cmake")
+  set_tests_properties(fs01b_preview_binary_boundary PROPERTIES TIMEOUT 10)
+
   # TIMERFD-DEADLINE-EVAL-01: isolated Linux monotonic deadline reference.
   if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     add_executable(timerfd-deadline-reference tests/integration/test_timerfd_deadline_reference.c)

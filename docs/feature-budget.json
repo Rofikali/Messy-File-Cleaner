@@ -2,9 +2,9 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "ac9e04797da3b149d6fe9344a1859517b6deba67",
+  "snapshot_main_sha": "3380a32d734890ae402737ff84f20c7d5c7fbed2",
   "max_opened_prs_per_feature": 5,
-  "active_feature_id": "RELEASE-PIPELINE-01",
+  "active_feature_id": "GHCR-01",
   "features": [
     {
       "id": "PERF-01",
@@ -1230,7 +1230,7 @@
     {
       "id": "RELEASE-PIPELINE-01",
       "title": "Versioned release build and supply-chain provenance",
-      "status": "ACTIVE",
+      "status": "PARTIAL",
       "prs": [
         352,
         353,
@@ -1238,17 +1238,17 @@
         355,
         356
       ],
-      "summary": "#355 merged: 13/13 jobs PASS, C17 Release 113 passed/2 skipped/5 disabled; ephemeral signature and three negative controls PASS. Fifth candidate cross-binds SBOM and evidence with mismatch controls; CI pending; close PARTIAL 5/5 after merge; no sixth PR or publication.",
-      "last_merged_pr": 355,
-      "last_merge_sha": "ac9e04797da3b149d6fe9344a1859517b6deba67",
-      "tested_head_sha": "dc4a275168a7c35a60d33df527b8750f1976cc57"
+      "summary": "Closed PARTIAL 5/5: #356 merged, 13/13 returned jobs PASS, GCC C17 Release 113 passed/2 skipped/5 disabled, cross-binding and ephemeral signing controls PASS; zero changed files head-to-main. No sixth PR, production trust or release.",
+      "last_merged_pr": 356,
+      "last_merge_sha": "3380a32d734890ae402737ff84f20c7d5c7fbed2",
+      "tested_head_sha": "2d38e326102ecf5f1b2f1bcd4509910eaddc4e21"
     },
     {
       "id": "GHCR-01",
       "title": "Versioned OCI container distribution",
-      "status": "PLANNED",
+      "status": "ACTIVE",
       "prs": [],
-      "summary": "Build/test locally or in CI without push until release authorization; non-root, immutable digest, verified smoke, package visibility and no-spend gate."
+      "summary": "First local-only OCI metadata candidate: actual checkout vs GITHUB_SHA, CI image source/revision/unpublished labels, config ID/platform/tag verification and wrong-revision control. CI pending; no registry push or release."
     },
     {
       "id": "REL-01",

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "c7a86b51cda02e9dcff580646753a5b49a9b1184",
+  "snapshot_main_sha": "ac9e04797da3b149d6fe9344a1859517b6deba67",
   "max_opened_prs_per_feature": 5,
   "active_feature_id": "RELEASE-PIPELINE-01",
   "features": [
@@ -1235,12 +1235,13 @@
         352,
         353,
         354,
-        355
+        355,
+        356
       ],
-      "summary": "#354 merged: 13/13 jobs PASS; C17 Release 113 passed/2 skipped/5 disabled; 94 scoped SPDX records from 92 installed packages plus image/executable. Fourth ephemeral Ed25519 local signature and negative controls; CI pending; no trusted publisher or release.",
-      "last_merged_pr": 354,
-      "last_merge_sha": "c7a86b51cda02e9dcff580646753a5b49a9b1184",
-      "tested_head_sha": "2ec43cb5d100ade5ac8e88c17aced93c1a5ccaa4"
+      "summary": "#355 merged: 13/13 jobs PASS, C17 Release 113 passed/2 skipped/5 disabled; ephemeral signature and three negative controls PASS. Fifth candidate cross-binds SBOM and evidence with mismatch controls; CI pending; close PARTIAL 5/5 after merge; no sixth PR or publication.",
+      "last_merged_pr": 355,
+      "last_merge_sha": "ac9e04797da3b149d6fe9344a1859517b6deba67",
+      "tested_head_sha": "dc4a275168a7c35a60d33df527b8750f1976cc57"
     },
     {
       "id": "GHCR-01",

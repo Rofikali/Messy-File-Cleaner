@@ -33,6 +33,39 @@ done
   jq -r '.subjects[] | .sha256 + "  " + .name' statement.json > statement-checksums
   cmp SHA256SUMS statement-checksums
   sha256sum --check --strict statement-checksums
+  # Do not sign contradictory records, even when their bytes hash correctly.
+  binary_digest=$(sha256sum file-cleaner | cut -d ' ' -f 1)
+  verify_sbom_binding() {
+    jq -e --arg image "$1" --arg revision "$2" --arg binary "$3" '
+      ([.packages[] | select(.SPDXID=="SPDXRef-Image") | .comment] ==
+        ["local_image_config_id="+$image+"; checkout_revision="+$revision]) and
+      ([.packages[] | select(.SPDXID=="SPDXRef-Executable") | .checksums] ==
+        [[{"algorithm":"SHA256","checksumValue":$binary}]])
+    ' runtime.spdx.json >/dev/null
+  }
+  verify_sbom_binding "$image" "$revision" "$binary_digest"
+  # Validly formatted but inconsistent identity values must be rejected.
+  wrong_revision=$(printf '0%.0s' {1..40})
+  if test "$revision" = "$wrong_revision"; then wrong_revision=$(printf '1%.0s' {1..40}); fi
+  wrong_digest=$(printf '0%.0s' {1..64})
+  if test "$binary_digest" = "$wrong_digest"; then wrong_digest=$(printf '1%.0s' {1..64}); fi
+  wrong_image="sha256:$(printf '0%.0s' {1..64})"
+  if test "$image" = "$wrong_image"; then wrong_image="sha256:$(printf '1%.0s' {1..64})"; fi
+  for kind in revision binary image; do
+    case "$kind" in
+      revision) args=("$image" "$wrong_revision" "$binary_digest") ;;
+      binary) args=("$image" "$revision" "$wrong_digest") ;;
+      image) args=("$wrong_image" "$revision" "$binary_digest") ;;
+    esac
+    if verify_sbom_binding "${args[@]}"; then
+      echo "Inconsistent SBOM $kind accepted" >&2; exit 1
+    fi
+  done
+  jq -r '.packages[] | select(.SPDXID | startswith("SPDXRef-Dpkg-")) | .sourceInfo' runtime.spdx.json > sbom-notice-rows
+  cmp package-notices sbom-notice-rows
+  cut -f1-3 package-notices > notice-identities
+  cmp installed-packages notice-identities
+  echo 'private_evidence_binding=PASS wrong_revision_rejected=PASS wrong_binary_rejected=PASS wrong_image_rejected=PASS inventory_coverage=PASS'
   openssl genpkey -algorithm ED25519 -out test-key.pem
   openssl pkey -in test-key.pem -pubout -out test-public.pem
   openssl pkeyutl -sign -inkey test-key.pem -rawin -in statement.json -out statement.sig

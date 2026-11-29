@@ -152,7 +152,7 @@
 
 | Lane | ID / budget / status | Concrete deliverable | What is NOT proven |
 | --- | --- | --- | --- |
-| **NOW — native preview acceptance correction** | **REL-01 (second candidate)** | #373 merged; fix obsolete destructive performance workflow invocation, verify refusal/preservation; native archive next | Public release BLOCKED; CI pending, rights, live protection, independent host safety and trusted artifacts outstanding |
+| **NOW — native preview acceptance correction** | **REL-01 (2/5; PR #374)** | #373 merged; fix obsolete destructive performance workflow invocation, verify refusal/preservation; native archive next | Public release BLOCKED; CI pending, rights, live protection, independent host safety and trusted artifacts outstanding |
 | **CLOSED — PARTIAL** | **CI-RECONCILIATION-01 (5/5; #366 merged)** | 13/13 PR and integrated-main PASS; repository full-13 policy verified | P0 administrative rule update still required; actual six of thirteen, no sixth PR |
 | **CLOSED — PARTIAL** | **GHCR-01 (5/5; #361 merged)** | Local-only OCI evidence; 13/13 PR and 13/13 integrated-main jobs PASS | No sixth PR; actual registry, legal and release approval unverified |
 | **PARTIAL** | **TIMERFD-DEADLINE-EVAL-01 (3/5; #336 merged)** | Three reference tests PASS; close early | Existing poll retained; production DEFER; integrated-main CI NOT VERIFIED |

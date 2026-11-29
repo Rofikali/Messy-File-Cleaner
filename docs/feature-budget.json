@@ -1267,9 +1267,10 @@
       "title": "Manual acceptance and authorized release",
       "status": "ACTIVE",
       "prs": [
-        373
+        373,
+        374
       ],
-      "summary": "#373 merged 14/14 PR incl TSan, 13/13 integrated baseline PASS; additional integrated benchmark failed at legacy destructive invocation. Correct preview acceptance workflow using disposable refusal/preservation oracle, real-move benchmark explicitly NOT_RUN_DISABLED. Second PR number pending reconciliation; native archive next. Public release BLOCKED; no sixth exhausted feature PR or safety waiver.",
+      "summary": "#373 merged 14/14 PR incl TSan, 13/13 integrated baseline PASS; additional integrated benchmark failed at legacy destructive invocation. Correct preview acceptance workflow using disposable refusal/preservation oracle, real-move benchmark explicitly NOT_RUN_DISABLED. PR #374 opened (2/5); native archive next. Public release BLOCKED; no sixth exhausted feature PR or safety waiver.",
       "last_merged_pr": 373,
       "last_merge_sha": "a0c8a52edcda9cec168f130457201d6247eb1e09",
       "tested_head_sha": "2c403849db734ed9c30bbcde5e9e9a560a51c067"

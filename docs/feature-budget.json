@@ -1248,7 +1248,8 @@
       "title": "Versioned OCI container distribution",
       "status": "ACTIVE",
       "prs": [
-        357
+        357,
+        358
       ],
       "summary": "#357 merged: 13/13 returned jobs PASS, C17 Release 113 passed/2 skipped/5 disabled; local OCI metadata and wrong-revision control PASS. Second candidate verifies actual default user and explicit hardened runtime, preview/refusal; CI pending; no publication.",
       "last_merged_pr": 357,

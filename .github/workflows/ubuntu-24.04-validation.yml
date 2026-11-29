@@ -54,6 +54,26 @@ jobs:
 
       - name: Test
         run: ctest --test-dir build --output-on-failure
+      - name: Verify unpublished native preview archive
+        if: matrix.c-standard == '17'
+        shell: bash
+        run: |
+          set -euo pipefail
+          private_parent=$(mktemp -d)
+          trap 'rm -rf -- "$private_parent"' EXIT
+          revision=$(git rev-parse --verify HEAD)
+          # Wrong source identity must fail before creating candidate bytes.
+          if bash scripts/prepare_native_preview.sh 0000000000000000000000000000000000000000 "$private_parent"; then
+            echo 'Unexpected acceptance of wrong revision' >&2
+            exit 1
+          fi
+          test -z "$(find "$private_parent" -mindepth 1 -print -quit)"
+          bash scripts/prepare_native_preview.sh "$revision" "$private_parent"
+          candidate=$(find "$private_parent" -mindepth 1 -maxdepth 1 -type d)
+          test -n "$candidate"
+          (cd "$candidate" && sha256sum --check --strict SHA256SUMS)
+          grep -Fxq 'publication=BLOCKED' "$candidate/candidate.txt"
+          echo 'native_preview_ci=PASS retained_public_artifact=NO'
       - name: Record environment and capability evidence
         run: ctest --test-dir build -R '^upstream_capability_correlation$' --no-tests=error --verbose
 

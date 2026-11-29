@@ -100,6 +100,38 @@ jobs:
           awk -F '\t' '{n[$4]++} END {printf "notice_present=%d notice_missing_or_unreadable=%d notice_outside_doc_tree=%d\n", n["PRESENT"], n["MISSING_OR_UNREADABLE"], n["OUTSIDE_DOC_TREE"]}' "$evidence/package-notices"
           printf 'notice_inventory_sha256='
           sha256sum "$evidence/package-notices" | cut -d ' ' -f 1
+          # Produce a scoped, unpublished SPDX-shaped package inventory.
+          command -v jq >/dev/null
+          revision="$(git rev-parse --verify HEAD)"
+          [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+          binary_digest="$(sha256sum "$evidence/file-cleaner" | cut -d ' ' -f 1)"
+          created="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          namespace="https://github.com/Rofikali/Messy-File-Cleaner/spdx/ci/$GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT/$revision"
+          jq -Rn --arg image "$image_id" --arg revision "$revision" \
+            --arg binary "$binary_digest" --arg created "$created" --arg namespace "$namespace" \
+            -f scripts/tests/private_runtime_sbom.jq < "$evidence/package-notices" > "$evidence/runtime.spdx.json"
+          jq -e --arg binary "$binary_digest" --arg image "$image_id" --arg revision "$revision" '
+            .spdxVersion == "SPDX-2.3" and .SPDXID == "SPDXRef-DOCUMENT" and
+            (.packages | length > 2) and
+            ([.packages[].SPDXID] | length == (unique | length)) and
+            (all(.packages[]; .filesAnalyzed == false and .licenseDeclared == "NOASSERTION" and .licenseConcluded == "NOASSERTION" and .copyrightText == "NOASSERTION")) and
+            (.packages[0].comment | contains($image) and contains($revision)) and
+            (.packages[1].checksums == [{"algorithm":"SHA256","checksumValue":$binary}]) and
+            ((.relationships | length) == (.packages | length)) and
+            ([.relationships[] | select(.relationshipType == "DESCRIBES")] == [{"spdxElementId":"SPDXRef-DOCUMENT","relationshipType":"DESCRIBES","relatedSpdxElement":"SPDXRef-Image"}]) and
+            (all(.relationships[] | select(.relationshipType == "CONTAINS"); .spdxElementId == "SPDXRef-Image")) and
+            ([.relationships[] | select(.relationshipType == "CONTAINS") | .relatedSpdxElement] | sort) ==
+              ([.packages[1:][].SPDXID] | sort)
+          ' "$evidence/runtime.spdx.json" >/dev/null
+          cmp "$evidence/package-notices" <(
+            jq -r '.packages[2:][] | .sourceInfo' "$evidence/runtime.spdx.json"
+          )
+          printf 'scoped_sbom_package_count='
+          jq '.packages | length' "$evidence/runtime.spdx.json"
+          printf 'scoped_sbom_sha256='
+          sha256sum "$evidence/runtime.spdx.json" | cut -d ' ' -f 1
+          echo 'Scoped SPDX 2.3 candidate (metadata only; not schema-certified):'
+          jq -c . "$evidence/runtime.spdx.json"
           echo 'Evidence only: no license clearance, SBOM certification or publication.'
 
       - name: Verify safe dry-run and destructive refusal in isolated directories

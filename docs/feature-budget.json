@@ -2,7 +2,7 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "73508a634b66ce4993f3c1422aee96ba191c2e96",
+  "snapshot_main_sha": "d59075651cddee693f22bc69a8aa98e62ec8496a",
   "max_opened_prs_per_feature": 5,
   "active_feature_id": "RELEASE-PIPELINE-01",
   "features": [
@@ -1235,10 +1235,10 @@
         352,
         353
       ],
-      "summary": "#352 merged: 13/13 returned jobs PASS; C17 Release 113 passed/2 skipped/5 disabled; all packaging tests PASS. Second private build identity observation, Git when available, binary/package hashes; CI pending; no signing or release.",
-      "last_merged_pr": 352,
-      "last_merge_sha": "73508a634b66ce4993f3c1422aee96ba191c2e96",
-      "tested_head_sha": "b24e219b6685ea6654011dd82f5ec8b0522ef032"
+      "summary": "#353 merged: 14/14 jobs PASS, C17 Release 113 passed/2 skipped/5 disabled; all packaging tests PASS. Third scoped SPDX JSON inventory from actual image, executable, package/notice metadata; CI pending; not certified or published.",
+      "last_merged_pr": 353,
+      "last_merge_sha": "d59075651cddee693f22bc69a8aa98e62ec8496a",
+      "tested_head_sha": "66835a22ffe07f164acaea8fac692f37d7ff2244"
     },
     {
       "id": "GHCR-01",

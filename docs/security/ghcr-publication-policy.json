@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "target": "ghcr.io/rofikali/messy-file-cleaner",
+  "mode": "LOCAL_ONLY",
+  "publication_authorized": false,
+  "maximum_authorized_incremental_spend_inr": 0,
+  "required_gates": {
+    "exact_release_version": "BLOCKED",
+    "owner_release_approval": "BLOCKED",
+    "license_redistribution": "BLOCKED",
+    "filesystem_safety_acceptance": "BLOCKED",
+    "clean_target_acceptance": "BLOCKED",
+    "trusted_provenance": "BLOCKED",
+    "registry_access_and_visibility": "UNVERIFIED",
+    "account_billing_and_budget": "UNVERIFIED"
+  },
+  "publication_workflow": "NOT_IMPLEMENTED",
+  "registry_authentication": "NOT_AUTHORIZED",
+  "visibility": "NOT_VERIFIED",
+  "approval_evidence": null
+}

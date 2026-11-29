@@ -1219,7 +1219,7 @@
         347,
         348
       ],
-      "summary": "#347 merged: 14/14 jobs PASS, C17 Release 111 passed/2 skipped/5 disabled. Second local-only CPack TGZ round trip; exact member/type and byte checks; CI pending; no redistribution or release.",
+      "summary": "#348 initial head failed CPack TGZ due to missing package description. Same-PR correction adds description; local substitute fixture TGZ generated with expected five entries, actual repo CI pending. All assertions retained, 2/5, no redistribution or release.",
       "last_merged_pr": 347,
       "last_merge_sha": "e8e0a2f00df7985454d35c525ff1d6c384ecedff",
       "tested_head_sha": "e35292c379a19ef4b825e5e03225c52c42b698dd"

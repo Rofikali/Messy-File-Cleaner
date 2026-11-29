@@ -1250,7 +1250,8 @@
       "prs": [
         357,
         358,
-        359
+        359,
+        360
       ],
       "summary": "#359 merged: 13/13 jobs PASS, C17 Release 113 passed/2 skipped/5 disabled; corrected Docker index chain, five layers, archive digest/reload/security PASS. Fourth candidate validates local-only publication policy with eight negative controls; account billing and visibility unverified, CI pending, no publication.",
       "last_merged_pr": 359,

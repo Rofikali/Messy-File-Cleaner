@@ -124,7 +124,7 @@
 
 | Lane | ID / budget / status | Concrete deliverable | What is NOT proven |
 | --- | --- | --- | --- |
-| **NOW — local OCI evidence only** | **GHCR-01 (4/5; candidate PR pending registration)** | Registry authorization, visibility and cost-control contract | CI pending; no registry push, credentials or publication |
+| **NOW — local OCI evidence only** | **GHCR-01 (4/5; PR #360 draft)** | Registry authorization, visibility and cost-control contract | CI pending; no registry push, credentials or publication |
 | **PARTIAL** | **TIMERFD-DEADLINE-EVAL-01 (3/5; #336 merged)** | Three reference tests PASS; close early | Existing poll retained; production DEFER; integrated-main CI NOT VERIFIED |
 | **PARTIAL** | **EVENTFD-SATURATION-EVAL-01 (5/5; #333 merged)** | All scoped worker regressions PASS | Existing implementation retained; integrated-main CI NOT VERIFIED; no sixth PR |
 | **PARTIAL** | **PIDFD-LIFECYCLE-EVAL-01 (5/5; #328 merged)** | All five reference tests PASS | Production supervisor DEFER; integrated-main CI NOT VERIFIED; no sixth PR |

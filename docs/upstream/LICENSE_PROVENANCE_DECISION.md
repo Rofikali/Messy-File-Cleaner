@@ -33,3 +33,7 @@ Sources: [GitHub licensing guidance](https://docs.github.com/en/repositories/man
 ## 2026-11-29 evidence-only follow-up
 
 [Exact preview source provenance inventory](PREVIEW_SOURCE_PROVENANCE_INVENTORY.md) records source/header/config blob IDs; no license choice or rights clearance. FS-01B-FIX closes PARTIAL; all release gates remain.
+
+## Runtime evidence collection candidate
+
+See [preview inventory](PREVIEW_SOURCE_PROVENANCE_INVENTORY.md#unpublished-runtime-evidence-candidate). No license decision or clearance; exact-head observations pending.

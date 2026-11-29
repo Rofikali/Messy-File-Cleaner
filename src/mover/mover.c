@@ -556,6 +556,13 @@ static int move_file_internal(const char *src, const char *dest_dir,
         goto fail_without_resources;
     }
 
+    /* FS-01B preview-only containment: no supported exclusive namespace
+     * authority exists yet. Refuse BEFORE opening or creating any paths.
+     * No FC_TESTING bypass. Legacy implementation below is unreachable and
+     * retained temporarily for historical review, not as an authority path. */
+    errno = EPERM;
+    goto fail_without_resources;
+
     char *source_parent = NULL;
     char *source_name = NULL;
     if (split_path(src, &source_parent, &source_name) != 0)

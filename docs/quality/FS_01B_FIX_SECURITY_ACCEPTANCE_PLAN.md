@@ -40,3 +40,7 @@
 - Merging a design/test PR is not a production release. Owner must approve the trust boundary, crash persistence and activation; REL-01 and overall FS-01 remain blocked until that evidence exists.
 
 **No tests or production edits occurred as part of this planning document.**
+
+## 2026-11-29 preview-only containment candidate
+
+Owner approved preview-only initial scope. Verify both public mover APIs refuse with EPERM before directory creation, preserve source and collision bytes/inodes, and report empty destination. Verify non-preview CLI refuses before journal recovery/open; preview remains read-only. Existing successful-move/crash tests and move benchmark assertions require explicit reconciliation; preserve historical evidence, do not relabel old risk tests as passes. Full CI and manual local filesystem acceptance remain pending; no release.

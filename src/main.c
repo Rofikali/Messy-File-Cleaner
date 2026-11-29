@@ -553,24 +553,14 @@ int main(int argc, char *argv[])
         return 1;
     }
 
+    /* FS-01B: same-UID namespace authority cannot currently be proved.
+     * Reject rather than silently convert a requested move to preview. */
     if (!opts.dry_run)
     {
-        if (journal_recover(DEFAULT_JOURNAL_PATH) != 0)
-        {
-            fprintf(stderr, "Journal recovery failed for %s: %s\n",
-                    DEFAULT_JOURNAL_PATH, strerror(errno));
-            free(canonical_root);
-            free_config(&ctx.cfg);
-            return 1;
-        }
-
-        if (journal_open(&ctx.journal, DEFAULT_JOURNAL_PATH) != 0)
-        {
-            fprintf(stderr, "Failed to open move journal: %s\n", DEFAULT_JOURNAL_PATH);
-            free(canonical_root);
-            free_config(&ctx.cfg);
-            return 1;
-        }
+        fprintf(stderr, "FS-01B: destructive operations disabled; use --dry-run.\n");
+        free(canonical_root);
+        free_config(&ctx.cfg);
+        return 1;
     }
 
     classifier_init(&ctx.classifier, &ctx.cfg.ext_map, "Others/");

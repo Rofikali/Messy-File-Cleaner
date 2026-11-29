@@ -662,6 +662,14 @@ int main(void) { return P_PIDFD == P_PID ? 1 : 0; }
   add_test(NAME scanner_security COMMAND test_scanner)
   set_tests_properties(scanner_security PROPERTIES TIMEOUT 30)
 
+  add_executable(test_fs01b_preview_only
+    tests/integration/test_fs01b_preview_only.c src/mover/mover.c src/journal/journal.c)
+  target_include_directories(test_fs01b_preview_only PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
+  target_link_libraries(test_fs01b_preview_only PRIVATE Threads::Threads)
+  target_compile_options(test_fs01b_preview_only PRIVATE -Wall -Wextra -Wpedantic -Wformat=2 -Wshadow -UNDEBUG)
+  add_test(NAME fs01b_preview_only COMMAND test_fs01b_preview_only)
+  set_tests_properties(fs01b_preview_only PROPERTIES TIMEOUT 10)
+
   add_executable(test_mover
     tests/integration/test_mover.c
     src/mover/mover.c

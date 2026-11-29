@@ -1,6 +1,6 @@
 # FS-01B-FIX — Owner decision packet (design only)
 
-**Status: PROPOSED / NOT APPROVED.** Review baseline main `75dec9537e3b8aa16c0a3214755ff9f7cd806b31`, 2026-11-28. This is a bounded design-only milestone under the existing FS-01B-FIX feature budget; no production behavior, privileges, journal format, or release authority changes. Implementation and REL-01 remain BLOCKED.
+**Status: OWNER APPROVED FOR PREVIEW-ONLY CONTAINMENT (2026-11-29); runtime candidate not accepted.** Owner explicitly approved the recommended same-UID boundary, fail-closed refusal, preview-only initial scope, validated local filesystem boundaries and non-destructive recovery. No copy-only, automatic destructive recovery, publication or release authorization. Historical proposal follows. Review baseline main `75dec9537e3b8aa16c0a3214755ff9f7cd806b31`, 2026-11-28. This is a bounded design-only milestone under the existing FS-01B-FIX feature budget; no production behavior, privileges, journal format, or release authority changes. Implementation and REL-01 remain BLOCKED.
 
 ## Source-backed decision
 

@@ -1247,7 +1247,9 @@
       "id": "GHCR-01",
       "title": "Versioned OCI container distribution",
       "status": "ACTIVE",
-      "prs": [],
+      "prs": [
+        357
+      ],
       "summary": "First local-only OCI metadata candidate: actual checkout vs GITHUB_SHA, CI image source/revision/unpublished labels, config ID/platform/tag verification and wrong-revision control. CI pending; no registry push or release."
     },
     {

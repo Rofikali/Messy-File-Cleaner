@@ -1217,7 +1217,8 @@
       "status": "ACTIVE",
       "prs": [
         347,
-        348
+        348,
+        349
       ],
       "summary": "#348 merged: 14/14 jobs PASS, C17 Release 112 passed/2 skipped/5 disabled; archive PASS. Third local-only CPack DEB AMD64 Release metadata/payload/refusal; CI pending; no redistribution/release.",
       "last_merged_pr": 348,

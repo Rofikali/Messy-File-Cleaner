@@ -98,7 +98,7 @@
 
 | Lane | ID / budget / status | Concrete deliverable | What is NOT proven |
 | --- | --- | --- | --- |
-| **NOW — local test only** | **PACKAGING-01 (3/5; candidate PR pending registration)** | AMD64 Release CPack DEB metadata and extracted payload | CI pending; no system install, upload or redistribution |
+| **NOW — local test only** | **PACKAGING-01 (3/5; PR #349 draft)** | AMD64 Release CPack DEB metadata and extracted payload | CI pending; no system install, upload or redistribution |
 | **PARTIAL** | **TIMERFD-DEADLINE-EVAL-01 (3/5; #336 merged)** | Three reference tests PASS; close early | Existing poll retained; production DEFER; integrated-main CI NOT VERIFIED |
 | **PARTIAL** | **EVENTFD-SATURATION-EVAL-01 (5/5; #333 merged)** | All scoped worker regressions PASS | Existing implementation retained; integrated-main CI NOT VERIFIED; no sixth PR |
 | **PARTIAL** | **PIDFD-LIFECYCLE-EVAL-01 (5/5; #328 merged)** | All five reference tests PASS | Production supervisor DEFER; integrated-main CI NOT VERIFIED; no sixth PR |

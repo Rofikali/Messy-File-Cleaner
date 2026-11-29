@@ -1219,7 +1219,8 @@
         347,
         348,
         349,
-        350
+        350,
+        351
       ],
       "summary": "#350 merged: 14/14 returned jobs PASS; GCC C17 Release 113 passed/2 skipped/5 disabled; all three packaging tests PASS. Fifth candidate checks actual unpacked and upgraded preview/refusal and consolidates gaps; CI pending; close PARTIAL after verified merge, no sixth PR or release.",
       "last_merged_pr": 350,

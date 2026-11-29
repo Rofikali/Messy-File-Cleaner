@@ -29,7 +29,8 @@ test "$(wc -l < SHA256SUMS)" -eq "${#files[@]}"
 for i in "${!files[@]}"; do
   line=$(sed -n "$((i+1))p" SHA256SUMS)
   hash=${line:0:64}
-  [[ $hash =~ ^[0-9a-f]{64}$ ]] && test "$line" = "$hash  ${files[$i]}"
+  [[ $hash =~ ^[0-9a-f]{64}$ ]] || exit 1
+  test "$line" = "$hash  ${files[$i]}"
 done
 sha256sum --check --strict SHA256SUMS
 printf '%s\n' 'numeric_version=0.1.0' 'prerelease=alpha.1' 'candidate_label=v0.1.0-alpha.1' > "$root/expected-version"

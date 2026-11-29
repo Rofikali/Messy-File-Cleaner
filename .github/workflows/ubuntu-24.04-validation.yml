@@ -89,6 +89,8 @@ jobs:
             echo 'Verifier accepted rehashed metadata' >&2; exit 1
           fi
           echo 'native_verifier_negative_controls=PASS'
+          bash scripts/accept_native_preview.sh "$candidate" "$revision" "$manifest" ci-rehearsal
+          echo 'native_host_rehearsal=PASS independent_acceptance=NOT_RUN'
           echo 'native_preview_ci=PASS retained_public_artifact=NO'
       - name: Record environment and capability evidence
         run: ctest --test-dir build -R '^upstream_capability_correlation$' --no-tests=error --verbose

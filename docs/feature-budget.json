@@ -2,7 +2,7 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "3f5661e626a8566faf2d939f9ef62f2e3950f84b",
+  "snapshot_main_sha": "2c1c4410f97f5dbd0ed5552b9088324b0303e9f5",
   "max_opened_prs_per_feature": 5,
   "active_feature_id": "REL-01",
   "features": [
@@ -1270,12 +1270,13 @@
         373,
         374,
         375,
-        376
+        376,
+        377
       ],
-      "summary": "#375 merged 13/13 PR PASS incl native archive, tamper/missing and refusal evidence; integrated initially pending. Fourth candidate independent-input local archive verifier, actual ELF version observations, wrong commit/hash/rehashed metadata negative controls. PR #376 opened (4/5). Public release BLOCKED; no signature/rights/manual/admin waiver.",
-      "last_merged_pr": 375,
-      "last_merge_sha": "3f5661e626a8566faf2d939f9ef62f2e3950f84b",
-      "tested_head_sha": "d6cccf866e9a4adbbcef2122c5a6703e8c886901"
+      "summary": "#376 merged 13/13 PR PASS; native verifier and negative controls PASS; observed libc.so.6 / GLIBC_2.34 highest requirement; integrated initially pending. Final candidate operator Ubuntu amd64 acceptance runner and CI rehearsal; PR #377 opened (5/5). No sixth REL-01 PR. Public release remains BLOCKED pending independent host, rights/license, trust/admin and exact publication GO.",
+      "last_merged_pr": 376,
+      "last_merge_sha": "2c1c4410f97f5dbd0ed5552b9088324b0303e9f5",
+      "tested_head_sha": "bb49395a36c21d2dc5584b5e563a723bf161ccba"
     },
     {
       "id": "PRODUCTION-SDK-01",

@@ -16,6 +16,16 @@ jobs:
       - name: Check out source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
+      - name: Verify CI checkout identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          revision="$(git rev-parse --verify HEAD)"
+          [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+          test "$revision" = "$GITHUB_SHA"
+          git diff --quiet HEAD --
+          echo "local_candidate_checkout=$revision"
+
       - name: Build and load runtime image
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
@@ -23,6 +33,17 @@ jobs:
           load: true
           push: false
           tags: messy-file-cleaner:ci
+          labels: |
+            org.opencontainers.image.source=https://github.com/Rofikali/Messy-File-Cleaner
+            org.opencontainers.image.revision=${{ github.sha }}
+            io.github.rofikali.release-status=unpublished-preview
+
+      - name: Verify local OCI image metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/tests/check_local_oci_identity.sh messy-file-cleaner:ci "$GITHUB_SHA"
+
 
       - name: Record unpublished runtime dependency evidence
         shell: bash

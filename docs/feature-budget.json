@@ -2,7 +2,7 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "74d806788ce19a7e595cfd5e344175ea28f60d98",
+  "snapshot_main_sha": "3f5661e626a8566faf2d939f9ef62f2e3950f84b",
   "max_opened_prs_per_feature": 5,
   "active_feature_id": "REL-01",
   "features": [
@@ -1271,10 +1271,10 @@
         374,
         375
       ],
-      "summary": "#374 merged; PR 13/13, integrated main 14/14 PASS incl explicit preview refusal performance oracle. Third candidate exact-source local native archive builder and temporary Ubuntu C17 CI verification; PR #375 opened (3/5). No public binary upload; release BLOCKED pending independent manual safety, rights, trusted artifacts, admin protection and exact GO.",
-      "last_merged_pr": 374,
-      "last_merge_sha": "74d806788ce19a7e595cfd5e344175ea28f60d98",
-      "tested_head_sha": "72252b12ccc39202ab17cb5fd68a0f9c2f57cff5"
+      "summary": "#375 merged 13/13 PR PASS incl native archive, tamper/missing and refusal evidence; integrated initially pending. Fourth candidate independent-input local archive verifier, actual ELF version observations, wrong commit/hash/rehashed metadata negative controls. Fourth PR number pending reconciliation. Public release BLOCKED; no signature/rights/manual/admin waiver.",
+      "last_merged_pr": 375,
+      "last_merge_sha": "3f5661e626a8566faf2d939f9ef62f2e3950f84b",
+      "tested_head_sha": "d6cccf866e9a4adbbcef2122c5a6703e8c886901"
     },
     {
       "id": "PRODUCTION-SDK-01",

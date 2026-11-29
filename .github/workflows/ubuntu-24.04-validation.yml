@@ -73,6 +73,22 @@ jobs:
           test -n "$candidate"
           (cd "$candidate" && sha256sum --check --strict SHA256SUMS)
           grep -Fxq 'publication=BLOCKED' "$candidate/candidate.txt"
+          manifest=$(sha256sum "$candidate/SHA256SUMS" | cut -d ' ' -f 1)
+          bash scripts/verify_native_preview.sh "$candidate" "$revision" "$manifest"
+          if bash scripts/verify_native_preview.sh "$candidate" 0000000000000000000000000000000000000000 "$manifest"; then
+            echo 'Verifier accepted wrong revision' >&2; exit 1
+          fi
+          if bash scripts/verify_native_preview.sh "$candidate" "$revision" 0000000000000000000000000000000000000000000000000000000000000000; then
+            echo 'Verifier accepted wrong manifest digest' >&2; exit 1
+          fi
+          forged="$private_parent/forged"
+          cp -a "$candidate" "$forged"
+          printf 'tamper-control\n' >> "$forged/candidate.txt"
+          (cd "$forged" && sha256sum file-cleaner-v0.1.0-alpha.1-linux-amd64.tar.gz candidate.txt version.txt build-identity.txt native-elf.txt preview-safety.txt > SHA256SUMS)
+          if bash scripts/verify_native_preview.sh "$forged" "$revision" "$manifest"; then
+            echo 'Verifier accepted rehashed metadata' >&2; exit 1
+          fi
+          echo 'native_verifier_negative_controls=PASS'
           echo 'native_preview_ci=PASS retained_public_artifact=NO'
       - name: Record environment and capability evidence
         run: ctest --test-dir build -R '^upstream_capability_correlation$' --no-tests=error --verbose

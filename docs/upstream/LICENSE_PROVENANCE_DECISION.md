@@ -29,3 +29,7 @@ For each shipped component record source URL, exact version/commit, paths and ha
 ## Review and evidence
 
 Sources: [GitHub licensing guidance](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository), [Linux kernel licensing rules](https://docs.kernel.org/process/license-rules.html), [OSI license texts](https://opensource.org/licenses). Legal review and ownership confirmation remain pending; this is engineering/commercial planning, not a legal opinion. L1–L7: reproducible provenance and narrow scope; CISSP/SRE: supply-chain integrity and verified artifacts; CCIE: no networking change; CA/CFO: no authorized spend, review/maintenance costs unmeasured; MBA/management: licensing affects SDK adoption and commercial options, not automatic revenue. Local artifact inventory, exhaustive history review, legal signoff and manual release acceptance NOT RUN. Rollback by reverting this design documentation; runtime unchanged.
+
+## 2026-11-29 evidence-only follow-up
+
+[Exact preview source provenance inventory](PREVIEW_SOURCE_PROVENANCE_INVENTORY.md) records source/header/config blob IDs; no license choice or rights clearance. FS-01B-FIX closes PARTIAL; all release gates remain.

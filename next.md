@@ -112,7 +112,7 @@
 
 | Lane | ID / budget / status | Concrete deliverable | What is NOT proven |
 | --- | --- | --- | --- |
-| **NOW — unpublished evidence only** | **RELEASE-PIPELINE-01 (4/5; candidate PR pending registration)** | Ephemeral Ed25519 evidence signature and negative controls | CI pending; no trusted publisher, tag, upload or registry push |
+| **NOW — unpublished evidence only** | **RELEASE-PIPELINE-01 (4/5; PR #355 draft)** | Ephemeral Ed25519 evidence signature and negative controls | CI pending; no trusted publisher, tag, upload or registry push |
 | **PARTIAL** | **TIMERFD-DEADLINE-EVAL-01 (3/5; #336 merged)** | Three reference tests PASS; close early | Existing poll retained; production DEFER; integrated-main CI NOT VERIFIED |
 | **PARTIAL** | **EVENTFD-SATURATION-EVAL-01 (5/5; #333 merged)** | All scoped worker regressions PASS | Existing implementation retained; integrated-main CI NOT VERIFIED; no sixth PR |
 | **PARTIAL** | **PIDFD-LIFECYCLE-EVAL-01 (5/5; #328 merged)** | All five reference tests PASS | Production supervisor DEFER; integrated-main CI NOT VERIFIED; no sixth PR |

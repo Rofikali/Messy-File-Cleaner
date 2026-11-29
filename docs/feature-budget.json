@@ -1234,7 +1234,8 @@
       "prs": [
         352,
         353,
-        354
+        354,
+        355
       ],
       "summary": "#354 merged: 13/13 jobs PASS; C17 Release 113 passed/2 skipped/5 disabled; 94 scoped SPDX records from 92 installed packages plus image/executable. Fourth ephemeral Ed25519 local signature and negative controls; CI pending; no trusted publisher or release.",
       "last_merged_pr": 354,

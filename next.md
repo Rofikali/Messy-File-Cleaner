@@ -72,7 +72,7 @@
 
 | Lane | ID / budget / status | Concrete deliverable | What is NOT proven |
 | --- | --- | --- | --- |
-| **NOW — candidate** | **FS-01B-FIX (2/5; candidate PR pending registration)** | Preview-only refusal and preservation regression; reconcile legacy move tests | CI pending; no production merge or release until evidence |
+| **NOW — candidate** | **FS-01B-FIX (2/5; PR #339 draft)** | Preview-only refusal and preservation regression; reconcile legacy move tests | CI pending; no production merge or release until evidence |
 | **PARTIAL** | **TIMERFD-DEADLINE-EVAL-01 (3/5; #336 merged)** | Three reference tests PASS; close early | Existing poll retained; production DEFER; integrated-main CI NOT VERIFIED |
 | **PARTIAL** | **EVENTFD-SATURATION-EVAL-01 (5/5; #333 merged)** | All scoped worker regressions PASS | Existing implementation retained; integrated-main CI NOT VERIFIED; no sixth PR |
 | **PARTIAL** | **PIDFD-LIFECYCLE-EVAL-01 (5/5; #328 merged)** | All five reference tests PASS | Production supervisor DEFER; integrated-main CI NOT VERIFIED; no sixth PR |

@@ -1184,9 +1184,10 @@
       "title": "Source-retirement safety and recovery",
       "status": "ACTIVE",
       "prs": [
-        337
+        337,
+        339
       ],
-      "summary": "Owner explicitly approved preview-only containment on 2026-11-29; second candidate pending PR registration, exact-head CI and legacy test reconciliation. No release.",
+      "summary": "Owner explicitly approved preview-only containment on 2026-11-29; second candidate PR #339 draft, exact-head CI and legacy test reconciliation. No release.",
       "last_merged_pr": 337,
       "last_merge_sha": "a5c845c0cb934cafcde50021f17ac9cc6b204079",
       "tested_head_sha": "731a1428a264f965054e760ece31ebf81e6dabf0"

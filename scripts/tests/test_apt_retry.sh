@@ -27,12 +27,25 @@ case "$0" in
             printf 'update\n' >> "$STATE/log"
             [ "$n" -ge "$SUCCESS_AT" ] || exit 100
             : > "$STATE/verified"
-        elif [ "$#" -eq 6 ] && [ "$1" = install ] && [ "$2" = -y ] &&
-             [ "$3" = --no-install-recommends ] && [ "$4" = build-essential ] &&
-             [ "$5" = cmake ] && [ "$6" = ninja-build ]; then
-            printf 'install\n' >> "$STATE/log"
+        elif [ "$#" -eq 7 ] && [ "$2" = install ] && [ "$3" = -y ] &&
+             [ "$4" = --no-install-recommends ] && [ "$5" = build-essential ] &&
+             [ "$6" = cmake ] && [ "$7" = ninja-build ]; then
             [ -f "$STATE/verified" ] || exit 93
-            [ "$INSTALL_FAIL" -eq 0 ] || exit 100
+            case "$1" in
+                --download-only)
+                    n=0
+                    if [ -f "$STATE/downloads" ]; then read -r n < "$STATE/downloads"; fi
+                    n=$((n + 1))
+                    printf '%s\n' "$n" > "$STATE/downloads"
+                    printf 'download\n' >> "$STATE/log"
+                    [ "$n" -ge "$DOWNLOAD_SUCCESS_AT" ] || exit 100
+                    : > "$STATE/downloaded" ;;
+                --no-download)
+                    printf 'install\n' >> "$STATE/log"
+                    [ -f "$STATE/downloaded" ] || exit 93
+                    [ "$INSTALL_FAIL" -eq 0 ] || exit 100 ;;
+                *) exit 94 ;;
+            esac
         else
             printf 'unexpected-apt\n' >> "$STATE/log"
             exit 94
@@ -61,15 +74,15 @@ STUB
 chmod +x "$tmp/bin/stub"
 for name in apt-get rm sleep; do ln -s stub "$tmp/bin/$name"; done
 run_case() {
-    name=$1; success=$2; install_fail=$3; clear_fail=$4; expected_status=$5
-    expected=$6
+    name=$1; success=$2; download_success=$3; install_fail=$4; clear_fail=$5; expected_status=$6
+    expected=$7
     state="$tmp/$name"
     mkdir "$state"
     : > "$state/log"
     status=0
     # timeout and env resolve before the restricted child PATH is applied.
     timeout 10 env PATH="$tmp/bin" STATE="$state" SUCCESS_AT="$success" \
-        INSTALL_FAIL="$install_fail" CLEAR_FAIL_AT="$clear_fail" \
+        DOWNLOAD_SUCCESS_AT="$download_success" INSTALL_FAIL="$install_fail" CLEAR_FAIL_AT="$clear_fail" \
         /bin/sh "$tmp/run" > "$state/output" 2>&1 || status=$?
     actual=$(cat "$state/log")
     if [ "$status" -ne "$expected_status" ] || [ "$actual" != "$expected" ]; then
@@ -80,18 +93,20 @@ run_case() {
     fi
     printf 'apt_retry_case=%s PASS\n' "$name"
 }
-run_case first 1 0 0 0 'clear
+run_case first 1 1 0 0 0 'clear
 update
+download
 install
 clear'
-run_case second 2 0 0 0 'clear
+run_case second 2 1 0 0 0 'clear
 update
 sleep 2
 clear
 update
+download
 install
 clear'
-run_case third 3 0 0 0 'clear
+run_case third 3 1 0 0 0 'clear
 update
 sleep 2
 clear
@@ -99,9 +114,10 @@ update
 sleep 4
 clear
 update
+download
 install
 clear'
-run_case exhausted 4 0 0 1 'clear
+run_case exhausted 4 1 0 0 1 'clear
 update
 sleep 2
 clear
@@ -109,12 +125,37 @@ update
 sleep 4
 clear
 update'
-run_case install_failure 1 1 0 100 'clear
+run_case download_second 1 2 0 0 0 'clear
 update
-install'
-run_case initial_cleanup_failure 1 0 1 91 'clear'
-run_case final_cleanup_failure 1 0 2 91 'clear
-update
+download
+sleep 2
+download
 install
 clear'
-printf 'apt_retry_oracle=PASS cases=7 success=3 exhaustion=1 install_failure=1 cleanup_failure=2\n'
+run_case download_third 1 3 0 0 0 'clear
+update
+download
+sleep 2
+download
+sleep 4
+download
+install
+clear'
+run_case download_exhausted 1 4 0 0 1 'clear
+update
+download
+sleep 2
+download
+sleep 4
+download'
+run_case install_failure 1 1 1 0 100 'clear
+update
+download
+install'
+run_case initial_cleanup_failure 1 1 0 1 91 'clear'
+run_case final_cleanup_failure 1 1 0 2 91 'clear
+update
+download
+install
+clear'
+printf 'apt_retry_oracle=PASS cases=10 refresh_success=3 refresh_exhaustion=1 download_success=2 download_exhaustion=1 install_failure=1 cleanup_failure=2\n'

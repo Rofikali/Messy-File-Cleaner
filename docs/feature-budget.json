@@ -4,7 +4,7 @@
   "policy_effective_date": "2026-11-21",
   "snapshot_main_sha": "14d866124dc0c3518dc9ad6a5d4de3a8f1987aac",
   "max_opened_prs_per_feature": 5,
-  "active_feature_id": "OWNER-DECISION-01",
+  "active_feature_id": "CI-RECONCILIATION-01",
   "features": [
     {
       "id": "PERF-01",
@@ -1169,12 +1169,13 @@
     {
       "id": "CI-RECONCILIATION-01",
       "title": "Release baseline CI incident and evidence reconciliation",
-      "status": "PARTIAL",
+      "status": "ACTIVE",
       "prs": [
         298,
-        299
+        299,
+        362
       ],
-      "summary": "PR #299 merged; 13/13 exact-head and integrated-main checks PASS; no native push failure returned for merge. Manual benchmark and independent review unverified. Scoped PARTIAL 2/5, no further polishing.",
+      "summary": "PR #299 merged; 13/13 exact-head and integrated-main checks PASS; no native push failure returned for merge. Manual benchmark and independent review unverified. Scoped PARTIAL 2/5, no further polishing. Actual new container APT connectivity incident on #362, reclassified from docs-only; 3/5. Download-only bounded retry and single offline install candidate; CI pending. No retry of dpkg, no authentication bypass or release.",
       "last_merged_pr": 299,
       "last_merge_sha": "cc0c2b849fcb9d18d3900e1c3a527640ad30181e",
       "tested_head_sha": "0bc374b6c37d66c5b09c02965b70c4c31967339b"
@@ -1407,9 +1408,9 @@
     {
       "id": "OWNER-DECISION-01",
       "title": "Cross-feature release owner decision and acceptance hold",
-      "status": "ACTIVE",
+      "status": "PLANNED",
       "prs": [],
-      "summary": "Governance-only selector hold, not implementation readiness or a reset of any exhausted budget. Decision dossier documents exact independent prerequisites for FS-01B/REL-01, legal/ownership, actual billing, manual acceptance and consumer scope. No automatic feature PR while blocked; resume only on evidence and explicit scoped authority."
+      "summary": "Governance-only hold planned after current CI incident; no implementation or reset of exhausted budgets. Owner decisions remain gated."
     }
   ]
 }

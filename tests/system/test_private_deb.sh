@@ -112,6 +112,7 @@ cmp "$root/input/example.jpg" "$root/source.expected"
 test "$(find "$root/input" -mindepth 1 | wc -l)" -eq 1
 test -z "$(find "$root/work" -mindepth 1 -print -quit)"
 bash "$(dirname -- "$0")/../../scripts/tests/check_release_candidate_checksum.sh" "$deb"
+bash "$(dirname -- "$0")/../../scripts/tests/check_private_build_identity.sh" "$build_dir" "$build_config" "$version" "$built_binary" "$deb" "$binary"
 printf 'local_deb_sha256='
 sha256sum "$deb" | cut -d ' ' -f 1
 echo 'private_deb=PASS metadata=PASS no_maintainer_scripts=PASS extracted_bytes=PASS preview=PASS destructive_refusal=PASS'

@@ -83,6 +83,20 @@ else()
 endif()
 
 if(BUILD_TESTING)
+  # Test evidence only, not embedded provenance or a public release version.
+  set(FC_TEST_SOURCE_REVISION "UNAVAILABLE")
+  find_package(Git QUIET)
+  if(Git_FOUND AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/.git")
+    execute_process(COMMAND "${GIT_EXECUTABLE}" rev-parse --verify HEAD
+      WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+      RESULT_VARIABLE fc_git_result OUTPUT_VARIABLE fc_git_revision
+      OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+    if(fc_git_result EQUAL 0 AND fc_git_revision MATCHES "^[0-9a-f]+$")
+      set(FC_TEST_SOURCE_REVISION "${fc_git_revision}")
+    endif()
+  endif()
+  file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/private-build-identity-$<CONFIG>.txt"
+    CONTENT "version=${PROJECT_VERSION}\nconfiguration=$<CONFIG>\nc_standard=${FC_C_STANDARD}\ncompiler_id=${CMAKE_C_COMPILER_ID}\ncompiler_version=${CMAKE_C_COMPILER_VERSION}\nsource_revision=${FC_TEST_SOURCE_REVISION}\n")
   # PACKAGING-01: test only a private, disposable install prefix.
   add_test(NAME packaging_private_install
     COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tests/system/test_private_install.sh"

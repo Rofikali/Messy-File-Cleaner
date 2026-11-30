@@ -49,6 +49,7 @@ static int test_opened_stat_error;
 static int test_opened_stats_before_failure;
 static unsigned int test_opened_stat_failures_remaining;
 static unsigned int test_opened_stat_attempts;
+static atomic_int *test_opened_stat_cancel_signal;
 static int test_frame_growths_before_failure = -1;
 static int test_child_open_error;
 static int test_child_opens_before_failure;
@@ -82,6 +83,7 @@ void fc_test_fail_scanner_frame_growth_after(int successful_growths)
 void fc_test_fail_scanner_opened_stat_times(int successful_stats,
                                             unsigned int count, int error)
 {
+    test_opened_stat_cancel_signal = NULL;
     test_opened_stat_error = count != 0 ? error : 0;
     test_opened_stats_before_failure = successful_stats;
     test_opened_stat_failures_remaining = count;
@@ -91,6 +93,16 @@ void fc_test_fail_scanner_opened_stat_times(int successful_stats,
 void fc_test_fail_scanner_opened_stat_after(int successful_stats, int error)
 {
     fc_test_fail_scanner_opened_stat_times(successful_stats, 1, error);
+}
+
+/* Cancel on the last injected interruption after the requested successful
+ * child identity checks. Caller owns the signal until consumed or disarmed. */
+void fc_test_cancel_scanner_opened_stat_after(int successful_stats,
+                                              unsigned int interruptions,
+                                              atomic_int *stop_signal)
+{
+    fc_test_fail_scanner_opened_stat_times(successful_stats, interruptions, EINTR);
+    test_opened_stat_cancel_signal = interruptions != 0 ? stop_signal : NULL;
 }
 
 unsigned int fc_test_scanner_opened_stat_attempts(void)
@@ -190,7 +202,15 @@ static int inspect_opened_directory(int fd, struct stat *metadata)
     {
         errno = test_opened_stat_error;
         if (--test_opened_stat_failures_remaining == 0)
+        {
             test_opened_stat_error = 0;
+            if (test_opened_stat_cancel_signal)
+            {
+                atomic_store_explicit(test_opened_stat_cancel_signal, 1,
+                                      memory_order_relaxed);
+                test_opened_stat_cancel_signal = NULL;
+            }
+        }
         return -1;
     }
 #endif

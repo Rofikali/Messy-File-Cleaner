@@ -1530,8 +1530,10 @@
       "id": "SCANNER-OPENED-IDENTITY-EINTR-01",
       "title": "Bound opened-child directory identity fstat EINTR retries",
       "status": "ACTIVE",
-      "prs": [],
-      "summary": "First bounded candidate; actual PR number to register after creation; CI pending."
+      "prs": [
+        409
+      ],
+      "summary": "PR #409 opened: bounded opened-child fstat EINTR retry on same descriptor, exact attempt and cleanup fixture; CI pending."
     }
   ]
 }

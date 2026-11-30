@@ -1455,7 +1455,7 @@
       "prs": [
         395
       ],
-      "summary": "PR #395 opened: fixed-field occupied-slot validation and four malformed-slot regressions, preserve hash/layout and valid behavior. CI pending."
+      "summary": "PR #395 original Release matrix failed static classifier dependency boundary (new libc memchr); same PR narrowly updates hashmap.c.o allowlist without weakening other checks. Corrected CI pending; 1/5."
     }
   ]
 }

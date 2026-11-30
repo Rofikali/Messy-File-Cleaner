@@ -33,6 +33,13 @@ static _Thread_local unsigned int test_wait_poll_interruptions;
 static _Thread_local unsigned int test_wait_read_interruptions;
 static _Thread_local unsigned int test_wait_poll_attempts;
 static _Thread_local unsigned int test_wait_read_attempts;
+/* Exclusive single-worker fixture: configure before start, observe after join. */
+static int test_live_wait_enabled;
+static unsigned int test_live_wait_poll_interruptions;
+static unsigned int test_live_wait_read_interruptions;
+static unsigned int test_live_wait_poll_attempts;
+static unsigned int test_live_wait_read_attempts;
+static int test_live_wait_result;
 static pthread_mutex_t test_gate_mutex = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t test_gate_cond = PTHREAD_COND_INITIALIZER;
 static int test_gate_enabled;
@@ -310,6 +317,28 @@ static int wait_for_work(int event_fd)
 }
 
 #ifdef FC_TESTING
+/* Configure only with no pool live. The fixture starts exactly one worker. */
+void fc_test_arm_live_worker_wait(unsigned int poll_interruptions,
+                                  unsigned int read_interruptions)
+{
+    test_live_wait_poll_interruptions = poll_interruptions;
+    test_live_wait_read_interruptions = read_interruptions;
+    test_live_wait_poll_attempts = 0;
+    test_live_wait_read_attempts = 0;
+    test_live_wait_result = -2;
+    test_live_wait_enabled = 1;
+}
+
+/* Observe and disarm only after joining the sole fixture worker. */
+int fc_test_finish_live_worker_wait(unsigned int *poll_attempts,
+                                    unsigned int *read_attempts)
+{
+    *poll_attempts = test_live_wait_poll_attempts;
+    *read_attempts = test_live_wait_read_attempts;
+    test_live_wait_enabled = 0;
+    return test_live_wait_result;
+}
+
 /* Non-NULL outputs; fixture runs on its own thread, never owns the fd. */
 int fc_test_worker_wait_retry(int fd, unsigned int poll_interruptions,
                               unsigned int read_interruptions,
@@ -408,6 +437,9 @@ static void *worker(void *arg)
     WorkerArgs *worker_args = arg;
     AppContext *ctx = worker_args->ctx;
     LFQueue *queue = worker_args->queue;
+#ifdef FC_TESTING
+    int test_first_wait = test_live_wait_enabled;
+#endif
 
     for (;;)
     {
@@ -426,7 +458,25 @@ static void *worker(void *arg)
         if (!atomic_load(&ctx->running))
             break;
 
-        if (wait_for_work(worker_args->efd) < 0)
+        int wait_result;
+#ifdef FC_TESTING
+        if (test_first_wait)
+        {
+            /* Caller can enqueue and notify before the first real wait.
+             * The existing gate is released before this worker proceeds. */
+            test_worker_gate();
+            wait_result = fc_test_worker_wait_retry(worker_args->efd,
+                                test_live_wait_poll_interruptions,
+                                test_live_wait_read_interruptions,
+                                &test_live_wait_poll_attempts,
+                                &test_live_wait_read_attempts);
+            test_live_wait_result = wait_result;
+            test_first_wait = 0;
+        }
+        else
+#endif
+            wait_result = wait_for_work(worker_args->efd);
+        if (wait_result < 0)
         {
             atomic_store(&ctx->worker_error, 1);
             atomic_store(&ctx->running, 0);

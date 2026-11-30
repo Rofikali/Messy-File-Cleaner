@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-30",
-  "snapshot_main_sha": "db21536a603c9cad96cfa2b72fd3cb98bfed6dee",
+  "snapshot_main_sha": "9d835c8d5795b40928a4b187f96690954addcdcb",
   "active_feature_id": "WORKER-WAIT-EINTR-01",
   "features": [
     {
@@ -1594,7 +1594,10 @@
       "prs": [
         416
       ],
-      "summary": "PR #416 opened: bounded poll/read EINTR batches, nonfatal queue/running recheck, 25 real eventfd synthetic interruption cases; CI pending."
+      "summary": "PR #416 merged exact-head 13/13, worker_lifecycle PASS. Same objective live acceptance candidate with exclusive real worker fixture, six first-wait cases, live recheck, drain, closure and restart. CI pending.",
+      "last_merged_pr": 416,
+      "last_merge_sha": "9d835c8d5795b40928a4b187f96690954addcdcb",
+      "tested_head_sha": "f1331323641a267084ccaff199b35f9209056563"
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

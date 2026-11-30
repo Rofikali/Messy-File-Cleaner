@@ -54,6 +54,13 @@ int fc_test_worker_wait_retry(int fd, unsigned int poll_interruptions,
                               unsigned int read_interruptions,
                               unsigned int *poll_attempts,
                               unsigned int *read_attempts);
+/* Exclusive one-worker fixture: arm before start with no live pool;
+ * use the existing gate at the first wait, then observe after join.
+ * Non-NULL outputs; finish disarms the fixture. */
+void fc_test_arm_live_worker_wait(unsigned int poll_interruptions,
+                                  unsigned int read_interruptions);
+int fc_test_finish_live_worker_wait(unsigned int *poll_attempts,
+                                    unsigned int *read_attempts);
 void fc_test_pause_worker_before_process(void);
 int fc_test_wait_for_worker_pause(int timeout_ms);
 void fc_test_release_worker(void);

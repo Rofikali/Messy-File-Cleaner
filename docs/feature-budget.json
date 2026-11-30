@@ -1440,9 +1440,10 @@
       "title": "Fail-closed argument and index validation in existing mutex queue",
       "status": "ACTIVE",
       "prs": [
-        393
+        393,
+        394
       ],
-      "summary": "PR #393 merged, exact head 14/14 returned jobs PASS, C17 Release mutex_queue_boundary PASS, head-to-merge no changes. Second candidate adds actual lock-failure and unique FIFO regression; number and CI pending.",
+      "summary": "#393 merged 14/14 returned jobs PASS; #394 opened for actual lock-failure and unique FIFO acceptance. CI pending, no production change.",
       "last_merged_pr": 393,
       "last_merge_sha": "24b6a559305f9e4855c3595fd8ad92f68c609a2e",
       "tested_head_sha": "048cc812478b3ad3a9a8bf84ef59459f7aee1a54"

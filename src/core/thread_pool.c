@@ -28,6 +28,11 @@ static int test_pthread_fail_after = -1;
 static int test_notify_fail_after = -1;
 static unsigned int test_notify_interruptions;
 static unsigned int test_notify_write_attempts;
+/* Wait injection is local to the calling test thread, never shared by workers. */
+static _Thread_local unsigned int test_wait_poll_interruptions;
+static _Thread_local unsigned int test_wait_read_interruptions;
+static _Thread_local unsigned int test_wait_poll_attempts;
+static _Thread_local unsigned int test_wait_read_attempts;
 static pthread_mutex_t test_gate_mutex = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t test_gate_cond = PTHREAD_COND_INITIALIZER;
 static int test_gate_enabled;
@@ -226,51 +231,105 @@ int notify_worker(AppContext *ctx, int worker_index)
     return write_worker_notification(ctx->efd[worker_index]);
 }
 
+static int worker_poll_once(struct pollfd *descriptor)
+{
+#ifdef FC_TESTING
+    ++test_wait_poll_attempts;
+    if (test_wait_poll_interruptions != 0)
+    {
+        --test_wait_poll_interruptions;
+        errno = EINTR;
+        return -1;
+    }
+#endif
+    return poll(descriptor, 1, 250);
+}
+
+static ssize_t worker_read_once(int fd, uint64_t *counter)
+{
+#ifdef FC_TESTING
+    ++test_wait_read_attempts;
+    if (test_wait_read_interruptions != 0)
+    {
+        --test_wait_read_interruptions;
+        errno = EINTR;
+        return -1;
+    }
+#endif
+    return read(fd, counter, sizeof(*counter));
+}
+
+/* A retry batch is bounded, not a wall-clock deadline. Exhausted EINTR is
+ * a nonfatal recheck: the outer worker loop inspects the queue and running
+ * again, and a notification not read remains pending on the eventfd.
+ * Never exit a consumer solely because a signal interrupted its wait. */
 static int wait_for_work(int event_fd)
 {
+    enum { MAX_ATTEMPTS = 3 };
     struct pollfd descriptor = {
         .fd = event_fd,
         .events = POLLIN,
         .revents = 0,
     };
 
-    for (;;)
+    int ready = -1;
+    for (int attempt = 0; attempt < MAX_ATTEMPTS; ++attempt)
     {
-        int ready = poll(&descriptor, 1, 250);
-        if (ready < 0)
-        {
-            if (errno == EINTR)
-                continue;
-            return -1;
-        }
-        if (ready == 0)
-            return 0;
-
-        if (descriptor.revents & (POLLERR | POLLHUP | POLLNVAL))
-        {
-            errno = EBADF;
-            return -1;
-        }
-
-        if (descriptor.revents & POLLIN)
-        {
-            uint64_t counter;
-            ssize_t count;
-            do
-            {
-                count = read(event_fd, &counter, sizeof(counter));
-            } while (count < 0 && errno == EINTR);
-
-            if (count == (ssize_t)sizeof(counter))
-                return 1;
-            if (count < 0 && errno == EAGAIN)
-                return 0;
-            if (count >= 0)
-                errno = EIO;
-            return -1;
-        }
+        descriptor.revents = 0;
+        ready = worker_poll_once(&descriptor);
+        if (ready >= 0 || errno != EINTR)
+            break;
     }
+    if (ready < 0)
+        return errno == EINTR ? 0 : -1;
+    if (ready == 0)
+        return 0;
+    if (descriptor.revents & (POLLERR | POLLHUP | POLLNVAL))
+    {
+        errno = EBADF;
+        return -1;
+    }
+    if (!(descriptor.revents & POLLIN))
+        return 0;
+
+    uint64_t counter;
+    ssize_t count = -1;
+    for (int attempt = 0; attempt < MAX_ATTEMPTS; ++attempt)
+    {
+        count = worker_read_once(event_fd, &counter);
+        if (count >= 0 || errno != EINTR)
+            break;
+    }
+    if (count == (ssize_t)sizeof(counter))
+        return 1;
+    if (count < 0 && (errno == EINTR || errno == EAGAIN))
+        return 0;
+    if (count >= 0)
+        errno = EIO;
+    return -1;
 }
+
+#ifdef FC_TESTING
+/* Non-NULL outputs; fixture runs on its own thread, never owns the fd. */
+int fc_test_worker_wait_retry(int fd, unsigned int poll_interruptions,
+                              unsigned int read_interruptions,
+                              unsigned int *poll_attempts,
+                              unsigned int *read_attempts)
+{
+    test_wait_poll_interruptions = poll_interruptions;
+    test_wait_read_interruptions = read_interruptions;
+    test_wait_poll_attempts = 0;
+    test_wait_read_attempts = 0;
+    int result = wait_for_work(fd);
+    int saved_errno = errno;
+    *poll_attempts = test_wait_poll_attempts;
+    *read_attempts = test_wait_read_attempts;
+    test_wait_poll_interruptions = 0;
+    test_wait_read_interruptions = 0;
+    errno = saved_errno;
+    return result;
+}
+#endif
 
 /* Display untrusted path bytes as printable ASCII without changing the path.
  * Escape backslash too, so a literal escape-like filename is distinguishable.

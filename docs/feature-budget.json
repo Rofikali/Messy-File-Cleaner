@@ -1605,9 +1605,10 @@
       "title": "Shared checked size arithmetic for resource extent validation",
       "status": "ACTIVE",
       "prs": [
-        418
+        418,
+        419
       ],
-      "summary": "PR #418 merged exact-head 13/13, scanner_security and hashmap_unit PASS. Same objective checked addition and path-sizing candidate, transactional outputs, boundary and real lexical allocation tests; CI pending.",
+      "summary": "PR #418 merged exact-head 13/13 and scanner/hashmap tests PASS; PR #419 checked addition and transactional lexical path extent, nine addition and eight layout boundary cases, actual lexical allocation regression; CI pending.",
       "last_merged_pr": 418,
       "last_merge_sha": "cd5a7920498544b55a66ae9a4241fc6d42742d33",
       "tested_head_sha": "020b8ef501251626f30d609ba0252495e9f99675"

@@ -27,6 +27,16 @@ static int valid_map(const HashMap *map)
            map->size <= map->capacity;
 }
 
+/* Only inspect an occupied slot within its declared fixed-size fields.
+ * Caller still owns initialized storage and excludes concurrent mutation. */
+static int valid_occupied_entry(const HashEntry *entry)
+{
+    return entry->used == 1 &&
+           entry->key[0] != '\0' &&
+           memchr(entry->key, '\0', sizeof(entry->key)) != NULL &&
+           memchr(entry->value, '\0', sizeof(entry->value)) != NULL;
+}
+
 void hashmap_init(HashMap *map, HashEntry *buffer, size_t capacity)
 {
     if (map == NULL)
@@ -80,6 +90,9 @@ int hashmap_put(HashMap *map, const char *key, const char *value)
             return 0;
         }
 
+        if (!valid_occupied_entry(entry))
+            return -1;
+
         if (strcmp(entry->key, key) == 0)
         {
             /* A caller may reuse the borrowed value or a suffix of it. */
@@ -106,6 +119,9 @@ const char *hashmap_get(HashMap *map, const char *key)
         HashEntry *entry = &map->entries[idx];
 
         if (!entry->used)
+            return NULL;
+
+        if (!valid_occupied_entry(entry))
             return NULL;
 
         if (strcmp(entry->key, key) == 0)

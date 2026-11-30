@@ -2,7 +2,7 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "82f8dc93c917a9309d29614b7c75d0d111ac00ae",
+  "snapshot_main_sha": "4ee5d3cdf60f18b1e29ad226a74fc63c834f949b",
   "max_opened_prs_per_feature": 5,
   "active_feature_id": "SPSC-RING-INDEX-01",
   "features": [
@@ -1492,9 +1492,13 @@
       "title": "Validate observed SPSC ring indices before arithmetic or transfer",
       "status": "ACTIVE",
       "prs": [
-        403
+        403,
+        404
       ],
-      "summary": "PR #403 opened, first bounded candidate: reject observed invalid ring indices before arithmetic or transfer; exclusive initialized fixture and existing FIFO regression; CI pending."
+      "summary": "PR #403 merged, 13/13 exact-head jobs and queue_unit PASS; PR #404 opened, second bounded attempt strengthens exact concurrent payload acceptance; CI pending.",
+      "last_merged_pr": 403,
+      "last_merge_sha": "4ee5d3cdf60f18b1e29ad226a74fc63c834f949b",
+      "tested_head_sha": "6e2c5d9066da6d0515e0d9e32140bb8b2d20635b"
     }
   ]
 }

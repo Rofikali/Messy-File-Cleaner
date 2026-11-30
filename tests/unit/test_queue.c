@@ -16,6 +16,9 @@ static FileEvent make_event(int index)
     return event;
 }
 
+/* Defined below; use the same full-payload oracle in both FIFO tests. */
+static FileEvent patterned_event(int index);
+
 enum { CONCURRENT_EVENTS = QUEUE_SIZE * 8 + 37 };
 
 static void *consume_events(void *arg)
@@ -26,8 +29,8 @@ static void *consume_events(void *arg)
         FileEvent event;
         while (!lf_dequeue(queue, &event))
             (void)sched_yield();
-        FileEvent expected = make_event(i);
-        assert(strcmp(event.path, expected.path) == 0);
+        FileEvent expected = patterned_event(i);
+        assert(memcmp(event.path, expected.path, sizeof(event.path)) == 0);
         assert(event.type == expected.type);
     }
     return NULL;
@@ -40,14 +43,17 @@ static void test_concurrent_fifo(LFQueue *queue)
     assert(pthread_create(&consumer, NULL, consume_events, queue) == 0);
     for (int i = 0; i < CONCURRENT_EVENTS; ++i)
     {
-        FileEvent input = make_event(i);
+        FileEvent input = patterned_event(i);
         while (!lf_enqueue(queue, &input))
             (void)sched_yield();
     }
     assert(pthread_join(consumer, NULL) == 0);
     assert(lf_is_empty(queue));
-    FileEvent unused;
+    const FileEvent sentinel = patterned_event(CONCURRENT_EVENTS);
+    FileEvent unused = sentinel;
     assert(!lf_dequeue(queue, &unused));
+    assert(memcmp(unused.path, sentinel.path, sizeof(unused.path)) == 0);
+    assert(unused.type == sentinel.type);
 }
 
 /* Independent user-space regression: keep a nearly full ring while

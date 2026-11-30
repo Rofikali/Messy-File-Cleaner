@@ -1478,8 +1478,10 @@
       "id": "SCANNER-ANCESTOR-IDENTITY-01",
       "title": "Reject repeated directory identity in active scanner ancestry",
       "status": "ACTIVE",
-      "prs": [],
-      "summary": "Record root/child dev+ino and refuse repeated active ancestor with ELOOP, unwind; synthetic identity alias regression, no privileged mount or measured speed claim. PR number and CI pending."
+      "prs": [
+        400
+      ],
+      "summary": "PR #400 opened: active ancestor dev/inode identity check, ELOOP refusal and synthetic alias descriptor/fixture regression; CI pending."
     }
   ]
 }

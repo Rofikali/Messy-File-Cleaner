@@ -103,7 +103,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Build development image
-        run: docker build --pull -f .devcontainer/Dockerfile -t messy-file-cleaner-dev:ci .devcontainer
+        run: docker build --pull --build-arg FC_CI_REGIONAL_APT=1 -f .devcontainer/Dockerfile -t messy-file-cleaner-dev:ci .devcontainer
 
       - name: Verify development toolchain and user
         run: |
@@ -321,7 +321,7 @@ jobs:
           sh "$work/source/scripts/tests/report_platform_capabilities.sh" "$work/build" hosted_debug
 
       - name: Build production image
-        run: docker build --pull -t messy-file-cleaner:ci .
+        run: docker build --pull --build-arg FC_CI_REGIONAL_APT=1 -t messy-file-cleaner:ci .
 
       - name: Verify production image is non-root
         run: |

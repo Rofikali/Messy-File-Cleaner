@@ -30,6 +30,7 @@ cat > "$root/expected-build" <<'EOF'
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: .
+          build-args: FC_CI_REGIONAL_APT=1
           load: true
           push: false
           tags: messy-file-cleaner:ci
@@ -56,8 +57,9 @@ check_workflow() {
   fi
 }
 check_workflow "$workflow"
-for mutation in push load tag permission event exporter login; do
+for mutation in push load tag permission event exporter login mirror; do
   case "$mutation" in
+    mirror) sed 's/FC_CI_REGIONAL_APT=1/FC_CI_REGIONAL_APT=2/' "$workflow" ;;
     push) sed 's/          push: false/          push: true/' "$workflow" ;;
     load) sed 's/          load: true/          load: false/' "$workflow" ;;
     tag) sed 's|tags: messy-file-cleaner:ci|tags: ghcr.io/rofikali/messy-file-cleaner:preview|' "$workflow" ;;
@@ -71,4 +73,4 @@ for mutation in push load tag permission event exporter login; do
     exit 1
   fi
 done
-echo 'ghcr_workflow_contract=PASS negative_controls=7 scope=EXISTING_DOCKER_WORKFLOW_ONLY'
+echo 'ghcr_workflow_contract=PASS negative_controls=8 scope=EXISTING_DOCKER_WORKFLOW_ONLY'

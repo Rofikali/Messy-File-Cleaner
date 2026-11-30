@@ -2,8 +2,8 @@
   "schema_version": 2,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-30",
-  "snapshot_main_sha": "48dbe8357367872f64e8eacea6a92b546334afce",
-  "active_feature_id": "GOV-FEATURE-COMPLETION-01",
+  "snapshot_main_sha": "676fdb8a96102ca577b15de0262eeab93270ebe6",
+  "active_feature_id": "GOV-MANUAL-ENGINEERING-01",
   "features": [
     {
       "id": "PERF-01",
@@ -1566,11 +1566,23 @@
     {
       "id": "GOV-FEATURE-COMPLETION-01",
       "title": "Replace fixed PR ceiling with evidence-based feature completion",
-      "status": "ACTIVE",
+      "status": "DONE",
       "prs": [
         414
       ],
-      "summary": "PR #414 opened: evidence-based completion schema, no numeric PR ceiling, stable ledger and selector, tests 100 registered PRs; protected check name retained, CI pending."
+      "summary": "Scoped DONE: #414 exact-head 13/13 and 12 policy tests PASS, including 100 registered PRs; zero changed paths head-to-merge. No numerical ceiling. Integrated main not separately verified.",
+      "last_merged_pr": 414,
+      "last_merge_sha": "676fdb8a96102ca577b15de0262eeab93270ebe6",
+      "tested_head_sha": "fb0d1307391ee50bee74cafecf445654e7b519b0"
+    },
+    {
+      "id": "GOV-MANUAL-ENGINEERING-01",
+      "title": "Retire hourly autopilot and require manual owner-directed engineering",
+      "status": "ACTIVE",
+      "prs": [
+        415
+      ],
+      "summary": "PR #415: manual-only governance; regional CI mirror resolved production Docker build, 12/13 exact-head jobs passed; development image clang-tidy package HTTP 503. Same-PR bounded authenticated refresh/download retries for development image, offline install once, expanded disposable tests; candidate CI pending."
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

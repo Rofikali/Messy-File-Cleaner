@@ -46,6 +46,52 @@ static void test_malformed_occupied_slot(void)
     assert(strcmp(hashmap_get(&map, ".a"), "") == 0);
 }
 
+/* DJB2 modulo four: ".b", ".f", ".j" all start in slot 1.
+ * Use a second cluster starting at slot 3 to exercise wraparound. */
+static void test_malformed_collision_chain(void)
+{
+    HashMap map;
+    HashEntry entries[4] = {0};
+    hashmap_init(&map, entries, 4);
+    /* ".d" and ".h" hash to slot 3; ".h" wraps to slot 0.
+     * ".b" hashes to slot 1 and is independently reachable. */
+    assert(hashmap_put(&map, ".d", "D/") == 0);
+    assert(hashmap_put(&map, ".h", "H/") == 0);
+    assert(hashmap_put(&map, ".b", "B/") == 0);
+    assert(strcmp(entries[3].key, ".d") == 0);
+    assert(strcmp(entries[0].key, ".h") == 0);
+    assert(strcmp(entries[1].key, ".b") == 0);
+    assert(strcmp(hashmap_get(&map, ".h"), "H/") == 0);
+
+    const HashEntry saved = entries[3];
+    for (int scenario = 0; scenario < 4; ++scenario)
+    {
+        entries[3] = saved;
+        switch (scenario)
+        {
+        case 0: memset(entries[3].key, 'k', sizeof(entries[3].key)); break;
+        case 1: memset(entries[3].value, 'v', sizeof(entries[3].value)); break;
+        case 2: entries[3].key[0] = '\0'; break;
+        default: entries[3].used = -1; break;
+        }
+        unsigned char snapshot[sizeof(entries)];
+        memcpy(snapshot, entries, sizeof(snapshot));
+        assert(hashmap_get(&map, ".h") == NULL);
+        assert(hashmap_get(&map, ".l") == NULL);
+        assert(hashmap_put(&map, ".h", "Changed/") == -1);
+        assert(hashmap_put(&map, ".l", "Unexpected/") == -1);
+        assert(map.size == 3 && map.capacity == 4);
+        assert(memcmp(snapshot, entries, sizeof(snapshot)) == 0);
+        assert(strcmp(hashmap_get(&map, ".b"), "B/") == 0);
+    }
+    entries[3] = saved;
+    assert(hashmap_put(&map, ".h", "Updated/") == 0);
+    assert(strcmp(hashmap_get(&map, ".h"), "Updated/") == 0);
+    assert(hashmap_put(&map, ".l", "L/") == 0);
+    assert(map.size == 4);
+    assert(strcmp(hashmap_get(&map, ".l"), "L/") == 0);
+}
+
 int main(void)
 {
     HashMap map;
@@ -137,6 +183,7 @@ int main(void)
     assert(hashmap_get(&full, ".c") == NULL);
 
     test_malformed_occupied_slot();
+    test_malformed_collision_chain();
     puts("hashmap tests passed");
     return 0;
 }

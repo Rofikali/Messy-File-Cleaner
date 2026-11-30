@@ -52,6 +52,10 @@ void fc_test_fail_scanner_opened_stat_after(int successful_stats, int error);
 void fc_test_fail_scanner_opened_stat_times(int successful_stats,
                                             unsigned int count, int error);
 unsigned int fc_test_scanner_opened_stat_attempts(void);
+/* Exclusive fixture: caller owns signal until consumed or reset. */
+void fc_test_cancel_scanner_opened_stat_after(int successful_stats,
+                                              unsigned int interruptions,
+                                              atomic_int *stop_signal);
 /* Inject ENOMEM after N successful frame-array growths; -1 disables. */
 void fc_test_fail_scanner_frame_growth_after(int successful_growths);
 /* Single-threaded child-open fault injection and attempt counter. */

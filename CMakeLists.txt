@@ -643,6 +643,13 @@ int main(void) { return P_PIDFD == P_PID ? 1 : 0; }
   add_test(NAME queue_unit COMMAND test_queue)
   set_tests_properties(queue_unit PROPERTIES TIMEOUT 30)
 
+  add_executable(test_mutex_queue tests/unit/test_mutex_queue.c src/core/queue.c)
+  target_include_directories(test_mutex_queue PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
+  target_compile_options(test_mutex_queue PRIVATE -Wall -Wextra -Wpedantic -Wformat=2 -Wshadow -UNDEBUG)
+  target_link_libraries(test_mutex_queue PRIVATE Threads::Threads)
+  add_test(NAME mutex_queue_boundary COMMAND test_mutex_queue)
+  set_tests_properties(mutex_queue_boundary PROPERTIES TIMEOUT 15)
+
   # Independent in-memory queue baseline; no filesystem scale benchmark.
   add_executable(queue-benchmark tests/performance/queue_benchmark.c src/core/lf_queue.c)
   target_include_directories(queue-benchmark PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")

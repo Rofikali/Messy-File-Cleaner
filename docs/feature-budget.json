@@ -2,9 +2,9 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "ad2b47846c11d521261775507ce49258acb47eff",
+  "snapshot_main_sha": "5db6bb0171272b99843de5742f615e774a45b2d2",
   "max_opened_prs_per_feature": 5,
-  "active_feature_id": "OWNER-DECISION-01",
+  "active_feature_id": "MUTEX-QUEUE-BOUNDARY-01",
   "features": [
     {
       "id": "PERF-01",
@@ -1419,9 +1419,9 @@
     {
       "id": "OWNER-DECISION-01",
       "title": "Cross-feature release owner decision and acceptance hold",
-      "status": "ACTIVE",
+      "status": "BLOCKED",
       "prs": [],
-      "summary": "Governance-only release acceptance hold restored after scoped HYGIENE-02 DONE 1/5. RIGHTS-03 partial, RIGHTS-05/06 blocked, exact notices/legal and publisher trust pending. Independent host DEFERRED/NOT_RUN. No new implementation or publication under hold."
+      "summary": "Distribution hold retained; owner explicitly approved separate bounded engineering track. RIGHTS-03 partial, RIGHTS-05/06 blocked, independent acceptance deferred; no publication or license grant."
     },
     {
       "id": "HYGIENE-02",
@@ -1434,6 +1434,15 @@
       "last_merged_pr": 390,
       "last_merge_sha": "ad2b47846c11d521261775507ce49258acb47eff",
       "tested_head_sha": "f4e0cbb23886ebb09ecb53c5de13808241f968d6"
+    },
+    {
+      "id": "MUTEX-QUEUE-BOUNDARY-01",
+      "title": "Fail-closed argument and index validation in existing mutex queue",
+      "status": "ACTIVE",
+      "prs": [
+        393
+      ],
+      "summary": "PR #393 opened: bounded mutex EventQueue null/invalid index/lock failure rejection, preserve FIFO and output; new in-memory CTest. Existing SPSC unchanged; CI pending."
     }
   ]
 }

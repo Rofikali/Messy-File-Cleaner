@@ -1,6 +1,7 @@
 #define _GNU_SOURCE
 
 #include "journal/fcj3_writer.h"
+#include "utils/checked_size.h"
 
 #include <errno.h>
 #include <inttypes.h>
@@ -133,7 +134,9 @@ static int hex_encode(const char *input, size_t length,
                       char *output, size_t capacity)
 {
     static const char digits[] = "0123456789abcdef";
-    if (!input || !output || length > (capacity - 1U) / 2U)
+    size_t encoded_bytes, required_bytes;
+    if (!input || !output || !fc_size_mul(length, 2U, &encoded_bytes) ||
+        !fc_size_add(encoded_bytes, 1U, &required_bytes) || required_bytes > capacity)
     {
         errno = EOVERFLOW;
         return -1;
@@ -145,7 +148,7 @@ static int hex_encode(const char *input, size_t length,
         output[i * 2U] = digits[byte >> 4U];
         output[i * 2U + 1U] = digits[byte & 0x0fU];
     }
-    output[length * 2U] = '\0';
+    output[encoded_bytes] = '\0';
     return 0;
 }
 

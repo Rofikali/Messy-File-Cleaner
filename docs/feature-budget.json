@@ -2,7 +2,7 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "1069567f1a35696841e4802c035527f4a80d7b76",
+  "snapshot_main_sha": "a16f599ea4afc3b355b201cf042600c1dfde7da6",
   "max_opened_prs_per_feature": 5,
   "active_feature_id": "WORKER-NOTIFY-EINTR-01",
   "features": [
@@ -1556,9 +1556,13 @@
       "title": "Bound worker eventfd notification write EINTR retries",
       "status": "ACTIVE",
       "prs": [
-        412
+        412,
+        413
       ],
-      "summary": "PR #412 opened: bounded worker eventfd write retries, real counter and synthetic interruption regression; CI pending."
+      "summary": "PR #412 merged, 13/13 exact-head jobs and worker_lifecycle PASS; PR #413 opened, second bounded attempt tests public notification and shutdown retries in real pool, drain, closure and restart; CI pending.",
+      "last_merged_pr": 412,
+      "last_merge_sha": "a16f599ea4afc3b355b201cf042600c1dfde7da6",
+      "tested_head_sha": "6e95ecdc1f0fc92f48d3e1bd9931904acb4eab83"
     }
   ]
 }

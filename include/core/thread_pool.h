@@ -42,6 +42,9 @@ int notify_worker(AppContext *ctx, int worker_index);
 void fc_test_fail_eventfd_after(int successful_calls);
 void fc_test_fail_pthread_create_after(int successful_calls);
 void fc_test_fail_notify_after(int successful_calls);
+/* Exclusive fixture: configuring thread is sole notify/join caller. */
+void fc_test_arm_worker_notify_interruptions(unsigned int interruptions);
+unsigned int fc_test_worker_notify_write_attempts(void);
 /* Exclusive test fixture, non-NULL attempts output; real disposable eventfd. */
 int fc_test_worker_notify_retry(int fd, unsigned int interruptions,
                                 unsigned int *attempts);

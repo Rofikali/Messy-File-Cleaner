@@ -173,6 +173,19 @@ static int write_worker_notification(int fd)
 }
 
 #ifdef FC_TESTING
+/* Exclusive fixture: the controlling thread is the sole notifier.
+ * Configure before notify/join; reset after observing attempts. */
+void fc_test_arm_worker_notify_interruptions(unsigned int interruptions)
+{
+    test_notify_interruptions = interruptions;
+    test_notify_write_attempts = 0;
+}
+
+unsigned int fc_test_worker_notify_write_attempts(void)
+{
+    return test_notify_write_attempts;
+}
+
 /* Exclusive fixture; no concurrent notify callers during configuration. */
 int fc_test_worker_notify_retry(int fd, unsigned int interruptions,
                                 unsigned int *attempts)

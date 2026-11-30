@@ -1592,9 +1592,10 @@
       "title": "Bound worker wait interruptions without abandoning queued work",
       "status": "ACTIVE",
       "prs": [
-        416
+        416,
+        417
       ],
-      "summary": "PR #416 merged exact-head 13/13, worker_lifecycle PASS. Same objective live acceptance candidate with exclusive real worker fixture, six first-wait cases, live recheck, drain, closure and restart. CI pending.",
+      "summary": "PR #416 merged exact-head 13/13 and worker_lifecycle PASS; PR #417 live single-worker acceptance, exact first-batch result/attempts, live preview progress, drain, closure and restart; CI pending.",
       "last_merged_pr": 416,
       "last_merge_sha": "9d835c8d5795b40928a4b187f96690954addcdcb",
       "tested_head_sha": "f1331323641a267084ccaff199b35f9209056563"

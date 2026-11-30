@@ -1556,9 +1556,10 @@
       "title": "Bound worker eventfd notification write EINTR retries",
       "status": "ACTIVE",
       "prs": [
-        412
+        412,
+        413
       ],
-      "summary": "PR #412 merged, exact-head 13/13 and worker_lifecycle PASS; second live notification/join acceptance candidate pending actual PR registration and CI.",
+      "summary": "PR #412 merged, 13/13 exact-head jobs and worker_lifecycle PASS; PR #413 opened, second bounded attempt tests public notification and shutdown retries in real pool, drain, closure and restart; CI pending.",
       "last_merged_pr": 412,
       "last_merge_sha": "a16f599ea4afc3b355b201cf042600c1dfde7da6",
       "tested_head_sha": "6e95ecdc1f0fc92f48d3e1bd9931904acb4eab83"

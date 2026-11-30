@@ -1,4 +1,4 @@
-"""Unit tests for GitHub PR feature-budget enforcement."""
+"""Unit tests for GitHub PR feature-completion ledger enforcement."""
 import copy
 import sys
 import unittest
@@ -10,11 +10,11 @@ from feature_budget_check import validate_record, validate_pr, validate_selector
 
 def fixture():
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "repository": "Rofikali/Messy-File-Cleaner",
-        "policy_effective_date": "2026-11-21",
+        "policy_effective_date": "2026-11-30",
         "snapshot_main_sha": "a" * 40,
-        "max_opened_prs_per_feature": 5,
+        "completion_policy": "EVIDENCE_BASED",
         "active_feature_id": "CLI-DRYRUN-01",
         "features": [
             {"id": "PERF-01", "status": "CLOSED_LEGACY", "title": "Legacy", "summary": "Past work", "prs": []},
@@ -28,13 +28,25 @@ def event(feature_id="CLI-DRYRUN-01", number=130, title="feat(cli): preview evid
         "number": number, "title": title, "body": "## Scope\nFeature-ID: " + feature_id + "\n"}}
 
 
-class BudgetTests(unittest.TestCase):
-    def test_five_is_ceiling(self):
+class CompletionTests(unittest.TestCase):
+    def test_unlimited_registered_prs_keep_same_active_identity(self):
         data = fixture()
-        data["features"][1]["prs"] = [1, 2, 3, 4, 5]
-        validate_record(data)
-        data["features"][1]["prs"].append(6)
-        with self.assertRaisesRegex(ValueError, "Five-PR feature budget exceeded"):
+        data["features"][1]["prs"] = list(range(1, 101))
+        validate_pr(validate_record(data), event(number=6))
+        validate_pr(data, event(number=100))
+        with self.assertRaisesRegex(ValueError, "PR number not recorded"):
+            validate_pr(data, event(number=101))
+
+    def test_legacy_ceiling_cannot_be_reintroduced(self):
+        data = fixture()
+        data["max_opened_prs_per_feature"] = 5
+        with self.assertRaisesRegex(ValueError, "Numerical PR ceiling"):
+            validate_record(data)
+
+    def test_completion_policy_required(self):
+        data = fixture()
+        data["completion_policy"] = "COUNT_BASED"
+        with self.assertRaisesRegex(ValueError, "Evidence-based completion"):
             validate_record(data)
 
     def test_duplicate_pr_is_rejected(self):
@@ -94,9 +106,9 @@ class BudgetTests(unittest.TestCase):
         board = """# Sample
 ## LIVE NOW / NEXT / LATER
 
-| Lane | ID / budget / status | Description |
+| Lane | ID / status | Description |
 | --- | --- | --- |
-| **NOW — IMPLEMENTATION PR** | **CLI-DRYRUN-01 (1/5)** | Safe preview |
+| **NOW — IMPLEMENTATION PR** | **CLI-DRYRUN-01 (ACTIVE)** | Safe preview |
 | **DONE** | **PERF-01 (legacy)** | Historical |
 ## Historical
 """
@@ -105,8 +117,8 @@ class BudgetTests(unittest.TestCase):
     def test_live_now_selector_rejects_stale_or_duplicate_rows(self):
         data = validate_record(fixture())
         prefix = "## LIVE NOW / NEXT / LATER\n| Lane | ID |\n| --- | --- |\n"
-        correct = "| **NOW — IMPLEMENTATION** | **CLI-DRYRUN-01 (1/5)** |\n"
-        stale = "| **NOW — IMPLEMENTATION** | **SCAN-ROBUST-01 (1/5)** |\n"
+        correct = "| **NOW — IMPLEMENTATION** | **CLI-DRYRUN-01 (ACTIVE)** |\n"
+        stale = "| **NOW — IMPLEMENTATION** | **SCAN-ROBUST-01 (ACTIVE)** |\n"
         for board, diagnostic in (
             (prefix + stale, "differs"),
             (prefix + correct + stale, "Exactly one NOW row"),

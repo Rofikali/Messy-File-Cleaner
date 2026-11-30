@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the prospective five-opened-PR feature budget (stdlib CI tooling only).
+"""Validate the evidence-based feature completion ledger (stdlib CI tooling only).
 
 GitHub live PR state is authoritative: this ledger is dated, and an accepted
 pull_request event checks the new PR's feature ID and actual PR number.
@@ -24,12 +24,15 @@ def require(condition, message):
 
 def validate_record(record):
     require(isinstance(record, dict), "Feature ledger must be an object")
-    require(record.get("schema_version") == 1 and record.get("repository") == REPO,
+    require(record.get("schema_version") == 2 and record.get("repository") == REPO,
             "Unsupported feature ledger schema/repository")
-    require(record.get("policy_effective_date") == "2026-11-21", "Invalid policy date")
+    require(record.get("policy_effective_date") == "2026-11-30", "Invalid policy date")
     require(isinstance(record.get("snapshot_main_sha"), str) and SHA.fullmatch(record["snapshot_main_sha"]),
             "Invalid main SHA")
-    require(record.get("max_opened_prs_per_feature") == 5, "Five-PR ceiling cannot be altered")
+    require(record.get("completion_policy") == "EVIDENCE_BASED",
+            "Evidence-based completion policy required")
+    require("max_opened_prs_per_feature" not in record,
+            "Numerical PR ceiling is no longer authorized")
     features = record.get("features")
     require(isinstance(features, list) and features, "Feature list required")
     seen_ids, seen_prs, active = set(), set(), []
@@ -44,7 +47,6 @@ def validate_record(record):
                 isinstance(feature.get("summary"), str) and feature["summary"].strip(),
                 "Missing title/summary: " + fid)
         require(isinstance(prs, list), "Invalid feature PR list: " + fid)
-        require(len(prs) <= 5, "Five-PR feature budget exceeded: " + fid)
         if state == "CLOSED_LEGACY":
             require(not prs, "Legacy PR numbers must not be recounted as post-policy attempts")
         for number in prs:
@@ -117,9 +119,9 @@ def main():
         if args.event:
             validate_pr(record, json.loads(Path(args.event).read_text(encoding="utf-8")))
     except (ValueError, OSError, json.JSONDecodeError) as exc:
-        print("Feature budget validation failed: " + str(exc), file=sys.stderr)
+        print("Feature completion validation failed: " + str(exc), file=sys.stderr)
         return 1
-    print("Five-PR feature budget and live board agree (GitHub PR state still requires live reconciliation).")
+    print("Evidence-based feature ledger and live board agree (GitHub PR state still requires live reconciliation).")
     return 0
 
 

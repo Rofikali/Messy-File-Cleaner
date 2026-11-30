@@ -178,7 +178,7 @@ int fc_test_process_watcher_buffer(const char *buffer, size_t length,
 #endif
 
 #ifdef FC_WATCHER_TESTING
-/* Single-threaded read-helper fixture; disarmed outside the test entry point. */
+/* Exclusive watcher/read-helper fixture; configure and consume in one thread. */
 static unsigned int test_read_interruptions;
 static unsigned int test_read_attempts;
 static unsigned int test_read_cancel_at;
@@ -235,6 +235,25 @@ ssize_t fc_test_watcher_read_retry(int fd, void *buffer, size_t length,
     *attempts = test_read_attempts;
     test_read_interruptions = 0;
     test_read_cancel_at = 0;
+    return result;
+}
+
+/* Run the real watcher lifecycle with synthetic read failures. The caller
+ * must ensure no other watcher/read-helper invocation is active. */
+int fc_test_start_watcher_read_retry(const char *path, AppContext *ctx,
+                                     unsigned int interruptions,
+                                     unsigned int cancel_at,
+                                     unsigned int *attempts)
+{
+    test_read_interruptions = interruptions;
+    test_read_attempts = 0;
+    test_read_cancel_at = cancel_at;
+    int result = start_watcher(path, ctx);
+    int saved_errno = errno;
+    *attempts = test_read_attempts;
+    test_read_interruptions = 0;
+    test_read_cancel_at = 0;
+    errno = saved_errno;
     return result;
 }
 #endif

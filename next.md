@@ -184,7 +184,7 @@
 
 | Lane | ID / budget / status | Concrete deliverable | What is NOT proven |
 | --- | --- | --- | --- |
-| **NOW — bounded profiling artifact cleanup** | **HYGIENE-02 (0/5; first PR pending number)** | Owner-approved two tracked generated artifact removals; [retention policy](docs/performance/PROFILE_ARTIFACT_RETENTION_AND_PROVENANCE.md); keep ignore rules and history | Verify exact candidate diff/tree, CI, main and tag; then restore owner hold |
+| **NOW — bounded profiling artifact cleanup** | **HYGIENE-02 (1/5; #390 open)** | Owner-approved two tracked generated artifact removals; [retention policy](docs/performance/PROFILE_ARTIFACT_RETENTION_AND_PROVENANCE.md); keep ignore rules and history | Verify exact candidate diff/tree, CI, main and tag; then restore owner hold |
 | **BLOCKED — owner release acceptance hold** | **OWNER-DECISION-01 (0/5; governance only)** | Main protection verified (13/13 contexts); owner-host PASS, independent host DEFERRED/NOT_RUN; next RIGHTS-03/05 and trusted artifacts; [gated roadmap](docs/GATED_PRODUCT_DEVELOPMENT_ROADMAP.md) | Publication BLOCKED; exact version/assets GO pending |
 | **CLOSED — PARTIAL** | **REL-01 (5/5; #377 merged)** | 13/13 PR and integrated-main PASS, native host CI rehearsal PASS | No sixth PR; independent acceptance NOT_RUN, no publication |
 | **CLOSED — PARTIAL** | **CI-RECONCILIATION-01 (5/5; #366 merged)** | 13/13 PR and integrated-main PASS; repository full-13 policy verified | Admin configuration gap resolved by active v2 rule read-back; no sixth PR |

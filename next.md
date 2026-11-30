@@ -264,7 +264,7 @@
 | **PARTIAL** | **LANDLOCK-PREVIEW-EVAL-01 (#304 merged)** | 14/14 exact-head checks and five reference tests PASS; retain research | Independent review unverified; production DEFER; |
 | **PARTIAL** | **UPSTREAM-COST-01 (#296 merged)** | Final evidence-first decision gate; PR-head Ubuntu/CMake/Docker/Makefile/TSan PASS; native scanner workflow failed; integrated Ubuntu failed dependency install | Actual billing/ROI and independent review unverified; |
 | **GATED — evidence cycle PARTIAL** | **LICENSE-01 (historical)** | Owner license decision and legal review | , license grant, imports or redistribution |
-| **CLOSED — PARTIAL** | **PACKAGING-01 (historical)** | Private TGZ, DEB and unpack lifecycle verified | No configured install, complete dependency clearance or sixth PR |
+| **CLOSED — PARTIAL** | **PACKAGING-01 (historical)** | Private TGZ, DEB and unpack lifecycle verified | Configured install and complete dependency clearance unverified |
 | **CLOSED — PARTIAL** | **RELEASE-PIPELINE-01 (historical)** | Private checksum, identity, SPDX, signature and consistency evidence | production trust and publication blocked |
 | **LATER** | **PRODUCTION-SDK-01 / PRODUCT-ADOPTION-01** | Real consumer-backed SDK and adoption | FFI, actual usage and commercial claims gated |
 | **PARTIAL** | **UPSTREAM-MAINT-01 (#291 merged)** | 13/13 returned latest jobs PASS after APT retry; Ubuntu workflow restored, hosted Clang Debug 77/77, container Clang Release 80 pass/1 skip | Formal review and TSan workflow unverified; |
@@ -276,7 +276,7 @@
 | **DONE** | **SUPPLY-CHAIN-01 (#265 merged)** | Seven APT controls, 35 direct references, 18 action pins and 11 gate fixtures PASS | Scoped acceptance; mutable base/APT/runner, SBOM and provenance unresolved |
 | **DONE** | **UPSTREAM-FAULT-01 (#260 merged)** | 36 fault scenarios and recoveries, 70/70 C17 Debug/Release, 13/13 returned jobs after Docker retry | Scoped evaluation complete; retain loader; |
 | **DONE** | **LINUX-SELFTEST-01 (#255 merged)** | 13/13 returned jobs, 69/69 C17 Debug/Release, 30 exec probes incl 3 leak rejections | Scoped evaluation complete; retain scanner; |
-| **DONE** | **CPU-OPT-EVAL-01 (#250 merged)** | 68/68 C17 Debug/Release, 82560 guard-page checks PASS | Scoped research complete; Ubuntu image job now PASS; no production SIMD adoption or sixth PR |
+| **DONE** | **CPU-OPT-EVAL-01 (#250 merged)** | 68/68 C17 Debug/Release, 82560 guard-page checks PASS | Scoped research complete; Ubuntu image job now PASS; no production SIMD adoption |
 | **DONE** | **CACHE-LAYOUT-EVAL-01 (#245 merged)** | 14/14 exact-head jobs, 67/67 C17 Debug and Release, instrumented reference PASS; retain fixed layout | RSS/cache counters/packed TSan, representative workloads and native benchmark not verified; |
 | **DONE** | **BATCH-IO-EVAL-01 (#240 merged)** | 13/13 returned PR-head jobs; 66/66 and controlled fault evidence PASS | Retain scalar128k; no production speedup or durability claim |
 | **DONE** | **LIBURING-EVAL-01 (#237 merged)** | 13/13 returned PR-head jobs; 65/65 and 32 raw UAPI completions PASS | Actual liburing integration NOT EVALUATED; no production speedup or durability proof |

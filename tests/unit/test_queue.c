@@ -1,4 +1,5 @@
 #include <assert.h>
+#include <limits.h>
 #include <stdio.h>
 #include <string.h>
 #include <pthread.h>
@@ -101,6 +102,47 @@ static void test_full_ring_recycling(LFQueue *queue)
     assert(lf_is_empty(queue));
 }
 
+/* Only modify indices while the initialized ring has exclusive ownership.
+ * Each invalid snapshot must refuse both transfers and retain buffer/output. */
+static void test_invalid_ring_indices(LFQueue *queue)
+{
+    const int invalid[] = {-1, QUEUE_SIZE, INT_MIN, INT_MAX};
+    const FileEvent input = patterned_event(777);
+    const FileEvent sentinel = patterned_event(888);
+    for (size_t i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i)
+    {
+        for (int mode = 0; mode < 3; ++mode)
+        {
+            lf_init(queue);
+            for (int slot = 0; slot < QUEUE_SIZE; ++slot)
+                queue->buffer[slot] = patterned_event(slot);
+            int head = mode == 1 ? 0 : invalid[i];
+            int tail = mode == 0 ? 1 : invalid[i];
+            atomic_store_explicit(&queue->head, head, memory_order_relaxed);
+            atomic_store_explicit(&queue->tail, tail, memory_order_relaxed);
+            FileEvent output = sentinel;
+            assert(!lf_enqueue(queue, &input));
+            assert(!lf_dequeue(queue, &output));
+            assert(!lf_is_empty(queue));
+            assert(atomic_load_explicit(&queue->head, memory_order_relaxed) == head);
+            assert(atomic_load_explicit(&queue->tail, memory_order_relaxed) == tail);
+            assert(memcmp(output.path, sentinel.path, sizeof(output.path)) == 0);
+            assert(output.type == sentinel.type);
+            for (int slot = 0; slot < QUEUE_SIZE; ++slot)
+            {
+                FileEvent expected = patterned_event(slot);
+                assert(memcmp(queue->buffer[slot].path, expected.path, sizeof(expected.path)) == 0);
+                assert(queue->buffer[slot].type == expected.type);
+            }
+            lf_init(queue);
+            assert(lf_enqueue(queue, &input));
+            assert(lf_dequeue(queue, &output));
+            assert(memcmp(output.path, input.path, sizeof(output.path)) == 0);
+            assert(output.type == input.type && lf_is_empty(queue));
+        }
+    }
+}
+
 int main(void)
 {
     LFQueue queue;
@@ -157,6 +199,7 @@ int main(void)
         assert(strcmp(event.path, input.path) == 0);
     }
 
+    test_invalid_ring_indices(&queue);
     test_full_ring_recycling(&queue);
     test_concurrent_fifo(&queue);
     puts("queue tests passed (single producer / single consumer)");

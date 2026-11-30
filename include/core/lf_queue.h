@@ -22,10 +22,12 @@ typedef struct
  * A NULL queue is ignored. Non-NULL queues must be initialized before use.
  */
 void lf_init(LFQueue *q);
-/* Return 0 for a NULL queue/event or full/empty queue; no event is transferred. */
+/* Return 0 for a NULL queue/event, out-of-range observed ring index, or
+ * full/empty queue; no event is transferred. This is not corruption recovery. */
 int lf_enqueue(LFQueue *q, const FileEvent *e);
 int lf_dequeue(LFQueue *q, FileEvent *e);
-/* A NULL queue is treated as empty for this predicate only. */
+/* A NULL queue is treated as empty for this predicate only. Invalid observed
+ * indices return false; the predicate is not a coherent concurrent snapshot. */
 int lf_is_empty(LFQueue *q);
 
 #endif

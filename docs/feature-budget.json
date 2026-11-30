@@ -2,9 +2,9 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "6bb35616028761b8cc32bae5f38aa5000ab1eed5",
+  "snapshot_main_sha": "82f8dc93c917a9309d29614b7c75d0d111ac00ae",
   "max_opened_prs_per_feature": 5,
-  "active_feature_id": "OWNER-DECISION-01",
+  "active_feature_id": "SPSC-RING-INDEX-01",
   "features": [
     {
       "id": "PERF-01",
@@ -1419,9 +1419,9 @@
     {
       "id": "OWNER-DECISION-01",
       "title": "Cross-feature release owner decision and acceptance hold",
-      "status": "ACTIVE",
+      "status": "BLOCKED",
       "prs": [],
-      "summary": "Temporary governance selector while selecting the next distinct evidence-based bounded engineering feature. Independent engineering remains authorized; distribution rights/trust/acceptance/publication gates remain blocked."
+      "summary": "Distribution hold retained while owner-approved independent engineering is active; rights/trust/acceptance/publication gates unchanged."
     },
     {
       "id": "HYGIENE-02",
@@ -1486,6 +1486,15 @@
       "last_merged_pr": 401,
       "last_merge_sha": "6bb35616028761b8cc32bae5f38aa5000ab1eed5",
       "tested_head_sha": "f040c78b1a0dc7b886eae2ebebd11cb08ee2b45a"
+    },
+    {
+      "id": "SPSC-RING-INDEX-01",
+      "title": "Validate observed SPSC ring indices before arithmetic or transfer",
+      "status": "ACTIVE",
+      "prs": [
+        403
+      ],
+      "summary": "PR #403 opened, first bounded candidate: reject observed invalid ring indices before arithmetic or transfer; exclusive initialized fixture and existing FIFO regression; CI pending."
     }
   ]
 }

@@ -16,9 +16,11 @@ int lf_enqueue(LFQueue *q, const FileEvent *e)
         return 0;
 
     int tail = atomic_load_explicit(&q->tail, memory_order_relaxed);
-    int next = (tail + 1) % QUEUE_SIZE;
     int head = atomic_load_explicit(&q->head, memory_order_acquire);
+    if (tail < 0 || tail >= QUEUE_SIZE || head < 0 || head >= QUEUE_SIZE)
+        return 0;
 
+    int next = (tail + 1) % QUEUE_SIZE;
     if (next == head)
         return 0;
 
@@ -35,6 +37,8 @@ int lf_dequeue(LFQueue *q, FileEvent *e)
     int head = atomic_load_explicit(&q->head, memory_order_relaxed);
     int tail = atomic_load_explicit(&q->tail, memory_order_acquire);
 
+    if (head < 0 || head >= QUEUE_SIZE || tail < 0 || tail >= QUEUE_SIZE)
+        return 0;
     if (head == tail)
         return 0;
 
@@ -48,8 +52,10 @@ int lf_is_empty(LFQueue *q)
     if (!q)
         return 1;
 
-    return atomic_load_explicit(&q->head, memory_order_acquire) ==
-           atomic_load_explicit(&q->tail, memory_order_acquire);
+    int head = atomic_load_explicit(&q->head, memory_order_acquire);
+    int tail = atomic_load_explicit(&q->tail, memory_order_acquire);
+    return head >= 0 && head < QUEUE_SIZE && tail >= 0 && tail < QUEUE_SIZE &&
+           head == tail;
 }
 
 // // ./src/core/lf_queue.c

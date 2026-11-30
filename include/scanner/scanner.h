@@ -14,6 +14,8 @@ typedef int (*event_handler_fn)(const char *path);
  * Valid pre-cancelled requests fail with ECANCELED before opening the root.
  * Cancellation is cooperative: checked before root access, during traversal,
  * and before callback handoff. It cannot interrupt a running syscall/callback.
+ * Entry fstatat EINTR is retried at most three total attempts, checking
+ * cancellation before each attempt; exhausted EINTR remains a scan error.
  * The first traversal/callback/cancellation failure is retained in errno;
  * a later cancellation or callback failure still stops traversal.
  * Path construction or frame growth failure, or directory acquisition or
@@ -29,6 +31,9 @@ int scan_directory(const char *path, event_handler_fn handler,
 void fc_test_fail_scanner_read_at_depth(size_t depth, int error);
 /* Single-threaded test only: fail the next entry metadata lookup. */
 void fc_test_fail_next_scanner_stat(int error);
+/* Inject a bounded series of entry lookup errors and count attempts. */
+void fc_test_fail_scanner_stat_times(unsigned int count, int error);
+unsigned int fc_test_scanner_stat_attempts(void);
 /* Fail opened-directory fstat before stream ownership, after N successes. */
 void fc_test_fail_scanner_opened_stat_after(int successful_stats, int error);
 /* Inject ENOMEM after N successful frame-array growths; -1 disables. */

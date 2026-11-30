@@ -17,4 +17,14 @@ static inline int fc_size_mul(size_t a, size_t b, size_t *result)
     return 1;
 }
 
+/* Same transactional, errno-neutral contract for addition. */
+static inline int fc_size_add(size_t a, size_t b, size_t *result)
+{
+    if (a > SIZE_MAX - b)
+        return 0;
+    if (result != NULL)
+        *result = a + b;
+    return 1;
+}
+
 #endif

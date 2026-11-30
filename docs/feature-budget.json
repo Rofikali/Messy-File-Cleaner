@@ -2,8 +2,8 @@
   "schema_version": 2,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-30",
-  "snapshot_main_sha": "9d835c8d5795b40928a4b187f96690954addcdcb",
-  "active_feature_id": "WORKER-WAIT-EINTR-01",
+  "snapshot_main_sha": "a3e1b203cf8cbb1e45f774c949db465717059a26",
+  "active_feature_id": "RESOURCE-CHECKED-SIZE-01",
   "features": [
     {
       "id": "PERF-01",
@@ -1590,15 +1590,24 @@
     {
       "id": "WORKER-WAIT-EINTR-01",
       "title": "Bound worker wait interruptions without abandoning queued work",
-      "status": "ACTIVE",
+      "status": "DONE",
       "prs": [
         416,
         417
       ],
-      "summary": "PR #416 merged exact-head 13/13 and worker_lifecycle PASS; PR #417 live single-worker acceptance, exact first-batch result/attempts, live preview progress, drain, closure and restart; CI pending.",
-      "last_merged_pr": 416,
-      "last_merge_sha": "9d835c8d5795b40928a4b187f96690954addcdcb",
-      "tested_head_sha": "f1331323641a267084ccaff199b35f9209056563"
+      "summary": "Scoped DONE: #417 exact-head 13/13, worker_lifecycle PASS, live six-case first wait recheck, preview progress, drain, closure and restart. Zero changed paths head-to-merge. Integrated main and actual signal storm not verified.",
+      "last_merged_pr": 417,
+      "last_merge_sha": "a3e1b203cf8cbb1e45f774c949db465717059a26",
+      "tested_head_sha": "b74c781a36087f2b1f9ab43a4829202048bd9eb7"
+    },
+    {
+      "id": "RESOURCE-CHECKED-SIZE-01",
+      "title": "Shared checked size arithmetic for resource extent validation",
+      "status": "ACTIVE",
+      "prs": [
+        418
+      ],
+      "summary": "PR #418 opened: shared checked size multiplication, scanner/hashmap adoption, eleven boundary cases and alias recovery; CI pending."
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

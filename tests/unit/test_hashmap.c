@@ -4,6 +4,42 @@
 #include <stdint.h>
 
 #include "utils/hashmap.h"
+#include "utils/checked_size.h"
+#include <errno.h>
+
+/* Direct arithmetic tests: no allocation or enormous object construction. */
+static void test_checked_size_contract(void)
+{
+    const struct {
+        size_t a, b;
+        int valid;
+        size_t product;
+    } cases[] = {
+        {0, 0, 1, 0}, {0, SIZE_MAX, 1, 0}, {SIZE_MAX, 0, 1, 0},
+        {1, SIZE_MAX, 1, SIZE_MAX}, {SIZE_MAX, 1, 1, SIZE_MAX},
+        {SIZE_MAX / 2, 2, 1, (SIZE_MAX / 2) * 2},
+        {SIZE_MAX / 2 + 1, 2, 0, 0},
+        {2, SIZE_MAX / 2 + 1, 0, 0},
+        {SIZE_MAX, SIZE_MAX, 0, 0},
+        {SIZE_MAX / sizeof(HashEntry), sizeof(HashEntry), 1,
+         (SIZE_MAX / sizeof(HashEntry)) * sizeof(HashEntry)},
+        {SIZE_MAX / sizeof(HashEntry) + 1, sizeof(HashEntry), 0, 0}
+    };
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i)
+    {
+        size_t result = 73;
+        errno = EDOM;
+        assert(fc_size_mul(cases[i].a, cases[i].b, &result) == cases[i].valid);
+        assert(result == (cases[i].valid ? cases[i].product : 73));
+        assert(errno == EDOM);
+        assert(fc_size_mul(cases[i].a, cases[i].b, NULL) == cases[i].valid);
+        assert(errno == EDOM);
+    }
+    size_t alias = SIZE_MAX;
+    assert(!fc_size_mul(alias, 2, &alias) && alias == SIZE_MAX);
+    alias = 17;
+    assert(fc_size_mul(alias, 2, &alias) && alias == 34);
+}
 
 /* A valid map header does not establish validity of occupied slot contents. */
 static void test_malformed_occupied_slot(void)
@@ -182,6 +218,7 @@ int main(void)
     assert(strcmp(hashmap_get(&full, ".b"), "B/") == 0);
     assert(hashmap_get(&full, ".c") == NULL);
 
+    test_checked_size_contract();
     test_malformed_occupied_slot();
     test_malformed_collision_chain();
     puts("hashmap tests passed");

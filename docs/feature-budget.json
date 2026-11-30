@@ -1479,9 +1479,10 @@
       "title": "Reject repeated directory identity in active scanner ancestry",
       "status": "ACTIVE",
       "prs": [
-        400
+        400,
+        401
       ],
-      "summary": "PR #400 merged; exact head 13/13 jobs PASS, C17 Release scanner_security PASS. Second candidate checks non-root alias after frame growth; actual PR number to register after creation, CI pending.",
+      "summary": "PR #400 merged; exact head 13/13 jobs PASS, C17 Release scanner_security PASS. PR #401 opened, second attempt: non-root parent alias after frame growth; CI pending.",
       "last_merged_pr": 400,
       "last_merge_sha": "f1809bb78fd7bf246b4a1ced1a22be01911c08ea",
       "tested_head_sha": "0af201e3fee59bf56e4aefc6c726902fb5a996c4"

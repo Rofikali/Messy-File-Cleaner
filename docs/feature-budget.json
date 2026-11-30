@@ -1610,9 +1610,10 @@
         421,
         422,
         423,
-        424
+        424,
+        425
       ],
-      "summary": "#424 merged, exact head and integrated main 13/13 PASS, journal recovery security PASS, zero changed paths. Continue active objective with FCJ3 writer checked encoded extent and maximum lexical round-trip/over-limit tests. Candidate CI pending; no release or speed claim.",
+      "summary": "#424 merged, exact head and integrated main 13/13 PASS, journal recovery security PASS, zero changed paths. Continue active objective with FCJ3 writer checked encoded extent and maximum lexical round-trip/over-limit tests. Candidate CI pending; no release or speed claim. Actual PR #425 registered.",
       "last_merged_pr": 424,
       "last_merge_sha": "fa6513bd609870475f519e089c0b65f251d9450f",
       "tested_head_sha": "44d2d4b39d484b3e51dec06c3825dd4c53b47ddd"

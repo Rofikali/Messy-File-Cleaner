@@ -4,6 +4,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
+#include <stdint.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -265,8 +266,38 @@ static void test_special_file_boundary(void)
     assert(count_open_fds() == before);
 }
 
+/* Exercise actual scanner size preflight, without allocating huge objects.
+ * Derive the private frame extent from the initial allocation contract. */
+static void test_frame_growth_size(void)
+{
+    size_t next = 0, bytes = 0;
+    assert(fc_test_scanner_frame_growth_size(0, &next, &bytes) == 0);
+    assert(next == 16U && bytes > 0 && bytes % next == 0);
+    const size_t frame_size = bytes / next;
+    assert(fc_test_scanner_frame_growth_size(next, &next, &bytes) == 0);
+    assert(next == 32U && bytes == next * frame_size);
+
+    const size_t limit = SIZE_MAX / frame_size / 2U;
+    assert(limit > 32U);
+    assert(fc_test_scanner_frame_growth_size(limit, &next, &bytes) == 0);
+    assert(next == limit * 2U && bytes == next * frame_size);
+
+    const size_t invalid[] = {limit + 1U, SIZE_MAX / 2U + 1U, SIZE_MAX};
+    for (size_t i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i)
+    {
+        next = 123U;
+        bytes = 456U;
+        errno = 0;
+        assert(fc_test_scanner_frame_growth_size(invalid[i], &next, &bytes) == -1);
+        assert(errno == EOVERFLOW && next == 123U && bytes == 456U);
+    }
+    assert(fc_test_scanner_frame_growth_size(32U, &next, &bytes) == 0);
+    assert(next == 64U && bytes == next * frame_size);
+}
+
 int main(void)
 {
+    test_frame_growth_size();
     test_root_path_copy();
     test_path_join();
     test_special_file_boundary();

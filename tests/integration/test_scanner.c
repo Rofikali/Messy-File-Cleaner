@@ -410,8 +410,64 @@ static void test_opened_identity_retry(void)
     assert(unlink(path) == 0 && rmdir(child) == 0 && rmdir(root) == 0);
 }
 
+/* Real two-child chain, cancellation before descent into either directory.
+ * Inject the stop on each retry, including the final allowed interruption. */
+static void test_opened_identity_cancellation(void)
+{
+    char root[] = "/tmp/fc-scan-identity-cancel-XXXXXX";
+    assert(mkdtemp(root) != NULL);
+    char child[PATH_MAX], nested[PATH_MAX], path[PATH_MAX];
+    int n = snprintf(child, sizeof(child), "%s/child", root);
+    assert(n > 0 && (size_t)n < sizeof(child));
+    assert(mkdir(child, 0700) == 0);
+    n = snprintf(nested, sizeof(nested), "%s/nested", child);
+    assert(n > 0 && (size_t)n < sizeof(nested));
+    assert(mkdir(nested, 0700) == 0);
+    n = snprintf(path, sizeof(path), "%s/keep.txt", nested);
+    assert(n > 0 && (size_t)n < sizeof(path));
+    write_file(path);
+    size_t baseline = count_open_fds();
+    atomic_int stop;
+    atomic_init(&stop, 0);
+
+    for (int successful = 0; successful <= 1; ++successful)
+    {
+        for (unsigned int interrupted = 1; interrupted <= 3; ++interrupted)
+        {
+            found_count = 0;
+            atomic_store(&stop, 0);
+            fc_test_fail_scanner_child_open_after(0, 0);
+            fc_test_cancel_scanner_opened_stat_after(successful, interrupted, &stop);
+            errno = 0;
+            assert(scan_directory(root, collect, &stop) == -1);
+            assert(errno == ECANCELED && atomic_load(&stop) != 0);
+            assert(found_count == 0);
+            assert(fc_test_scanner_child_open_attempts() == (unsigned int)successful + 1);
+            assert(fc_test_scanner_opened_stat_attempts() == (unsigned int)successful + interrupted);
+            assert(count_open_fds() == baseline);
+            int fd = open(path, O_RDONLY | O_CLOEXEC);
+            char bytes[16] = {0};
+            assert(fd >= 0 && read(fd, bytes, sizeof(bytes)) == 8);
+            assert(memcmp(bytes, "fixture\n", 8) == 0 && close(fd) == 0);
+
+            /* Disarm before signal lifetime ends; rescan same real tree. */
+            fc_test_fail_scanner_opened_stat_times(0, 0, 0);
+            fc_test_fail_scanner_child_open_after(0, 0);
+            atomic_store(&stop, 0);
+            assert(scan_directory(root, collect, &stop) == 0);
+            assert(found_count == 1 && strcmp(found[0], path) == 0);
+            assert(fc_test_scanner_child_open_attempts() == 2);
+            assert(fc_test_scanner_opened_stat_attempts() == 2);
+            assert(count_open_fds() == baseline);
+        }
+    }
+    assert(unlink(path) == 0 && rmdir(nested) == 0 && rmdir(child) == 0);
+    assert(rmdir(root) == 0 && count_open_fds() == baseline);
+}
+
 int main(void)
 {
+    test_opened_identity_cancellation();
     test_opened_identity_retry();
     test_multiple_frame_growth_failures();
     test_frame_growth_size();

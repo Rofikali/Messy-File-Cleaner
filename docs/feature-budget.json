@@ -2,7 +2,7 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "8ba6829d477deb6ec5feffb1f48f6ccf2d91361c",
+  "snapshot_main_sha": "a80c238faa08aa227e52de2380204e9feb250db9",
   "max_opened_prs_per_feature": 5,
   "active_feature_id": "SCANNER-OPENED-IDENTITY-EINTR-01",
   "features": [
@@ -1531,9 +1531,13 @@
       "title": "Bound opened-child directory identity fstat EINTR retries",
       "status": "ACTIVE",
       "prs": [
-        409
+        409,
+        410
       ],
-      "summary": "PR #409 opened: bounded opened-child fstat EINTR retry on same descriptor, exact attempt and cleanup fixture; CI pending."
+      "summary": "PR #409 merged, 13/13 exact-head jobs and scanner_security PASS; PR #410 opened, second bounded attempt tests six cancellation boundaries, exact cleanup and rescan; CI pending.",
+      "last_merged_pr": 409,
+      "last_merge_sha": "a80c238faa08aa227e52de2380204e9feb250db9",
+      "tested_head_sha": "8707468c87f30761448644e5de2358bb502e1a4c"
     }
   ]
 }

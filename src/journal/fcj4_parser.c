@@ -107,11 +107,11 @@ static int hex_value(unsigned char c)
 
 static int decode_hex(const char *hex, uint64_t length, char *out, size_t cap)
 {
-    size_t n;
-    if (!hex || !out || length == 0U || length >= cap ||
-        length > (uint64_t)(SIZE_MAX / 2U)) return -1;
+    size_t n, encoded_bytes;
+    if (!hex || !out || length == 0U || length >= cap) return -1;
+    /* length < cap proves representability in size_t before conversion. */
     n = (size_t)length;
-    if (strlen(hex) != n * 2U) return -1;
+    if (!fc_size_mul(n, 2U, &encoded_bytes) || strlen(hex) != encoded_bytes) return -1;
     for (size_t i = 0; i < n; ++i) {
         int hi = hex_value((unsigned char)hex[i * 2U]);
         int lo = hex_value((unsigned char)hex[i * 2U + 1U]);

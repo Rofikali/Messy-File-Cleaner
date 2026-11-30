@@ -313,8 +313,34 @@ static void test_bounds_and_transaction_capacity(void)
     fcj3_replay_destroy(&replay);
 }
 
+static void test_declared_source_extent(void)
+{
+    const uint64_t lengths[] = {0U, 4U, 5U, 6U, PATH_MAX, UINT64_MAX / 2U + 1U, UINT64_MAX};
+    char line[512];
+    for (size_t i = 0; i < sizeof lengths / sizeof lengths[0]; ++i)
+    {
+        int n = snprintf(line, sizeof(line),
+            "FCJ3|1|%s|1|STAGED|0|%" PRIu64 "|6|1|2|1|3|9|"
+            "2f73726331|2f6465737431|2e66632d746d702d31\n",
+            valid_id, lengths[i]);
+        assert(n > 0 && (size_t)n < sizeof(line));
+        if (lengths[i] != 5U)
+            expect_bad(line, (size_t)n, EBADMSG);
+        else
+        {
+            Fcj3Replay replay;
+            fcj3_replay_init(&replay);
+            CHECK_RESULT(fcj3_replay_add_line(&replay, line, (size_t)n), 0);
+            assert(replay.count == 1U && strcmp(replay.transactions[0].source, "/src1") == 0);
+            fcj3_replay_destroy(&replay);
+        }
+    }
+    puts("fcj3_declared_extent=PASS cases=7");
+}
+
 int main(void)
 {
+    test_declared_source_extent();
     test_valid_state_machine_and_identity();
     test_alternate_terminal_transitions();
     test_transition_and_identity_rejection();

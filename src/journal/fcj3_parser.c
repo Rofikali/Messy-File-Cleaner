@@ -60,10 +60,11 @@ static int decode_hex_field(const char *hex, size_t hex_length,
                             size_t decoded_length, char *output,
                             size_t output_capacity)
 {
+    size_t encoded_bytes;
     if (!hex || !output || decoded_length == 0 ||
         decoded_length >= output_capacity ||
-        decoded_length > SIZE_MAX / 2U ||
-        hex_length != decoded_length * 2U)
+        !fc_size_mul(decoded_length, 2U, &encoded_bytes) ||
+        hex_length != encoded_bytes)
         return -1;
 
     for (size_t i = 0; i < decoded_length; i++)

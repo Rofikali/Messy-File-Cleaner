@@ -1,10 +1,11 @@
-/* Test-only GNU fault adapters. Production loader and map are unchanged;
+/* Test-only GNU fault adapters;
  * open, fdopen and staged allocation are wrapped in this test only. */
 #define _GNU_SOURCE
 #include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
 #include <stdarg.h>
+#include <stdint.h>
 #include <sys/stat.h>
 #include <stdlib.h>
 #include <string.h>
@@ -426,6 +427,62 @@ static int combined_tests(const char *path, size_t length)
     return cases == 12U ? 0 : 1;
 }
 
+/* Reject invalid metadata before allocation or file access. */
+static int invalid_extent_tests(const char *path)
+{
+    for (unsigned int i = 0; i < 5U; ++i)
+    {
+        HashEntry entries[64], snapshot[64];
+        memset(entries, 0, sizeof entries);
+        Config cfg;
+        hashmap_init(&cfg.ext_map, entries, 64);
+        init_config(&cfg);
+        cfg.batch_size = 77;
+        cfg.worker_threads = 3;
+        cfg.idle_sleep_ms = 9;
+        if (hashmap_put(&cfg.ext_map, ".png", "Existing") != 0)
+            return 1;
+        memcpy(snapshot, entries, sizeof entries);
+        const HashMap valid = cfg.ext_map;
+        switch (i)
+        {
+        case 0: cfg.ext_map.entries = NULL; break;
+        case 1: cfg.ext_map.capacity = 0; break;
+        case 2: cfg.ext_map.capacity = 3; break;
+        case 3: cfg.ext_map.size = 65; break;
+        case 4: cfg.ext_map.capacity = SIZE_MAX / 2U + 1U; break;
+        }
+        const HashMap invalid = cfg.ext_map;
+        arm_acquisition(path, EACCES, 0);
+        allocation.fail = 1; /* Never allocate an enormous numeric extent. */
+        errno = EDOM;
+        int status = load_config(path, &cfg);
+        int saved_errno = errno;
+        disarm_acquisition();
+        if (status != -1 || saved_errno != EDOM ||
+            allocation.calls != 0 || allocation.frees != 0 ||
+            allocation.unexpected_frees != 0 || allocation.live != NULL ||
+            acquisition.calls != 0 || fault.wrapped != 0 ||
+            cfg.ext_map.entries != invalid.entries ||
+            cfg.ext_map.capacity != invalid.capacity ||
+            cfg.ext_map.size != invalid.size || cfg.batch_size != 77 ||
+            cfg.worker_threads != 3 || cfg.idle_sleep_ms != 9 ||
+            cfg.mode != MODE_BATCH || memcmp(entries, snapshot, sizeof entries) != 0)
+            return 1;
+        cfg.ext_map = valid;
+        if (load_config(path, &cfg) != 0 || cfg.ext_map.entries != entries ||
+            cfg.ext_map.capacity != 64 || cfg.ext_map.size != 2 ||
+            cfg.batch_size != 123 || cfg.worker_threads != 4 ||
+            cfg.idle_sleep_ms != 9 || cfg.mode != MODE_DAEMON)
+            return 1;
+        const char *png = hashmap_get(&cfg.ext_map, ".png");
+        const char *jpg = hashmap_get(&cfg.ext_map, ".jpg");
+        if (!png || !jpg || strcmp(png, "Existing") || strcmp(jpg, "NewFolder"))
+            return 1;
+    }
+    return 0;
+}
+
 int main(void)
 {
     static const char input[] =
@@ -543,7 +600,8 @@ int main(void)
         ++close_cases;
     }
     if (close_cases != 3U || allocation_tests(path, length) != 0 ||
-        acquisition_tests(path, length) != 0 || combined_tests(path, length) != 0)
+        acquisition_tests(path, length) != 0 || combined_tests(path, length) != 0 ||
+        invalid_extent_tests(path) != 0)
         goto cleanup;
     result = 0;
 cleanup:
@@ -553,6 +611,7 @@ cleanup:
     {
         puts("config_stream_fault=PASS cases=12 cuts=6 errors=2 rollback=12 closed=12 recovery=12");
         puts("config_close_fault=PASS cases=3 eof=3 rollback=3 closed=3 adapter_recovery=3");
+        puts("config_invalid_extent=PASS cases=5 no_alloc=5 no_open=5 unchanged=5 recovery=5");
         puts("config_alloc_fault=PASS cases=3 capacities=2,8,64 rollback=3 no_stream=3 recovery=3 staged_free=3");
         puts("config_acquire_fault=PASS cases=6 open=3 stream=3 rollback=6 raw_fd_closed=3 staged_free=6 recovery=6");
         puts("config_combined_fault=PASS cases=12 cuts=2 read_errors=2 close_errors=3 dual_injected=12 rollback=12 closed=12 staged_free=12 recovery=12");

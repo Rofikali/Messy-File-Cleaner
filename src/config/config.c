@@ -12,6 +12,7 @@
 #include <stdint.h>
 
 #include "config/config.h"
+#include "utils/checked_size.h"
 
 #define CONFIG_LINE_MAX 256
 #define CONFIG_MAX_WORKERS 16
@@ -345,14 +346,14 @@ void free_config(Config *cfg)
    read or close must never expose a partial routing configuration. */
 int load_config(const char *path, Config *cfg)
 {
+    size_t bytes;
     if (!path || path[0] == '\0' || !cfg || !cfg->ext_map.entries ||
         cfg->ext_map.capacity == 0 ||
         (cfg->ext_map.capacity & (cfg->ext_map.capacity - 1)) != 0 ||
         cfg->ext_map.size > cfg->ext_map.capacity ||
-        cfg->ext_map.capacity > SIZE_MAX / sizeof(HashEntry))
+        !fc_size_mul(cfg->ext_map.capacity, sizeof(HashEntry), &bytes))
         return -1;
 
-    size_t bytes = cfg->ext_map.capacity * sizeof(HashEntry);
     HashEntry *staged_entries = malloc(bytes);
     if (!staged_entries)
         return -1;

@@ -1567,8 +1567,10 @@
       "id": "GOV-FEATURE-COMPLETION-01",
       "title": "Replace fixed PR ceiling with evidence-based feature completion",
       "status": "ACTIVE",
-      "prs": [],
-      "summary": "Owner-approved migration; preserve actual historical PR numbers, one active ID and all merge/release gates. Candidate CI pending."
+      "prs": [
+        414
+      ],
+      "summary": "PR #414 opened: evidence-based completion schema, no numeric PR ceiling, stable ledger and selector, tests 100 registered PRs; protected check name retained, CI pending."
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

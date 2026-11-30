@@ -1579,7 +1579,9 @@
       "id": "GOV-MANUAL-ENGINEERING-01",
       "title": "Retire hourly autopilot and require manual owner-directed engineering",
       "status": "ACTIVE",
-      "prs": [],
+      "prs": [
+        415
+      ],
       "summary": "Owner explicitly discontinued hourly autopilot; saved task disabled and retired instructions verified. Manual-only repository policy candidate pending CI. Existing CI/protection and independent gates unchanged."
     }
   ],

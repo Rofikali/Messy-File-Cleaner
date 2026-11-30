@@ -2,6 +2,7 @@
 
 #include <assert.h>
 #include <errno.h>
+#include <inttypes.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -429,8 +430,36 @@ static void test_replay_growth_boundaries(void)
     puts("fcj4_replay_growth=PASS counts=8,9,16,17 rollback=4");
 }
 
+static void test_declared_source_extent(void)
+{
+    const uint64_t lengths[] = {0U, 10U, 11U, 12U, PATH_MAX, UINT64_MAX / 2U + 1U, UINT64_MAX};
+    char bytes[512];
+    for (size_t i = 0; i < sizeof lengths / sizeof lengths[0]; ++i) {
+        int n = snprintf(bytes, sizeof(bytes),
+            "FCJ4|BEGIN|1|%s|%" PRIu64 "|2f746d702f736f75726365|1|2|1|3|REGULAR|1000|1000|384|5|1|2|3|4|9|2f746d702f64657374|1|4|4|64657374|1|5\n",
+            opid, lengths[i]);
+        assert(n > 0 && (size_t)n < sizeof(bytes));
+        Fcj4Replay replay;
+        fcj4_replay_init(&replay);
+        errno = 0;
+        if (lengths[i] != 11U) {
+            assert(fcj4_replay_parse(bytes, (size_t)n, &replay) == -1);
+            assert(errno == EBADMSG && replay.operations == NULL && replay.count == 0U &&
+                   replay.capacity == 0U && replay.record_count == 0U);
+        } else {
+            Fcj4OperationView view;
+            assert(fcj4_replay_parse(bytes, (size_t)n, &replay) == 0);
+            assert(replay.count == 1U && fcj4_replay_operation(&replay, 0U, &view) == 0);
+            assert(strcmp(view.source_path, "/tmp/source") == 0);
+        }
+        fcj4_replay_destroy(&replay);
+    }
+    puts("fcj4_declared_extent=PASS cases=7");
+}
+
 int main(void)
 {
+    test_declared_source_extent();
     test_replay_growth_boundaries();
     test_valid_complete_replay();
     test_all_or_nothing_tail();

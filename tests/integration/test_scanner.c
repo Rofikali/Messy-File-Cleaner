@@ -354,8 +354,65 @@ static void test_multiple_frame_growth_failures(void)
     assert(count_open_fds() == baseline);
 }
 
+/* A single real child directory; the root has no regular files. */
+static void test_opened_identity_retry(void)
+{
+    char root[] = "/tmp/fc-scan-identity-retry-XXXXXX";
+    assert(mkdtemp(root) != NULL);
+    char child[PATH_MAX], path[PATH_MAX];
+    int n = snprintf(child, sizeof(child), "%s/child", root);
+    assert(n > 0 && (size_t)n < sizeof(child));
+    assert(mkdir(child, 0700) == 0);
+    n = snprintf(path, sizeof(path), "%s/keep.txt", child);
+    assert(n > 0 && (size_t)n < sizeof(path));
+    write_file(path);
+    const size_t baseline = count_open_fds();
+
+    for (unsigned int interruptions = 0; interruptions <= 3; ++interruptions)
+    {
+        found_count = 0;
+        fc_test_fail_scanner_child_open_after(0, 0);
+        fc_test_fail_scanner_opened_stat_times(0, interruptions, EINTR);
+        errno = 0;
+        int result = scan_directory(root, collect, NULL);
+        if (interruptions < 3)
+        {
+            assert(result == 0 && found_count == 1);
+            assert(strcmp(found[0], path) == 0);
+            assert(fc_test_scanner_opened_stat_attempts() == interruptions + 1);
+        }
+        else
+        {
+            assert(result == -1 && errno == EINTR && found_count == 0);
+            assert(fc_test_scanner_opened_stat_attempts() == 3);
+        }
+        assert(fc_test_scanner_child_open_attempts() == 1);
+        assert(count_open_fds() == baseline);
+        int fd = open(path, O_RDONLY | O_CLOEXEC);
+        char bytes[16] = {0};
+        assert(fd >= 0 && read(fd, bytes, sizeof(bytes)) == 8);
+        assert(memcmp(bytes, "fixture\n", 8) == 0 && close(fd) == 0);
+    }
+
+    found_count = 0;
+    fc_test_fail_scanner_opened_stat_times(0, 1, ENOMEM);
+    errno = 0;
+    assert(scan_directory(root, collect, NULL) == -1);
+    assert(errno == ENOMEM && found_count == 0);
+    assert(fc_test_scanner_opened_stat_attempts() == 1);
+    assert(count_open_fds() == baseline);
+    fc_test_fail_scanner_opened_stat_times(0, 0, 0);
+    found_count = 0;
+    assert(scan_directory(root, collect, NULL) == 0);
+    assert(found_count == 1 && strcmp(found[0], path) == 0);
+    assert(fc_test_scanner_opened_stat_attempts() == 1);
+    assert(count_open_fds() == baseline);
+    assert(unlink(path) == 0 && rmdir(child) == 0 && rmdir(root) == 0);
+}
+
 int main(void)
 {
+    test_opened_identity_retry();
     test_multiple_frame_growth_failures();
     test_frame_growth_size();
     test_root_path_copy();

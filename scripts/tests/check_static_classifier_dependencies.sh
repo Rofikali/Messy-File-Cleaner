@@ -20,7 +20,8 @@ for member in classifier.c.o hashmap.c.o; do
             bad = 1; next
         }
         member == "hashmap.c.o" {
-            if ($1 ~ /^(strlen|strcmp|memcpy|memmove|memset)$/) next
+            # Bounded occupied-slot NUL validation uses libc memchr.
+            if ($1 ~ /^(strlen|strcmp|memcpy|memmove|memset|memchr)$/) next
             bad = 1; next
         }
         END {

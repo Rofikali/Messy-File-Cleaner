@@ -2,9 +2,9 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "0aabc0c06b91bbc3ea0b56779d5abf6bae24efcf",
+  "snapshot_main_sha": "f616d8aca12c3c342dede37b4b442124d288f751",
   "max_opened_prs_per_feature": 5,
-  "active_feature_id": "WATCHER-READ-EINTR-01",
+  "active_feature_id": "SCANNER-FRAME-SIZE-01",
   "features": [
     {
       "id": "PERF-01",
@@ -1503,15 +1503,22 @@
     {
       "id": "WATCHER-READ-EINTR-01",
       "title": "Bound interrupted watcher reads and check cooperative cancellation",
-      "status": "ACTIVE",
+      "status": "DONE",
       "prs": [
         405,
         406
       ],
-      "summary": "PR #405 merged, 13/13 exact-head jobs and watcher_integration PASS; PR #406 opened, second bounded attempt verifies real watcher lifecycle with synthetic read interruption; CI pending.",
-      "last_merged_pr": 405,
-      "last_merge_sha": "0aabc0c06b91bbc3ea0b56779d5abf6bae24efcf",
-      "tested_head_sha": "a32a3d657620e2f429900d59c54e3d293e3df322"
+      "summary": "Scoped DONE 2/5; #406 exact-head 13/13 jobs PASS, watcher_integration PASS, zero changed paths head-to-merge; real watcher lifecycle with synthetic read interruptions accepted. Actual signal storm, integrated main and speed not verified.",
+      "last_merged_pr": 406,
+      "last_merge_sha": "f616d8aca12c3c342dede37b4b442124d288f751",
+      "tested_head_sha": "a641b5d064e7590f329c98aa43b4451995038e02"
+    },
+    {
+      "id": "SCANNER-FRAME-SIZE-01",
+      "title": "Preflight scanner frame allocation arithmetic before multiplication",
+      "status": "ACTIVE",
+      "prs": [],
+      "summary": "First bounded candidate; actual PR number to register after creation; CI pending."
     }
   ]
 }

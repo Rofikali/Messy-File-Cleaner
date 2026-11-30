@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-30",
-  "snapshot_main_sha": "6b8d841b20f47d685e9d81e2d26bc269d547a1d0",
+  "snapshot_main_sha": "740c2cd8d9ba03d4d77874adef12242180a7b2d9",
   "active_feature_id": "RESOURCE-CHECKED-SIZE-01",
   "features": [
     {
@@ -1606,9 +1606,10 @@
       "status": "ACTIVE",
       "prs": [
         418,
-        419
+        419,
+        421
       ],
-      "summary": "#419 merged; exact head and integrated main returned 13/13 required checks PASS, zero changed paths head-to-merge. Checked addition and transactional lexical path sizing; objective remains ACTIVE for scoped acceptance review. No local or independent host test, no release authorization.",
+      "summary": "#419 merged, exact PR head and main 13/13 PASS, zero changed files; #420 docs governance merged exact-head 13/13; #421 config staging shared checked multiplication, five invalid metadata preflight and recovery tests, CI pending. No release, actual backing extent proof or performance claim.",
       "last_merged_pr": 419,
       "last_merge_sha": "6b8d841b20f47d685e9d81e2d26bc269d547a1d0",
       "tested_head_sha": "664fe2de15fd70dd837513009858dd0c4cce33e5"

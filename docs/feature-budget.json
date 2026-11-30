@@ -1607,9 +1607,10 @@
       "prs": [
         418,
         419,
-        421
+        421,
+        422
       ],
-      "summary": "#421 merged, exact head 13/13, config invalid extent 5 cases PASS, zero changed paths. Continue same active objective with journal replay growth shared checked arithmetic; candidate CI pending. Integrated main not fully verified; no release or speed claim.",
+      "summary": "#421 merged, exact head 13/13, config invalid extent 5 cases PASS, zero changed paths. Continue same active objective with journal replay growth shared checked arithmetic; candidate CI pending. Integrated main not fully verified; no release or speed claim. Actual PR #422 registered.",
       "last_merged_pr": 421,
       "last_merge_sha": "0ac3f9978e086c21eda061872506e21406a566c6",
       "tested_head_sha": "8e0a2cec279299f591d9c4b3c93572bb7013253b"

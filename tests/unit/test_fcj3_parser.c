@@ -276,6 +276,7 @@ static void test_bounds_and_transaction_capacity(void)
     Fcj3Replay replay;
     fcj3_replay_init(&replay);
     char line[512];
+    size_t expected_capacity = 0;
     for (size_t i = 0; i < FCJ3_MAX_TRANSACTIONS; i++)
     {
         char id[FCJ3_OPERATION_ID_HEX_LENGTH + 1U];
@@ -283,8 +284,15 @@ static void test_bounds_and_transaction_capacity(void)
         assert(id_length == (int)FCJ3_OPERATION_ID_HEX_LENGTH);
         size_t length = make_line(line, sizeof(line), id, 1, "STAGED", 0);
         CHECK_RESULT(fcj3_replay_add_line(&replay, line, length), 0);
+        if (i == expected_capacity)
+            expected_capacity = expected_capacity ? expected_capacity * 2U : 16U;
+        if (expected_capacity > FCJ3_MAX_TRANSACTIONS)
+            expected_capacity = FCJ3_MAX_TRANSACTIONS;
+        assert(replay.count == i + 1U && replay.capacity == expected_capacity);
+        assert(strcmp(replay.transactions[i].operation_id, id) == 0);
     }
     assert(replay.count == FCJ3_MAX_TRANSACTIONS);
+    Fcj3Transaction *full_storage = replay.transactions;
 
     char extra_id[FCJ3_OPERATION_ID_HEX_LENGTH + 1U];
     (void)snprintf(extra_id, sizeof(extra_id), "%032x", 4096U);
@@ -293,6 +301,15 @@ static void test_bounds_and_transaction_capacity(void)
     CHECK_RESULT(fcj3_replay_add_line(&replay, line, length), -1);
     assert(errno == E2BIG);
     assert(replay.count == FCJ3_MAX_TRANSACTIONS);
+    assert(replay.transactions == full_storage && replay.capacity == expected_capacity);
+    for (size_t i = 0; i < replay.count; ++i)
+    {
+        char id[33];
+        assert(snprintf(id, sizeof(id), "%032" PRIx64, (uint64_t)i) == 32);
+        assert(strcmp(replay.transactions[i].operation_id, id) == 0);
+        assert(replay.transactions[i].state == FCJ3_STATE_STAGED);
+    }
+    puts("fcj3_replay_growth=PASS full_capacity_and_refusal=1");
     fcj3_replay_destroy(&replay);
 }
 

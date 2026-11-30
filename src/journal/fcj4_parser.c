@@ -1,6 +1,7 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "journal/fcj4_parser.h"
+#include "utils/checked_size.h"
 
 #include <errno.h>
 #include <inttypes.h>
@@ -226,14 +227,17 @@ static int parse_begin(char **f, size_t n, Fcj4Replay *r)
         strcmp(f[10],"REGULAR")!=0) return -1;
 
     if (r->count == r->capacity) {
-        size_t next = r->capacity ? r->capacity * 2U : 8U;
+        size_t next = 8U, bytes, old_bytes;
+        if (r->capacity && !fc_size_mul(r->capacity, 2U, &next)) return -2;
         Fcj4Operation *grown;
         if (next > FCJ4_MAX_OPERATIONS) next = FCJ4_MAX_OPERATIONS;
-        if (next <= r->capacity || next > SIZE_MAX / sizeof(Fcj4Operation))
+        if (next <= r->capacity ||
+            !fc_size_mul(next, sizeof(Fcj4Operation), &bytes) ||
+            !fc_size_mul(r->capacity, sizeof(Fcj4Operation), &old_bytes))
             return -2;
-        grown=(Fcj4Operation *)realloc(r->operations,next*sizeof(Fcj4Operation));
+        grown=(Fcj4Operation *)realloc(r->operations,bytes);
         if (!grown) return -3;
-        memset(grown+r->capacity,0,(next-r->capacity)*sizeof(Fcj4Operation));
+        memset(grown+r->capacity,0,bytes-old_bytes);
         r->operations=grown;
         r->capacity=next;
     }

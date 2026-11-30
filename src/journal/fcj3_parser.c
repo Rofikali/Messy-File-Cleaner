@@ -1,6 +1,7 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "journal/fcj3_parser.h"
+#include "utils/checked_size.h"
 
 #include <errno.h>
 #include <inttypes.h>
@@ -362,18 +363,23 @@ int fcj3_replay_add_line(Fcj3Replay *replay, const char *line, size_t length)
 
     if (replay->count == replay->capacity)
     {
-        size_t next_capacity = replay->capacity == 0 ? 16U : replay->capacity * 2U;
+        size_t next_capacity = 16U, bytes;
+        if (replay->capacity != 0 && !fc_size_mul(replay->capacity, 2U, &next_capacity))
+        {
+            errno = EOVERFLOW;
+            return -1;
+        }
         if (next_capacity > FCJ3_MAX_TRANSACTIONS)
             next_capacity = FCJ3_MAX_TRANSACTIONS;
         if (next_capacity <= replay->capacity ||
-            next_capacity > SIZE_MAX / sizeof(*replay->transactions))
+            !fc_size_mul(next_capacity, sizeof(*replay->transactions), &bytes))
         {
             errno = EOVERFLOW;
             return -1;
         }
 
         Fcj3Transaction *grown = realloc(
-            replay->transactions, next_capacity * sizeof(*replay->transactions));
+            replay->transactions, bytes);
         if (!grown)
             return -1;
         replay->transactions = grown;

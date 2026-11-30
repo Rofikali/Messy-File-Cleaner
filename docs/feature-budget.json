@@ -1465,8 +1465,10 @@
       "id": "SCANNER-METADATA-EINTR-01",
       "title": "Bound interrupted scanner entry metadata retries",
       "status": "ACTIVE",
-      "prs": [],
-      "summary": "Distinct fstatat EINTR boundary: three total attempts, cancellation before each, existing errors retained; transient/exhausted retry fixture, identities and descriptor balance. CI and actual PR number pending."
+      "prs": [
+        398
+      ],
+      "summary": "PR #398 opened: bounded entry fstatat EINTR retry, cooperative cancellation and transient/exhausted fixture regression; CI pending."
     }
   ]
 }

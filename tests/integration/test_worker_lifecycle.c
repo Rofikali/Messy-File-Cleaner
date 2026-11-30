@@ -223,6 +223,88 @@ static void test_bounded_wait_retry(void)
     assert(errno == EBADF && poll_attempts == 1 && read_attempts == 0);
 }
 
+/* The first wait is paused before any poll, with an empty queue.
+ * Queue and notify while paused, then verify the real worker rechecks,
+ * processes preview work, remains healthy, and accepts a second event. */
+static void test_wait_retry_lifecycle(AppContext *ctx)
+{
+    const unsigned int cases[][2] = {
+        {0, 0}, {1, 2}, {2, 1}, {4, 0}, {0, 4}, {4, 4}
+    };
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i)
+    {
+        unsigned int p = cases[i][0], q = cases[i][1];
+        unsigned long before = atomic_load(&ctx->metrics.dry_run_moves);
+        unsigned long moved = atomic_load(&ctx->metrics.files_moved);
+        unsigned long failures = atomic_load(&ctx->metrics.move_failures);
+        atomic_store(&ctx->running, 1);
+        atomic_store(&ctx->dry_run, 1);
+        lf_init(&ctx->queues[0]);
+        fc_test_arm_live_worker_wait(p, q);
+        fc_test_pause_worker_before_process();
+        assert(start_workers(ctx, 1) == 0);
+        assert(fc_test_wait_for_worker_pause(2000) == 0);
+        assert(atomic_load(&ctx->active_workers) == 0);
+        int fd = ctx->efd[0];
+        struct pollfd descriptor = {.fd = fd, .events = POLLIN};
+        assert(poll(&descriptor, 1, 0) == 0);
+
+        FileEvent event = {0};
+        event.type = FILE_FOUND;
+        assert(snprintf(event.path, sizeof(event.path),
+                        "/tmp/fc-wait-retry-first") > 0);
+        assert(lf_enqueue(&ctx->queues[0], &event) == 1);
+        assert(notify_worker(ctx, 0) == 0);
+        assert(poll(&descriptor, 1, 0) == 1 && descriptor.revents == POLLIN);
+        fc_test_release_worker();
+
+        /* Require live progress before shutdown, not merely join-time drain. */
+        for (int attempt = 0; attempt < 2000; ++attempt)
+        {
+            assert(atomic_load(&ctx->running) == 1);
+            assert(atomic_load(&ctx->worker_error) == 0);
+            if (atomic_load(&ctx->metrics.dry_run_moves) == before + 1 &&
+                atomic_load(&ctx->active_workers) == 0)
+                break;
+            sleep_milliseconds(1);
+        }
+        assert(atomic_load(&ctx->metrics.dry_run_moves) == before + 1);
+        assert(atomic_load(&ctx->active_workers) == 0);
+        assert(atomic_load(&ctx->running) == 1);
+        assert(atomic_load(&ctx->worker_error) == 0);
+        assert(lf_is_empty(&ctx->queues[0]));
+
+        assert(snprintf(event.path, sizeof(event.path),
+                        "/tmp/fc-wait-retry-second") > 0);
+        assert(lf_enqueue(&ctx->queues[0], &event) == 1);
+        assert(notify_worker(ctx, 0) == 0);
+        assert(join_workers(ctx) == 0);
+        unsigned int poll_attempts = 99, read_attempts = 99;
+        int result = fc_test_finish_live_worker_wait(&poll_attempts, &read_attempts);
+        assert(result == (p >= 3 || q >= 3 ? 0 : 1));
+        assert(poll_attempts == (p < 3 ? p + 1 : 3));
+        assert(read_attempts == (p >= 3 ? 0 : q < 3 ? q + 1 : 3));
+        assert(ctx->num_workers == 0 && ctx->efd[0] == -1);
+        assert(atomic_load(&ctx->running) == 0);
+        assert(atomic_load(&ctx->active_workers) == 0);
+        assert(atomic_load(&ctx->worker_error) == 0);
+        assert(lf_is_empty(&ctx->queues[0]));
+        assert(atomic_load(&ctx->metrics.dry_run_moves) == before + 2);
+        assert(atomic_load(&ctx->metrics.files_moved) == moved);
+        assert(atomic_load(&ctx->metrics.move_failures) == failures);
+        errno = 0;
+        assert(fcntl(fd, F_GETFD) == -1 && errno == EBADF);
+
+        atomic_store(&ctx->running, 1);
+        assert(start_workers(ctx, 1) == 0);
+        assert(join_workers(ctx) == 0);
+        assert(ctx->num_workers == 0 && ctx->efd[0] == -1);
+        assert(atomic_load(&ctx->worker_error) == 0);
+        assert(atomic_load(&ctx->metrics.dry_run_moves) == before + 2);
+    }
+    puts("worker_wait_live=PASS cases=6 recheck=PASS drain=PASS restart=PASS");
+}
+
 int main(void)
 {
     test_bounded_wait_retry();
@@ -771,6 +853,7 @@ int main(void)
     puts("fs01b_worker_refusal=PASS startup=PASS live_mode_change=PASS");
 
     test_notify_retry_lifecycle(&ctx);
+    test_wait_retry_lifecycle(&ctx);
     puts("worker lifecycle tests passed");
     return 0;
 }

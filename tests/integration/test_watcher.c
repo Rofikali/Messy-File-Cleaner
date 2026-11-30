@@ -463,8 +463,67 @@ static void test_watcher_lifecycle(void)
     assert(rmdir(parent) == 0);
 }
 
+/* Exercise the actual read helper with a nonblocking disposable pipe.
+ * Faults happen before the real read, so exact bytes remain available. */
+static void test_bounded_watcher_read(void)
+{
+    int pipefd[2];
+    assert(pipe(pipefd) == 0);
+    int flags = fcntl(pipefd[0], F_GETFL);
+    assert(flags >= 0 && fcntl(pipefd[0], F_SETFL, flags | O_NONBLOCK) == 0);
+    atomic_int stop;
+    atomic_init(&stop, 0);
+    const char payload[] = "keep";
+    char buffer[sizeof(payload)] = {0};
+    unsigned int attempts;
+    for (unsigned int interrupted = 0; interrupted <= 2; ++interrupted)
+    {
+        assert(write(pipefd[1], payload, sizeof(payload)) == (ssize_t)sizeof(payload));
+        assert(fc_test_watcher_read_retry(pipefd[0], buffer, sizeof(buffer),
+                                         &stop, interrupted, 0, &attempts) ==
+               (ssize_t)sizeof(payload));
+        assert(attempts == interrupted + 1);
+        assert(memcmp(buffer, payload, sizeof(buffer)) == 0);
+    }
+
+    assert(write(pipefd[1], payload, sizeof(payload)) == (ssize_t)sizeof(payload));
+    memset(buffer, 'x', sizeof(buffer));
+    const char sentinel[] = {'x', 'x', 'x', 'x', 'x'};
+    errno = 0;
+    assert(fc_test_watcher_read_retry(pipefd[0], buffer, sizeof(buffer),
+                                     &stop, 4, 0, &attempts) == -1);
+    assert(errno == EINTR && attempts == 3);
+    assert(memcmp(buffer, sentinel, sizeof(buffer)) == 0);
+
+    for (unsigned int cancel_at = 1; cancel_at <= 3; ++cancel_at)
+    {
+        atomic_store(&stop, 0);
+        errno = 0;
+        assert(fc_test_watcher_read_retry(pipefd[0], buffer, sizeof(buffer),
+                                         &stop, 4, cancel_at, &attempts) == -1);
+        assert(errno == ECANCELED && attempts == cancel_at);
+        assert(memcmp(buffer, sentinel, sizeof(buffer)) == 0);
+    }
+    errno = 0;
+    assert(fc_test_watcher_read_retry(pipefd[0], buffer, sizeof(buffer),
+                                     &stop, 0, 0, &attempts) == -1);
+    assert(errno == ECANCELED && attempts == 0);
+    assert(memcmp(buffer, sentinel, sizeof(buffer)) == 0);
+    atomic_store(&stop, 0);
+    assert(fc_test_watcher_read_retry(pipefd[0], buffer, sizeof(buffer),
+                                     &stop, 0, 0, &attempts) ==
+           (ssize_t)sizeof(payload));
+    assert(attempts == 1 && memcmp(buffer, payload, sizeof(buffer)) == 0);
+    errno = 0;
+    assert(fc_test_watcher_read_retry(pipefd[0], buffer, sizeof(buffer),
+                                     &stop, 0, 0, &attempts) == -1);
+    assert(errno == EAGAIN && attempts == 1);
+    assert(close(pipefd[0]) == 0 && close(pipefd[1]) == 0);
+}
+
 int main(void)
 {
+    test_bounded_watcher_read();
     test_dispatch_bounds();
     hashmap_init(&ctx.cfg.ext_map, entries, 64);
     classifier_init(&ctx.classifier, &ctx.cfg.ext_map, "Others/");

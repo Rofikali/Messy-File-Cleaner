@@ -2,7 +2,7 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "5db6bb0171272b99843de5742f615e774a45b2d2",
+  "snapshot_main_sha": "24b6a559305f9e4855c3595fd8ad92f68c609a2e",
   "max_opened_prs_per_feature": 5,
   "active_feature_id": "MUTEX-QUEUE-BOUNDARY-01",
   "features": [
@@ -1442,7 +1442,10 @@
       "prs": [
         393
       ],
-      "summary": "PR #393 opened: bounded mutex EventQueue null/invalid index/lock failure rejection, preserve FIFO and output; new in-memory CTest. Existing SPSC unchanged; CI pending."
+      "summary": "PR #393 merged, exact head 14/14 returned jobs PASS, C17 Release mutex_queue_boundary PASS, head-to-merge no changes. Second candidate adds actual lock-failure and unique FIFO regression; number and CI pending.",
+      "last_merged_pr": 393,
+      "last_merge_sha": "24b6a559305f9e4855c3595fd8ad92f68c609a2e",
+      "tested_head_sha": "048cc812478b3ad3a9a8bf84ef59459f7aee1a54"
     }
   ]
 }

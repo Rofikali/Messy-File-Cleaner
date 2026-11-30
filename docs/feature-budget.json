@@ -1604,8 +1604,10 @@
       "id": "RESOURCE-CHECKED-SIZE-01",
       "title": "Shared checked size arithmetic for resource extent validation",
       "status": "ACTIVE",
-      "prs": [],
-      "summary": "First candidate: independent checked multiplication shared by scanner and hash map with boundary tests and preserved error contracts; CI pending."
+      "prs": [
+        418
+      ],
+      "summary": "PR #418 opened: shared checked size multiplication, scanner/hashmap adoption, eleven boundary cases and alias recovery; CI pending."
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

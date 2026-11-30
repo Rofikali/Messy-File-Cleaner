@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-30",
-  "snapshot_main_sha": "06a0dded4a80beef9ca37388f7a8257877d86951",
+  "snapshot_main_sha": "fa6513bd609870475f519e089c0b65f251d9450f",
   "active_feature_id": "RESOURCE-CHECKED-SIZE-01",
   "features": [
     {
@@ -1610,12 +1610,13 @@
         421,
         422,
         423,
-        424
+        424,
+        425
       ],
-      "summary": "#423 merged, exact head 13/13, FCJ3 and FCJ4 parser unit tests PASS, zero changed paths. Continue active objective with FCJ2 checked hex buffer sizing and six extent regression cases; candidate CI pending, integrated main not fully verified; no release or speed claim. Actual PR #424 registered.",
-      "last_merged_pr": 423,
-      "last_merge_sha": "06a0dded4a80beef9ca37388f7a8257877d86951",
-      "tested_head_sha": "48494ca0e0c5315a4ceef6136698cd8a22419f0f"
+      "summary": "#424 merged, exact head and integrated main 13/13 PASS, journal recovery security PASS, zero changed paths. Continue active objective with FCJ3 writer checked encoded extent and maximum lexical round-trip/over-limit tests. Candidate CI pending; no release or speed claim. Actual PR #425 registered.",
+      "last_merged_pr": 424,
+      "last_merge_sha": "fa6513bd609870475f519e089c0b65f251d9450f",
+      "tested_head_sha": "44d2d4b39d484b3e51dec06c3825dd4c53b47ddd"
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

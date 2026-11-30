@@ -407,8 +407,54 @@ static void test_random_failure_and_invalid_inputs(void)
     fixture_destroy(&fixture);
 }
 
+/* Synthetic lexical path lengths only: no path creation or publication. */
+static void test_maximum_encoded_extent(void)
+{
+    Fixture fixture = {0};
+    Fcj3OperationContext context;
+    Fcj3PreparedRecord prepared;
+    Fcj3Replay replay;
+    char source[PATH_MAX + 1U], destination[PATH_MAX];
+    char stage[NAME_MAX];
+    fixture_init(&fixture);
+    memset(source, 's', sizeof(source));
+    source[0] = '/';
+    source[PATH_MAX - 1U] = '\0';
+    memset(destination, 'd', sizeof(destination));
+    destination[0] = '/';
+    destination[PATH_MAX - 1U] = '\0';
+    memset(stage, 'x', sizeof(stage));
+    memcpy(stage, ".fc-tmp-", 8U);
+    stage[NAME_MAX - 1U] = '\0';
+
+    CHECK_RESULT(fcj3_operation_init(&context, source, destination,
+        &fixture.directory_stat, stage, &fixture.staging_stat), 0);
+    CHECK_RESULT(fcj3_operation_prepare_transition(&context, FCJ3_STATE_STAGED,
+        0, UINT64_MAX, &prepared), 0);
+    assert(prepared.valid && prepared.length <= FCJ3_MAX_LINE_BYTES);
+    assert(context.sequence == 0U && context.state == FCJ3_STATE_NONE);
+    fcj3_replay_init(&replay);
+    CHECK_RESULT(fcj3_replay_add_line(&replay, prepared.line, prepared.length), 0);
+    assert(replay.count == 1U);
+    assert(strcmp(replay.transactions[0].source, source) == 0);
+    assert(strcmp(replay.transactions[0].destination, destination) == 0);
+    assert(strcmp(replay.transactions[0].staging_component, stage) == 0);
+    fcj3_replay_destroy(&replay);
+    fcj3_operation_reset(&context);
+
+    source[PATH_MAX - 1U] = 's';
+    source[PATH_MAX] = '\0';
+    errno = 0;
+    CHECK_RESULT(fcj3_operation_init(&context, source, destination,
+        &fixture.directory_stat, stage, &fixture.staging_stat), -1);
+    assert(errno == EINVAL && !context.initialized && context.sequence == 0U);
+    fixture_destroy(&fixture);
+    puts("fcj3_writer_extent=PASS maximum=1 over_limit=1");
+}
+
 int main(void)
 {
+    test_maximum_encoded_extent();
     test_secure_context_and_serialized_lifecycle();
     test_failed_recovered_and_error_semantics();
     test_stale_prepared_record_and_uncertainty();

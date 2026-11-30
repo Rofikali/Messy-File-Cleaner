@@ -521,6 +521,107 @@ static void test_bounded_watcher_read(void)
     assert(close(pipefd[0]) == 0 && close(pipefd[1]) == 0);
 }
 
+typedef struct
+{
+    const char *root;
+    unsigned int interruptions;
+    unsigned int cancel_at;
+    unsigned int attempts;
+    int result;
+    int error;
+} ReadRetryFixture;
+
+static void *watcher_retry_entry(void *argument)
+{
+    ReadRetryFixture *fixture = argument;
+    fixture->result = fc_test_start_watcher_read_retry(
+        fixture->root, &ctx, fixture->interruptions, fixture->cancel_at,
+        &fixture->attempts);
+    fixture->error = errno;
+    return NULL;
+}
+
+/* Real inotify registration/poll/cleanup; inject EINTR only at read.
+ * Rename the disposable root to produce a terminal record deterministically.
+ * The fixture is exclusively owned; thread results are read after join. */
+static void test_watcher_read_retry_lifecycle(void)
+{
+    char parent[] = "/tmp/fc-watch-retry-XXXXXX";
+    assert(mkdtemp(parent) != NULL);
+    char root[256], relocated[256], original[256], preserved[256];
+    int n = snprintf(root, sizeof root, "%s/root", parent);
+    assert(n > 0 && (size_t)n < sizeof root);
+    n = snprintf(relocated, sizeof relocated, "%s/relocated", parent);
+    assert(n > 0 && (size_t)n < sizeof relocated);
+    n = snprintf(original, sizeof original, "%s/keep.txt", root);
+    assert(n > 0 && (size_t)n < sizeof original);
+    n = snprintf(preserved, sizeof preserved, "%s/keep.txt", relocated);
+    assert(n > 0 && (size_t)n < sizeof preserved);
+
+    const struct {
+        unsigned int interruptions, cancel_at, attempts;
+        int result, error;
+    } cases[] = {
+        {2, 0, 3, -1, ESTALE},
+        {4, 0, 3, -1, EINTR},
+        {4, 1, 1, 0, 0},
+        {4, 2, 2, 0, 0},
+        {4, 3, 3, 0, 0},
+        {0, 0, 1, -1, ESTALE}
+    };
+    size_t baseline = watcher_fd_count();
+    unsigned long seen = atomic_load(&ctx.metrics.events_seen);
+    unsigned long queued = atomic_load(&ctx.metrics.events_enqueued);
+    unsigned long dry = atomic_load(&ctx.metrics.dry_run_moves);
+    unsigned long moved = atomic_load(&ctx.metrics.files_moved);
+    assert(ctx.num_workers == 0);
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i)
+    {
+        assert(mkdir(root, 0700) == 0);
+        int fd = open(original, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0600);
+        assert(fd >= 0 && write(fd, "keep", 4) == 4 && close(fd) == 0);
+        atomic_store(&ctx.running, 1);
+        atomic_store(&ctx.stop_signal, 0);
+        atomic_store(&ctx.watcher_error, 0);
+        atomic_store(&ctx.metrics.watcher_idle_polls, 0);
+        ReadRetryFixture fixture = {
+            .root = root, .interruptions = cases[i].interruptions,
+            .cancel_at = cases[i].cancel_at
+        };
+        pthread_t watcher;
+        assert(pthread_create(&watcher, NULL, watcher_retry_entry, &fixture) == 0);
+        for (int wait = 0; wait < 3000 &&
+             atomic_load(&ctx.metrics.watcher_idle_polls) == 0 &&
+             atomic_load(&ctx.watcher_error) == 0; ++wait)
+            sleep_milliseconds(1);
+        assert(atomic_load(&ctx.watcher_error) == 0);
+        assert(atomic_load(&ctx.metrics.watcher_idle_polls) > 0);
+        assert(watcher_fd_count() == baseline + 1);
+        assert(rename(root, relocated) == 0);
+        assert(pthread_join(watcher, NULL) == 0);
+        assert(fixture.result == cases[i].result);
+        assert(fixture.attempts == cases[i].attempts);
+        assert(atomic_load(&ctx.watcher_error) == cases[i].error);
+        if (fixture.result < 0)
+            assert(fixture.error == cases[i].error);
+        assert(atomic_load(&ctx.stop_signal) == (cases[i].cancel_at != 0));
+        atomic_store(&ctx.running, 0);
+        assert(watcher_fd_count() == baseline);
+        assert(atomic_load(&ctx.metrics.events_seen) == seen);
+        assert(atomic_load(&ctx.metrics.events_enqueued) == queued);
+        assert(atomic_load(&ctx.metrics.dry_run_moves) == dry);
+        assert(atomic_load(&ctx.metrics.files_moved) == moved);
+        char bytes[5] = {0};
+        fd = open(preserved, O_RDONLY | O_CLOEXEC);
+        assert(fd >= 0 && read(fd, bytes, sizeof bytes) == 4);
+        assert(memcmp(bytes, "keep", 4) == 0 && close(fd) == 0);
+        assert(unlink(preserved) == 0 && rmdir(relocated) == 0);
+    }
+    assert(rmdir(parent) == 0);
+    assert(watcher_fd_count() == baseline);
+    puts("watcher_read_retry_lifecycle=PASS; six real registration cycles, synthetic EINTR");
+}
+
 int main(void)
 {
     test_bounded_watcher_read();
@@ -642,6 +743,7 @@ int main(void)
     test_real_root_invalidation();
     test_real_event_batch();
     test_watcher_lifecycle();
+    test_watcher_read_retry_lifecycle();
 
     puts("watcher integration tests passed");
     return 0;

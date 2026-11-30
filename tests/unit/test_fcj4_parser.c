@@ -386,8 +386,52 @@ static void test_rejects_resource_and_framing_limits(void)
     }
 }
 
+static void test_replay_growth_boundaries(void)
+{
+    const size_t counts[] = {8U, 9U, 16U, 17U};
+    char bytes[8192];
+    for (size_t c = 0; c < sizeof counts / sizeof counts[0]; ++c) {
+        size_t used = 0U;
+        const size_t count = counts[c];
+        for (size_t i = 0; i < count; ++i) {
+            int n = snprintf(bytes + used, sizeof(bytes) - used,
+                "FCJ4|BEGIN|1|%032x|11|2f746d702f736f75726365|1|2|1|3|REGULAR|1000|1000|384|5|1|2|3|4|9|2f746d702f64657374|1|4|4|64657374|1|5\n",
+                (unsigned int)i);
+            assert(n > 0 && (size_t)n < sizeof(bytes) - used);
+            used += (size_t)n;
+        }
+        Fcj4Replay replay;
+        fcj4_replay_init(&replay);
+        assert(fcj4_replay_parse(bytes, used, &replay) == 0);
+        assert(replay.count == count && replay.record_count == count);
+        assert(replay.capacity == (count <= 8U ? 8U : count <= 16U ? 16U : 32U));
+        for (size_t i = 0; i < count; ++i) {
+            char id[33];
+            Fcj4OperationView view;
+            assert(snprintf(id, sizeof(id), "%032x", (unsigned int)i) == 32);
+            assert(fcj4_replay_operation(&replay, i, &view) == 0);
+            assert(strcmp(view.operation_id, id) == 0);
+            assert(strcmp(view.source_path, "/tmp/source") == 0);
+            assert(strcmp(view.destination_path, "/tmp/dest") == 0);
+            assert(view.action_count == 0U && view.move_state == FCJ4_MOVE_NONE);
+        }
+        fcj4_replay_destroy(&replay);
+        assert(replay.operations == NULL && replay.count == 0U && replay.capacity == 0U);
+        assert(used + 2U < sizeof(bytes));
+        bytes[used] = 'x';
+        bytes[used + 1U] = '\n';
+        errno = 0;
+        assert(fcj4_replay_parse(bytes, used + 2U, &replay) == -1);
+        assert(errno == EBADMSG && replay.operations == NULL && replay.count == 0U &&
+               replay.capacity == 0U && replay.record_count == 0U);
+        fcj4_replay_destroy(&replay);
+    }
+    puts("fcj4_replay_growth=PASS counts=8,9,16,17 rollback=4");
+}
+
 int main(void)
 {
+    test_replay_growth_boundaries();
     test_valid_complete_replay();
     test_all_or_nothing_tail();
     test_rejects_truncation_and_empty();

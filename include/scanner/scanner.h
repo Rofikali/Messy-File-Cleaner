@@ -18,7 +18,7 @@ typedef int (*event_handler_fn)(const char *path);
  * and before callback handoff. It cannot interrupt a running syscall/callback.
  * Entry fstatat EINTR is retried at most three total attempts, checking
  * cancellation before each attempt; exhausted EINTR remains a scan error.
- * Opened-child fstat uses the same three-attempt limit on the owned fd,
+ * Root and opened-child fstat use the same three-attempt limit on the owned fd,
  * without reopening the path or bypassing identity validation.
  * The first traversal/callback/cancellation failure is retained in errno;
  * a later cancellation or callback failure still stops traversal.
@@ -56,6 +56,11 @@ unsigned int fc_test_scanner_opened_stat_attempts(void);
 void fc_test_cancel_scanner_opened_stat_after(int successful_stats,
                                               unsigned int interruptions,
                                               atomic_int *stop_signal);
+/* Independent root fstat fixture. Caller owns signal until consumed/reset. */
+void fc_test_fail_scanner_root_stat_times(unsigned int count, int error);
+void fc_test_cancel_scanner_root_stat_after(unsigned int interruptions,
+                                            atomic_int *stop_signal);
+unsigned int fc_test_scanner_root_stat_attempts(void);
 /* Inject ENOMEM after N successful frame-array growths; -1 disables. */
 void fc_test_fail_scanner_frame_growth_after(int successful_growths);
 /* Single-threaded child-open fault injection and attempt counter. */

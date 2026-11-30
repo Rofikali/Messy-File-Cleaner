@@ -50,6 +50,10 @@ static int test_opened_stats_before_failure;
 static unsigned int test_opened_stat_failures_remaining;
 static unsigned int test_opened_stat_attempts;
 static atomic_int *test_opened_stat_cancel_signal;
+static unsigned int test_root_stat_failures_remaining;
+static unsigned int test_root_stat_attempts;
+static int test_root_stat_error;
+static atomic_int *test_root_stat_cancel_signal;
 static int test_frame_growths_before_failure = -1;
 static int test_child_open_error;
 static int test_child_opens_before_failure;
@@ -108,6 +112,27 @@ void fc_test_cancel_scanner_opened_stat_after(int successful_stats,
 unsigned int fc_test_scanner_opened_stat_attempts(void)
 {
     return test_opened_stat_attempts;
+}
+
+/* Root fixture is independent of the existing opened-child fixture. */
+void fc_test_fail_scanner_root_stat_times(unsigned int count, int error)
+{
+    test_root_stat_failures_remaining = count;
+    test_root_stat_error = count != 0 ? error : 0;
+    test_root_stat_attempts = 0;
+    test_root_stat_cancel_signal = NULL;
+}
+
+void fc_test_cancel_scanner_root_stat_after(unsigned int interruptions,
+                                            atomic_int *stop_signal)
+{
+    fc_test_fail_scanner_root_stat_times(interruptions, EINTR);
+    test_root_stat_cancel_signal = interruptions != 0 ? stop_signal : NULL;
+}
+
+unsigned int fc_test_scanner_root_stat_attempts(void)
+{
+    return test_root_stat_attempts;
 }
 
 /* Inject the ancestry decision only, after actual child identity validation. */
@@ -193,9 +218,29 @@ static int inspect_entry_retry(int fd, const char *name, struct stat *metadata,
     return -1; /* errno remains EINTR; do not retry indefinitely. */
 }
 
-static int inspect_opened_directory(int fd, struct stat *metadata)
+static int inspect_opened_directory(int fd, struct stat *metadata, int is_root)
 {
 #ifdef FC_SCANNER_TESTING
+    if (is_root)
+    {
+        ++test_root_stat_attempts;
+        if (test_root_stat_error != 0 && test_root_stat_failures_remaining != 0)
+        {
+            errno = test_root_stat_error;
+            if (--test_root_stat_failures_remaining == 0)
+            {
+                test_root_stat_error = 0;
+                if (test_root_stat_cancel_signal)
+                {
+                    atomic_store_explicit(test_root_stat_cancel_signal, 1,
+                                          memory_order_relaxed);
+                    test_root_stat_cancel_signal = NULL;
+                }
+            }
+            return -1;
+        }
+        return fstat(fd, metadata);
+    }
     ++test_opened_stat_attempts;
     if (test_opened_stat_error != 0 && test_opened_stats_before_failure == 0 &&
         test_opened_stat_failures_remaining != 0)
@@ -214,6 +259,7 @@ static int inspect_opened_directory(int fd, struct stat *metadata)
         return -1;
     }
 #endif
+    (void)is_root;
     int result = fstat(fd, metadata);
 #ifdef FC_SCANNER_TESTING
     if (result == 0 && test_opened_stat_error != 0 && test_opened_stats_before_failure > 0)
@@ -222,10 +268,12 @@ static int inspect_opened_directory(int fd, struct stat *metadata)
     return result;
 }
 
-/* Retry the identity check on the same owned child descriptor. Do not
- * reopen a pathname, bypass identity checks or retry other errors. */
+/* Retry root or child identity on the same owned descriptor. Do not
+ * reopen a pathname, bypass identity checks or retry other errors.
+ * is_root distinguishes only the independent test fault fixtures. */
 static int inspect_opened_directory_retry(int fd, struct stat *metadata,
-                                          const atomic_int *stop_signal)
+                                          const atomic_int *stop_signal,
+                                          int is_root)
 {
     enum { MAX_ATTEMPTS = 3 };
     for (int attempt = 0; attempt < MAX_ATTEMPTS; ++attempt)
@@ -235,7 +283,7 @@ static int inspect_opened_directory_retry(int fd, struct stat *metadata,
             errno = ECANCELED;
             return -1;
         }
-        if (inspect_opened_directory(fd, metadata) == 0)
+        if (inspect_opened_directory(fd, metadata, is_root) == 0)
             return 0;
         if (errno != EINTR)
             return -1;
@@ -402,7 +450,7 @@ int scan_directory(const char *path, event_handler_fn handler,
     }
 
     struct stat root_identity;
-    if (fstat(root_fd, &root_identity) != 0)
+    if (inspect_opened_directory_retry(root_fd, &root_identity, stop_signal, 1) != 0)
     {
         int saved_errno = errno;
         close(root_fd);
@@ -533,7 +581,7 @@ int scan_directory(const char *path, event_handler_fn handler,
              * This is not a guarantee that later pathname consumers are safe. */
             struct stat opened_metadata;
             int stat_status = inspect_opened_directory_retry(child_fd, &opened_metadata,
-                                                              stop_signal);
+                                                              stop_signal, 0);
             if (stat_status != 0 ||
                 !S_ISDIR(opened_metadata.st_mode) ||
                 opened_metadata.st_dev != metadata.st_dev ||

@@ -2,6 +2,7 @@
 #include <stdint.h>
 
 #include "utils/hashmap.h"
+#include "utils/checked_size.h"
 
 static unsigned long hash_str(const char *str)
 {
@@ -23,7 +24,7 @@ static int valid_map(const HashMap *map)
            map->entries != NULL &&
            map->capacity != 0 &&
            (map->capacity & (map->capacity - 1)) == 0 &&
-           map->capacity <= SIZE_MAX / sizeof(HashEntry) &&
+           fc_size_mul(map->capacity, sizeof(HashEntry), NULL) &&
            map->size <= map->capacity;
 }
 
@@ -48,7 +49,7 @@ void hashmap_init(HashMap *map, HashEntry *buffer, size_t capacity)
 
     if (buffer == NULL || capacity == 0 ||
         (capacity & (capacity - 1)) != 0 ||
-        capacity > SIZE_MAX / sizeof(HashEntry))
+        !fc_size_mul(capacity, sizeof(HashEntry), NULL))
         return;
 
     map->entries = buffer;

@@ -12,6 +12,7 @@
 
 #include "scanner/scanner.h"
 #include "utils/root_path.h"
+#include "utils/checked_size.h"
 
 typedef struct
 {
@@ -297,19 +298,16 @@ static int inspect_opened_directory_retry(int fd, struct stat *metadata,
  * products only after proving they fit; failure leaves outputs unchanged. */
 static int frame_growth_size(size_t current, size_t *next, size_t *bytes)
 {
-    if (current > SIZE_MAX / 2U)
-    {
-        errno = EOVERFLOW;
-        return -1;
-    }
-    size_t candidate = current == 0 ? 16U : current * 2U;
-    if (candidate > SIZE_MAX / sizeof(ScanFrame))
+    size_t candidate = 16U;
+    size_t extent;
+    if ((current != 0 && !fc_size_mul(current, 2U, &candidate)) ||
+        !fc_size_mul(candidate, sizeof(ScanFrame), &extent))
     {
         errno = EOVERFLOW;
         return -1;
     }
     *next = candidate;
-    *bytes = candidate * sizeof(ScanFrame);
+    *bytes = extent;
     return 0;
 }
 

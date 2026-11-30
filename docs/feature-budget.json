@@ -2,7 +2,7 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "fe5e62627c6474e43a762dc077df019391d29aea",
+  "snapshot_main_sha": "f1809bb78fd7bf246b4a1ced1a22be01911c08ea",
   "max_opened_prs_per_feature": 5,
   "active_feature_id": "SCANNER-ANCESTOR-IDENTITY-01",
   "features": [
@@ -1481,7 +1481,10 @@
       "prs": [
         400
       ],
-      "summary": "PR #400 opened: active ancestor dev/inode identity check, ELOOP refusal and synthetic alias descriptor/fixture regression; CI pending."
+      "summary": "PR #400 merged; exact head 13/13 jobs PASS, C17 Release scanner_security PASS. Second candidate checks non-root alias after frame growth; actual PR number to register after creation, CI pending.",
+      "last_merged_pr": 400,
+      "last_merge_sha": "f1809bb78fd7bf246b4a1ced1a22be01911c08ea",
+      "tested_head_sha": "0af201e3fee59bf56e4aefc6c726902fb5a996c4"
     }
   ]
 }

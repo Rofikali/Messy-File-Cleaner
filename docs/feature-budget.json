@@ -2,9 +2,9 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "a80c238faa08aa227e52de2380204e9feb250db9",
+  "snapshot_main_sha": "a09ded2c5182f2d48f2b31db7d2d02b498c0a3e1",
   "max_opened_prs_per_feature": 5,
-  "active_feature_id": "SCANNER-OPENED-IDENTITY-EINTR-01",
+  "active_feature_id": "SCANNER-ROOT-IDENTITY-EINTR-01",
   "features": [
     {
       "id": "PERF-01",
@@ -1529,15 +1529,22 @@
     {
       "id": "SCANNER-OPENED-IDENTITY-EINTR-01",
       "title": "Bound opened-child directory identity fstat EINTR retries",
-      "status": "ACTIVE",
+      "status": "DONE",
       "prs": [
         409,
         410
       ],
-      "summary": "PR #409 merged, 13/13 exact-head jobs and scanner_security PASS; PR #410 opened, second bounded attempt tests six cancellation boundaries, exact cleanup and rescan; CI pending.",
-      "last_merged_pr": 409,
-      "last_merge_sha": "a80c238faa08aa227e52de2380204e9feb250db9",
-      "tested_head_sha": "8707468c87f30761448644e5de2358bb502e1a4c"
+      "summary": "Scoped DONE 2/5; #410 exact-head 13/13 jobs PASS, scanner_security PASS, zero changed paths head-to-merge; six deterministic child identity cancellation scenarios accepted. Integrated main, actual signal storm and speed not verified.",
+      "last_merged_pr": 410,
+      "last_merge_sha": "a09ded2c5182f2d48f2b31db7d2d02b498c0a3e1",
+      "tested_head_sha": "1f31a76f724e189caeafac934f3634d56be40927"
+    },
+    {
+      "id": "SCANNER-ROOT-IDENTITY-EINTR-01",
+      "title": "Bound root directory identity fstat EINTR retries",
+      "status": "ACTIVE",
+      "prs": [],
+      "summary": "First bounded candidate; actual PR number to register after creation; CI pending."
     }
   ]
 }

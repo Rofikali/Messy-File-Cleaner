@@ -1466,9 +1466,10 @@
       "title": "Bound interrupted scanner entry metadata retries",
       "status": "ACTIVE",
       "prs": [
-        398
+        398,
+        399
       ],
-      "summary": "#398 merged; exact head and integrated main 13/13 PASS each; scanner_security PASS. Second scoped cancellation-injection test pending actual PR number and CI. Kernel-inspired, no imported code.",
+      "summary": "#398 merged, PR and main 13/13 PASS; #399 opened for deterministic cancellation at metadata retry boundary and resource/identity recovery. No imported code. CI pending.",
       "last_merged_pr": 398,
       "last_merge_sha": "758b93b10cb01eb6be0ec1debc79d24d68742c82",
       "tested_head_sha": "0a850a8b820d0b51a3ad21c09b339b835aeb1c41"

@@ -1,6 +1,7 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "journal/journal.h"
+#include "utils/checked_size.h"
 
 #include <errno.h>
 #include <fcntl.h>
@@ -222,7 +223,9 @@ static int hex_encode(const char *input, char *output, size_t output_size)
 {
     static const char digits[] = "0123456789abcdef";
     size_t length = strlen(input);
-    if (length >= PATH_MAX || length > (output_size - 1) / 2)
+    size_t encoded_bytes, required_bytes;
+    if (length >= PATH_MAX || !fc_size_mul(length, 2U, &encoded_bytes) ||
+        !fc_size_add(encoded_bytes, 1U, &required_bytes) || required_bytes > output_size)
     {
         errno = ENAMETOOLONG;
         return -1;
@@ -234,7 +237,7 @@ static int hex_encode(const char *input, char *output, size_t output_size)
         output[i * 2] = digits[byte >> 4];
         output[i * 2 + 1] = digits[byte & 0x0f];
     }
-    output[length * 2] = '\0';
+    output[encoded_bytes] = '\0';
     return (int)length;
 }
 
@@ -252,7 +255,9 @@ static int hex_value(char value)
 static int hex_decode(const char *input, size_t input_len,
                       size_t expected_len, char output[PATH_MAX])
 {
-    if (expected_len >= PATH_MAX || input_len != expected_len * 2)
+    size_t encoded_bytes;
+    if (expected_len >= PATH_MAX || !fc_size_mul(expected_len, 2U, &encoded_bytes) ||
+        input_len != encoded_bytes)
         return -1;
 
     for (size_t i = 0; i < expected_len; i++)
@@ -356,16 +361,23 @@ static int append_record(FILE *fp, const char *state,
         return -1;
     }
 
-    char *src_hex = malloc(PATH_MAX * 2U + 1U);
-    char *dest_hex = malloc(PATH_MAX * 2U + 1U);
+    size_t hex_capacity;
+    if (!fc_size_mul(PATH_MAX, 2U, &hex_capacity) ||
+        !fc_size_add(hex_capacity, 1U, &hex_capacity))
+    {
+        errno = EOVERFLOW;
+        return -1;
+    }
+    char *src_hex = malloc(hex_capacity);
+    char *dest_hex = malloc(hex_capacity);
     if (!src_hex || !dest_hex) {
         free(src_hex);
         free(dest_hex);
         return -1;
     }
 
-    int src_len = hex_encode(src, src_hex, PATH_MAX * 2U + 1U);
-    int dest_len = hex_encode(dest, dest_hex, PATH_MAX * 2U + 1U);
+    int src_len = hex_encode(src, src_hex, hex_capacity);
+    int dest_len = hex_encode(dest, dest_hex, hex_capacity);
     if (src_len < 0 || dest_len < 0) {
         free(src_hex);
         free(dest_hex);

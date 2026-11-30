@@ -65,11 +65,56 @@ static size_t count_lines(const char *path)
     return count;
 }
 
+/* Completed records are synthetic lexical fixtures; recovery skips path
+ * access for terminal states. No real long-path file is created. */
+static void test_encoded_extent(const char *root)
+{
+    char log[PATH_MAX], source[PATH_MAX + 1U], destination[PATH_MAX];
+    make_path(log, root, "extent.log");
+    memset(source, 's', sizeof(source));
+    source[0] = '/';
+    source[PATH_MAX - 1U] = '\0';
+    memset(destination, 'd', sizeof(destination));
+    destination[0] = '/';
+    destination[PATH_MAX - 1U] = '\0';
+
+    MoveJournal journal;
+    CHECK_RESULT(journal_open(&journal, log), 0);
+    CHECK_RESULT(journal_record_completed(&journal, source, destination), 0);
+    source[PATH_MAX - 1U] = 's';
+    source[PATH_MAX] = '\0';
+    errno = 0;
+    CHECK_RESULT(journal_record_completed(&journal, source, destination), -1);
+    assert(errno == EINVAL);
+    CHECK_RESULT(journal_close(&journal), 0);
+    assert(count_lines(log) == 1U);
+    CHECK_RESULT(journal_recover(log), 0);
+    assert(count_lines(log) == 1U);
+    CHECK_RESULT(unlink(log), 0);
+
+    const char *const malformed[] = {
+        "FCJ2|1|COMPLETED|0|0|2||2f64\n",
+        "FCJ2|1|COMPLETED|0|1|2|2f73|2f64\n",
+        "FCJ2|1|COMPLETED|0|3|2|2f73|2f64\n",
+        "FCJ2|1|COMPLETED|0|18446744073709551615|2|2f73|2f64\n"
+    };
+    for (size_t i = 0; i < sizeof malformed / sizeof malformed[0]; ++i)
+    {
+        create_file(log, malformed[i]);
+        errno = 0;
+        CHECK_RESULT(journal_recover(log), -1);
+        assert(errno == EBADMSG && file_equals(log, malformed[i]));
+        CHECK_RESULT(unlink(log), 0);
+    }
+    puts("fcj2_encoded_extent=PASS maximum=1 over_limit=1 malformed=4");
+}
+
 int main(void)
 {
     char root_template[] = "/tmp/fc-journal-XXXXXX";
     char *root = mkdtemp(root_template);
     assert(root != NULL);
+    test_encoded_extent(root);
 
     char journal_path[PATH_MAX];
     make_path(journal_path, root, "move.log");

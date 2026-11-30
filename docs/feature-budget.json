@@ -2,9 +2,9 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "f1809bb78fd7bf246b4a1ced1a22be01911c08ea",
+  "snapshot_main_sha": "6bb35616028761b8cc32bae5f38aa5000ab1eed5",
   "max_opened_prs_per_feature": 5,
-  "active_feature_id": "SCANNER-ANCESTOR-IDENTITY-01",
+  "active_feature_id": "OWNER-DECISION-01",
   "features": [
     {
       "id": "PERF-01",
@@ -1419,9 +1419,9 @@
     {
       "id": "OWNER-DECISION-01",
       "title": "Cross-feature release owner decision and acceptance hold",
-      "status": "BLOCKED",
+      "status": "ACTIVE",
       "prs": [],
-      "summary": "Distribution hold retained while owner-approved independent engineering is active; rights/trust/acceptance/publication gates unchanged."
+      "summary": "Temporary governance selector while selecting the next distinct evidence-based bounded engineering feature. Independent engineering remains authorized; distribution rights/trust/acceptance/publication gates remain blocked."
     },
     {
       "id": "HYGIENE-02",
@@ -1477,15 +1477,15 @@
     {
       "id": "SCANNER-ANCESTOR-IDENTITY-01",
       "title": "Reject repeated directory identity in active scanner ancestry",
-      "status": "ACTIVE",
+      "status": "DONE",
       "prs": [
         400,
         401
       ],
-      "summary": "PR #400 merged; exact head 13/13 jobs PASS, C17 Release scanner_security PASS. PR #401 opened, second attempt: non-root parent alias after frame growth; CI pending.",
-      "last_merged_pr": 400,
-      "last_merge_sha": "f1809bb78fd7bf246b4a1ced1a22be01911c08ea",
-      "tested_head_sha": "0af201e3fee59bf56e4aefc6c726902fb5a996c4"
+      "summary": "Scoped DONE 2/5; #401 exact-head 13/13 jobs PASS, C17 Release scanner_security PASS, no changed paths head-to-merge. Deep simulated non-root parent alias after frame growth, resource balance and exact recovery accepted. Real mount cycles, integrated main CI and performance not verified.",
+      "last_merged_pr": 401,
+      "last_merge_sha": "6bb35616028761b8cc32bae5f38aa5000ab1eed5",
+      "tested_head_sha": "f040c78b1a0dc7b886eae2ebebd11cb08ee2b45a"
     }
   ]
 }

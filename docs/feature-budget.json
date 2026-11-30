@@ -1504,8 +1504,10 @@
       "id": "WATCHER-READ-EINTR-01",
       "title": "Bound interrupted watcher reads and check cooperative cancellation",
       "status": "ACTIVE",
-      "prs": [],
-      "summary": "First bounded candidate; actual PR number to register after creation; CI pending."
+      "prs": [
+        405
+      ],
+      "summary": "PR #405 opened: bounded watcher read EINTR retry, cooperative cancellation, exact nonblocking pipe fixture; CI pending."
     }
   ]
 }

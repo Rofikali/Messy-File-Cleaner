@@ -1,6 +1,7 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "journal/fcj4_writer.h"
+#include "utils/checked_size.h"
 
 #include <errno.h>
 #include <inttypes.h>
@@ -117,10 +118,11 @@ static const char *base_name(const char *path)
 
 static void append_bytes(Buffer *b, const char *s, size_t n)
 {
+    size_t end;
     if (b->failed) return;
-    if (n>b->capacity-b->used) { b->failed=1; return; }
+    if (!fc_size_add(b->used,n,&end) || end>b->capacity) { b->failed=1; return; }
     memcpy(b->data+b->used,s,n);
-    b->used+=n;
+    b->used=end;
 }
 
 static void append_text(Buffer *b, const char *s)
@@ -149,12 +151,18 @@ static void field_sep(Buffer *b) { append_text(b,"|"); }
 static void append_hex(Buffer *b, const char *s)
 {
     static const char digits[]="0123456789abcdef";
-    size_t n=strlen(s);
+    size_t n, bytes, end;
+    if (b->failed) return;
+    n=strlen(s);
+    if (!fc_size_mul(n,2U,&bytes) || !fc_size_add(b->used,bytes,&end) ||
+        end>b->capacity) { b->failed=1; return; }
+    char *out=b->data+b->used;
     for (size_t i=0U;i<n;i++) {
         unsigned char c=(unsigned char)s[i];
-        char pair[2]={digits[c>>4],digits[c&15U]};
-        append_bytes(b,pair,sizeof(pair));
+        out[i*2U]=digits[c>>4];
+        out[i*2U+1U]=digits[c&15U];
     }
+    b->used=end;
 }
 
 static void append_string_field(Buffer *b, const char *s)

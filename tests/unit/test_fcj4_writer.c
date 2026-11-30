@@ -786,8 +786,57 @@ static void test_max_record_limit_and_abort_accounting(void)
     free(journal);
 }
 
+static void test_serialized_capacity_boundary(void)
+{
+    Fcj4Record r = {0};
+    r.kind = FCJ4_RECORD_BEGIN;
+    r.value.begin = (Fcj4BeginRecord){
+        opid,"/tmp/source",1U,2U,1U,3U,1000U,1000U,384U,5U,
+        1,2U,3,4U,"/tmp/dest",1U,4U,"dest",1U,5U
+    };
+    char expected[512], guarded[514];
+    size_t length = 0U;
+    CHECK(fcj4_serialize(&r,expected,sizeof(expected),&length)==0);
+    CHECK(length>1U && length<sizeof(expected));
+    /* Exhaust every smaller caller capacity, including zero, and exact fit. */
+    for (size_t cap=0U; cap<=length; ++cap) {
+        memset(guarded,0x5a,sizeof(guarded));
+        size_t written=123U;
+        errno=0;
+        int rc=fcj4_serialize(&r,guarded+1,cap,&written);
+        CHECK(guarded[0]==0x5a);
+        for (size_t i=cap+1U; i<sizeof(guarded); ++i)
+            CHECK(guarded[i]==0x5a);
+        if (cap<length) {
+            CHECK(rc==-1 && written==0U);
+            CHECK(errno==(cap==0U ? EINVAL : ENOSPC));
+        } else {
+            CHECK(rc==0 && written==length);
+            CHECK(memcmp(guarded+1,expected,length)==0);
+            Fcj4Replay replay;
+            fcj4_replay_init(&replay);
+            CHECK(fcj4_replay_parse(guarded+1,written,&replay)==0);
+            CHECK(replay.count==1U);
+            fcj4_replay_destroy(&replay);
+        }
+    }
+    Fcj4WriterState *state=NULL;
+    Fcj4PreparedRecord prepared;
+    size_t written=123U;
+    CHECK(fcj4_writer_state_create(&state)==0);
+    CHECK(fcj4_writer_prepare(state,&r,guarded+1,length-1U,&written,&prepared)==-1);
+    CHECK(errno==ENOSPC && written==0U && fcj4_writer_revision(state)==0U);
+    CHECK(fcj4_writer_prepare(state,&r,guarded+1,length,&written,&prepared)==0);
+    CHECK(written==length && memcmp(guarded+1,expected,length)==0);
+    CHECK(fcj4_writer_abort_prepare(state,&prepared)==0);
+    CHECK(fcj4_writer_revision(state)==0U);
+    fcj4_writer_state_destroy(state);
+    puts("fcj4_writer_capacity=PASS exhaustive_short_and_exact=1 prepare_retry=1");
+}
+
 int main(void)
 {
+    test_serialized_capacity_boundary();
     test_max_record_boundary_and_abort_accounting();
     test_max_record_limit_and_abort_accounting();
     test_round_trip_and_transitions();

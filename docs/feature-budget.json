@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-30",
-  "snapshot_main_sha": "f7f9f01c3bb8573a3bae977f3d09c97bdd2ac874",
+  "snapshot_main_sha": "87c32d7d4ab42551418e497b1b00bf5ac37253b2",
   "active_feature_id": "RESOURCE-CHECKED-SIZE-01",
   "features": [
     {
@@ -1614,10 +1614,10 @@
         425,
         426
       ],
-      "summary": "#425 merged, exact head 13/13 PASS, FCJ3 writer unit PASS, zero changed paths. Continue active objective with FCJ4 writer checked buffer extents and exhaustive short/exact-capacity and prepare-retry regression for representative record. Candidate CI pending; integrated main not fully verified; no release or speed claim. Actual PR #426 registered.",
-      "last_merged_pr": 425,
-      "last_merge_sha": "f7f9f01c3bb8573a3bae977f3d09c97bdd2ac874",
-      "tested_head_sha": "f41f2fa03b4323c8cf9243d9e76d18adb21b3533"
+      "summary": "#426 merged exact head 13/13, FCJ4 writer unit PASS, zero changed paths. Scoped allocation-site review; consolidate report dynamic extent and add empty/multi-report tests. Fixed-size and disabled mover exceptions recorded. Candidate CI pending; integrated main not fully verified; no release or speed claim.",
+      "last_merged_pr": 426,
+      "last_merge_sha": "87c32d7d4ab42551418e497b1b00bf5ac37253b2",
+      "tested_head_sha": "ce5e97e945dd5002044e14a39de7039f233063b3"
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

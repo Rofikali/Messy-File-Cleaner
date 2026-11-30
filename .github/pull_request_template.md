@@ -1,8 +1,10 @@
-# Messy-File-Cleaner — bounded C17 engineering PR
+# Messy-File-Cleaner — owner-requested C17 engineering PR
+
+Manual owner authorization required; no scheduled/autonomous engineering.
 
 Feature-ID: REPLACE-WITH-ACTIVE-FEATURE-ID
 
-## Feature budget gate (required)
+## Evidence-based feature completion gate (required)
 - Stable feature ID and opened attempts so far (max 5):
 - This PR's **actual assigned GitHub number** recorded in `docs/feature-budget.json` in this same PR (after creation):
 - Previous feature DONE/PARTIAL/BLOCKED and next READY; no reopening legacy PERF-01:

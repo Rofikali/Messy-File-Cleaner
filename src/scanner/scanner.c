@@ -17,6 +17,8 @@ typedef struct
 {
     DIR *directory;
     char *path;
+    dev_t device;
+    ino_t inode;
 } ScanFrame;
 
 static void record_failure(int *status, int *saved_errno)
@@ -31,6 +33,7 @@ static void record_failure(int *status, int *saved_errno)
 #ifdef FC_SCANNER_TESTING
 /* Single-threaded test hook; absent from production builds. */
 static int test_next_stat_error;
+static int test_alias_child_to_ancestor;
 static unsigned int test_stat_failures_remaining;
 static unsigned int test_stat_attempts;
 static atomic_int *test_stat_cancel_signal;
@@ -78,6 +81,12 @@ void fc_test_fail_scanner_opened_stat_after(int successful_stats, int error)
 {
     test_opened_stat_error = error;
     test_opened_stats_before_failure = successful_stats;
+}
+
+/* Inject the ancestry decision only, after actual child identity validation. */
+void fc_test_alias_next_scanner_child_to_ancestor(void)
+{
+    test_alias_child_to_ancestor = 1;
 }
 
 void fc_test_fail_next_scanner_stat(int error)
@@ -174,7 +183,8 @@ static int push_frame(ScanFrame **frames,
                       size_t *count,
                       size_t *capacity,
                       DIR *directory,
-                      char *path)
+                      char *path,
+                      const struct stat *identity)
 {
     if (*count == *capacity)
     {
@@ -209,7 +219,22 @@ static int push_frame(ScanFrame **frames,
 
     (*frames)[*count].directory = directory;
     (*frames)[*count].path = path;
+    (*frames)[*count].device = identity->st_dev;
+    (*frames)[*count].inode = identity->st_ino;
     (*count)++;
+    return 0;
+}
+
+/* Active ancestry only: do not globally deduplicate directory aliases. */
+static int repeats_ancestor(const ScanFrame *frames, size_t count,
+                            const struct stat *identity)
+{
+    for (size_t i = 0; i < count; ++i)
+    {
+        if (frames[i].device == identity->st_dev &&
+            frames[i].inode == identity->st_ino)
+            return 1;
+    }
     return 0;
 }
 
@@ -286,6 +311,16 @@ int scan_directory(const char *path, event_handler_fn handler,
         return -1;
     }
 
+    struct stat root_identity;
+    if (fstat(root_fd, &root_identity) != 0)
+    {
+        int saved_errno = errno;
+        close(root_fd);
+        free(root_path);
+        errno = saved_errno;
+        return -1;
+    }
+
     DIR *root_directory = acquire_directory_stream(root_fd);
     if (!root_directory)
     {
@@ -301,7 +336,7 @@ int scan_directory(const char *path, event_handler_fn handler,
     size_t frame_capacity = 0;
 
     if (push_frame(&frames, &frame_count, &frame_capacity,
-                   root_directory, root_path) != 0)
+                   root_directory, root_path, &root_identity) != 0)
     {
         int saved_errno = errno;
         closedir(root_directory);
@@ -423,6 +458,25 @@ int scan_directory(const char *path, event_handler_fn handler,
                 continue;
             }
 
+#ifdef FC_SCANNER_TESTING
+            if (test_alias_child_to_ancestor)
+            {
+                test_alias_child_to_ancestor = 0;
+                opened_metadata.st_dev = frames[0].device;
+                opened_metadata.st_ino = frames[0].inode;
+            }
+#endif
+            /* A mount alias can repeat an active directory identity without
+             * being a symlink. Refuse descent, unwind and report incompleteness. */
+            if (repeats_ancestor(frames, frame_count, &opened_metadata))
+            {
+                close(child_fd);
+                free(child_path);
+                errno = ELOOP;
+                record_failure(&status, &saved_errno);
+                break;
+            }
+
             DIR *child_directory = acquire_directory_stream(child_fd);
             if (!child_directory)
             {
@@ -437,7 +491,7 @@ int scan_directory(const char *path, event_handler_fn handler,
             }
 
             if (push_frame(&frames, &frame_count, &frame_capacity,
-                           child_directory, child_path) != 0)
+                           child_directory, child_path, &opened_metadata) != 0)
             {
                 int push_errno = errno;
                 closedir(child_directory);

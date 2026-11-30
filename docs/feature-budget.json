@@ -2,9 +2,9 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "758b93b10cb01eb6be0ec1debc79d24d68742c82",
+  "snapshot_main_sha": "fe5e62627c6474e43a762dc077df019391d29aea",
   "max_opened_prs_per_feature": 5,
-  "active_feature_id": "SCANNER-METADATA-EINTR-01",
+  "active_feature_id": "SCANNER-ANCESTOR-IDENTITY-01",
   "features": [
     {
       "id": "PERF-01",
@@ -1464,15 +1464,24 @@
     {
       "id": "SCANNER-METADATA-EINTR-01",
       "title": "Bound interrupted scanner entry metadata retries",
-      "status": "ACTIVE",
+      "status": "DONE",
       "prs": [
         398,
         399
       ],
-      "summary": "#398 merged, PR and main 13/13 PASS; #399 opened for deterministic cancellation at metadata retry boundary and resource/identity recovery. No imported code. CI pending.",
-      "last_merged_pr": 398,
-      "last_merge_sha": "758b93b10cb01eb6be0ec1debc79d24d68742c82",
-      "tested_head_sha": "0a850a8b820d0b51a3ad21c09b339b835aeb1c41"
+      "summary": "Scoped DONE 2/5: #399 exact-head 13/13 PASS, scanner_security PASS, no head-to-merge changes; cancellation injection and rescan accepted. Integrated main not fully verified.",
+      "last_merged_pr": 399,
+      "last_merge_sha": "fe5e62627c6474e43a762dc077df019391d29aea",
+      "tested_head_sha": "625f8166b3357e4f593e44c773ebd7c19b45b347"
+    },
+    {
+      "id": "SCANNER-ANCESTOR-IDENTITY-01",
+      "title": "Reject repeated directory identity in active scanner ancestry",
+      "status": "ACTIVE",
+      "prs": [
+        400
+      ],
+      "summary": "PR #400 opened: active ancestor dev/inode identity check, ELOOP refusal and synthetic alias descriptor/fixture regression; CI pending."
     }
   ]
 }

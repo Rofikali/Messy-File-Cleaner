@@ -9,7 +9,9 @@ typedef int (*event_handler_fn)(const char *path);
 
 /* Visits regular files without following entry or final root symlinks.
  * On Linux trailing root separators are removed before opening, except '/'.
- * Ancestor components are not validated; callback paths use the trimmed root.
+ * Ancestor path components are not validated; callback paths use the trimmed root.
+ * A repeated device/inode pair in the active directory ancestry aborts with
+ * ELOOP (or preserves an earlier failure); this is not global deduplication.
  * Returns 0 on complete success, or -1 on traversal/callback/cancellation.
  * Valid pre-cancelled requests fail with ECANCELED before opening the root.
  * Cancellation is cooperative: checked before root access, during traversal,
@@ -31,6 +33,8 @@ int scan_directory(const char *path, event_handler_fn handler,
 void fc_test_fail_scanner_read_at_depth(size_t depth, int error);
 /* Single-threaded test only: fail the next entry metadata lookup. */
 void fc_test_fail_next_scanner_stat(int error);
+/* Simulate an ancestor alias after successful real child identity validation. */
+void fc_test_alias_next_scanner_child_to_ancestor(void);
 /* Inject a bounded series of entry lookup errors and count attempts. */
 void fc_test_fail_scanner_stat_times(unsigned int count, int error);
 unsigned int fc_test_scanner_stat_attempts(void);

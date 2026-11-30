@@ -674,6 +674,23 @@ int main(void)
         }
     }
 
+    /* Inject only the ancestry decision, not a privileged mount. The first
+     * child is refused after real identity validation and before fdopendir.
+     * The scanner must stop, preserve fixtures and release all descriptors. */
+    found_count = 0;
+    fc_test_fail_scanner_child_open_after(0, 0);
+    fc_test_alias_next_scanner_child_to_ancestor();
+    errno = 0;
+    assert(scan_directory(root, collect, NULL) == -1);
+    assert(errno == ELOOP);
+    assert(fc_test_scanner_child_open_attempts() == 1);
+    assert(count_open_fds() == descriptors);
+    assert(access(path, F_OK) == 0 && access(deep_file, F_OK) == 0);
+    assert(access(sibling_file, F_OK) == 0);
+    found_count = 0;
+    assert(scan_directory(root, collect, NULL) == 0);
+    assert(found_count == 3 && count_open_fds() == descriptors);
+
     test_real_descriptor_limit(root);
     assert(count_open_fds() == descriptors);
     found_count = 0;

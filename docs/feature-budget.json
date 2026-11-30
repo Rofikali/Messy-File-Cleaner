@@ -1492,9 +1492,10 @@
       "title": "Validate observed SPSC ring indices before arithmetic or transfer",
       "status": "ACTIVE",
       "prs": [
-        403
+        403,
+        404
       ],
-      "summary": "PR #403 merged, 13/13 exact-head jobs and queue_unit PASS; second concurrent payload acceptance candidate pending actual PR registration and CI.",
+      "summary": "PR #403 merged, 13/13 exact-head jobs and queue_unit PASS; PR #404 opened, second bounded attempt strengthens exact concurrent payload acceptance; CI pending.",
       "last_merged_pr": 403,
       "last_merge_sha": "4ee5d3cdf60f18b1e29ad226a74fc63c834f949b",
       "tested_head_sha": "6e2c5d9066da6d0515e0d9e32140bb8b2d20635b"

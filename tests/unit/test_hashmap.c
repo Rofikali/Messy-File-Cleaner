@@ -5,6 +5,7 @@
 
 #include "utils/hashmap.h"
 #include "utils/checked_size.h"
+#include "utils/root_path.h"
 #include <errno.h>
 
 /* Direct arithmetic tests: no allocation or enormous object construction. */
@@ -39,6 +40,79 @@ static void test_checked_size_contract(void)
     assert(!fc_size_mul(alias, 2, &alias) && alias == SIZE_MAX);
     alias = 17;
     assert(fc_size_mul(alias, 2, &alias) && alias == 34);
+}
+
+static void test_checked_add_and_path_layout(void)
+{
+    const struct {
+        size_t a, b;
+        int valid;
+        size_t sum;
+    } adds[] = {
+        {0, 0, 1, 0}, {SIZE_MAX, 0, 1, SIZE_MAX},
+        {0, SIZE_MAX, 1, SIZE_MAX}, {SIZE_MAX - 1, 1, 1, SIZE_MAX},
+        {1, SIZE_MAX - 1, 1, SIZE_MAX}, {SIZE_MAX, 1, 0, 0},
+        {1, SIZE_MAX, 0, 0}, {SIZE_MAX, SIZE_MAX, 0, 0},
+        {SIZE_MAX / 2, SIZE_MAX / 2 + 1, 1, SIZE_MAX}
+    };
+    for (size_t i = 0; i < sizeof(adds) / sizeof(adds[0]); ++i)
+    {
+        size_t result = 73;
+        errno = EDOM;
+        assert(fc_size_add(adds[i].a, adds[i].b, &result) == adds[i].valid);
+        assert(result == (adds[i].valid ? adds[i].sum : 73));
+        assert(errno == EDOM);
+        assert(fc_size_add(adds[i].a, adds[i].b, NULL) == adds[i].valid);
+        assert(errno == EDOM);
+    }
+    size_t alias = SIZE_MAX;
+    assert(!fc_size_add(alias, 1, &alias) && alias == SIZE_MAX);
+    alias = 17;
+    assert(fc_size_add(alias, 2, &alias) && alias == 19);
+
+    const struct {
+        size_t parent, name, separator;
+        int valid;
+        size_t offset, bytes;
+    } layouts[] = {
+        {1, 1, 0, 1, 1, 3}, {1, 1, 1, 1, 2, 4},
+        {SIZE_MAX - 2, 1, 0, 1, SIZE_MAX - 2, SIZE_MAX},
+        {SIZE_MAX - 3, 1, 1, 1, SIZE_MAX - 2, SIZE_MAX},
+        {SIZE_MAX, 1, 1, 0, 0, 0},
+        {SIZE_MAX - 1, 2, 0, 0, 0, 0},
+        {SIZE_MAX - 1, 1, 0, 0, 0, 0},
+        {1, 1, 2, 0, 0, 0}
+    };
+    for (size_t i = 0; i < sizeof(layouts) / sizeof(layouts[0]); ++i)
+    {
+        size_t offset = 17, bytes = 29;
+        errno = EDOM;
+        assert(fc_path_join_size(layouts[i].parent, layouts[i].name,
+                                 layouts[i].separator, &offset, &bytes) ==
+               layouts[i].valid);
+        assert(offset == (layouts[i].valid ? layouts[i].offset : 17));
+        assert(bytes == (layouts[i].valid ? layouts[i].bytes : 29));
+        assert(errno == EDOM);
+    }
+
+    const char *parents[] = {"/", "root", "root/"};
+    const char *expected[] = {"/child", "root/child", "root/child"};
+    for (size_t i = 0; i < sizeof(parents) / sizeof(parents[0]); ++i)
+    {
+        char *joined = fc_join_path(parents[i], "child");
+        assert(joined != NULL && strcmp(joined, expected[i]) == 0);
+        free(joined);
+    }
+    char *root = fc_copy_root_path("///");
+    assert(root != NULL && strcmp(root, "/") == 0);
+    free(root);
+    root = fc_copy_root_path("root///");
+    assert(root != NULL && strcmp(root, "root") == 0);
+    free(root);
+    errno = 0;
+    assert(fc_join_path("", "child") == NULL && errno == EINVAL);
+    errno = 0;
+    assert(fc_copy_root_path(NULL) == NULL && errno == EINVAL);
 }
 
 /* A valid map header does not establish validity of occupied slot contents. */
@@ -219,6 +293,7 @@ int main(void)
     assert(hashmap_get(&full, ".c") == NULL);
 
     test_checked_size_contract();
+    test_checked_add_and_path_layout();
     test_malformed_occupied_slot();
     test_malformed_collision_chain();
     puts("hashmap tests passed");

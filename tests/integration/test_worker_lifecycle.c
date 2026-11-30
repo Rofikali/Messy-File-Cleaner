@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
+#include <sys/eventfd.h>
 
 #include "classifier/classifier.h"
 #include "core/context.h"
@@ -45,8 +46,51 @@ static void sleep_milliseconds(long milliseconds)
         ;
 }
 
+/* Use real disposable eventfd, no consumer racing counter reads.
+ * Only interruptions are synthetic; actual write/read and saturation are real. */
+static void test_bounded_notify_retry(void)
+{
+    int fd = eventfd(0, EFD_CLOEXEC | EFD_NONBLOCK);
+    assert(fd >= 0);
+    for (unsigned int interrupted = 0; interrupted <= 4; ++interrupted)
+    {
+        unsigned int attempts = 99;
+        uint64_t counter = 0;
+        errno = 0;
+        int result = fc_test_worker_notify_retry(fd, interrupted, &attempts);
+        if (interrupted < 3)
+        {
+            assert(result == 0 && attempts == interrupted + 1);
+            assert(read(fd, &counter, sizeof(counter)) == (ssize_t)sizeof(counter));
+            assert(counter == 1);
+        }
+        else
+        {
+            assert(result == -1 && errno == EINTR && attempts == 3);
+        }
+        errno = 0;
+        assert(read(fd, &counter, sizeof(counter)) == -1 && errno == EAGAIN);
+    }
+
+    const uint64_t limit = UINT64_MAX - 1;
+    assert(write(fd, &limit, sizeof(limit)) == (ssize_t)sizeof(limit));
+    unsigned int attempts = 0;
+    assert(fc_test_worker_notify_retry(fd, 2, &attempts) == 0 && attempts == 3);
+    uint64_t counter = 0;
+    assert(read(fd, &counter, sizeof(counter)) == (ssize_t)sizeof(counter));
+    assert(counter == limit);
+    assert(fc_test_worker_notify_retry(fd, 0, &attempts) == 0 && attempts == 1);
+    assert(read(fd, &counter, sizeof(counter)) == (ssize_t)sizeof(counter));
+    assert(counter == 1);
+    assert(close(fd) == 0);
+    errno = 0;
+    assert(fc_test_worker_notify_retry(-1, 0, &attempts) == -1);
+    assert(errno == EBADF && attempts == 1);
+}
+
 int main(void)
 {
+    test_bounded_notify_retry();
     /* AppContext embeds large per-worker queues; keep it out of the small test stack. */
     static AppContext ctx;
     static HashEntry entries[64];

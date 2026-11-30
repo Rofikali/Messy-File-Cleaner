@@ -2,9 +2,9 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "a09ded2c5182f2d48f2b31db7d2d02b498c0a3e1",
+  "snapshot_main_sha": "1069567f1a35696841e4802c035527f4a80d7b76",
   "max_opened_prs_per_feature": 5,
-  "active_feature_id": "SCANNER-ROOT-IDENTITY-EINTR-01",
+  "active_feature_id": "WORKER-NOTIFY-EINTR-01",
   "features": [
     {
       "id": "PERF-01",
@@ -1542,11 +1542,23 @@
     {
       "id": "SCANNER-ROOT-IDENTITY-EINTR-01",
       "title": "Bound root directory identity fstat EINTR retries",
-      "status": "ACTIVE",
+      "status": "DONE",
       "prs": [
         411
       ],
-      "summary": "PR #411 opened: shared bounded root identity fstat retry, independent fault fixture and cancellation/cleanup tests; CI pending."
+      "summary": "Scoped DONE 1/5; #411 recovered exact-head 13/13 jobs PASS, C11/C17 Release scanner_security PASS, zero changed paths head-to-merge. Root retry and cancellation accepted. Original runner interruption cause, integrated main and real signal storm not verified.",
+      "last_merged_pr": 411,
+      "last_merge_sha": "1069567f1a35696841e4802c035527f4a80d7b76",
+      "tested_head_sha": "0a657565275e4b4ecc9c9bcd89c4c2c1027e6fec"
+    },
+    {
+      "id": "WORKER-NOTIFY-EINTR-01",
+      "title": "Bound worker eventfd notification write EINTR retries",
+      "status": "ACTIVE",
+      "prs": [
+        412
+      ],
+      "summary": "PR #412 opened: bounded worker eventfd write retries, real counter and synthetic interruption regression; CI pending."
     }
   ]
 }

@@ -26,6 +26,8 @@ static int pool_live_count;
 static int test_eventfd_fail_after = -1;
 static int test_pthread_fail_after = -1;
 static int test_notify_fail_after = -1;
+static unsigned int test_notify_interruptions;
+static unsigned int test_notify_write_attempts;
 static pthread_mutex_t test_gate_mutex = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t test_gate_cond = PTHREAD_COND_INITIALIZER;
 static int test_gate_enabled;
@@ -134,6 +136,58 @@ static int create_worker_thread(pthread_t *thread, void *(*entry)(void *),
 }
 
 
+/* A wakeup is required even during shutdown; do not suppress it based on
+ * running/stop flags. Bound interrupted writes on the owned eventfd. */
+static int write_worker_notification(int fd)
+{
+    enum { MAX_ATTEMPTS = 3 };
+    const uint64_t increment = 1;
+    for (int attempt = 0; attempt < MAX_ATTEMPTS; ++attempt)
+    {
+        ssize_t written;
+#ifdef FC_TESTING
+        ++test_notify_write_attempts;
+        if (test_notify_interruptions != 0)
+        {
+            --test_notify_interruptions;
+            errno = EINTR;
+            written = -1;
+        }
+        else
+#endif
+        {
+            written = write(fd, &increment, sizeof(increment));
+        }
+        if (written == (ssize_t)sizeof(increment))
+            return 0;
+        if (written < 0 && errno == EINTR)
+            continue;
+        /* A saturated eventfd is already readable; a wakeup is pending. */
+        if (written < 0 && errno == EAGAIN)
+            return 0;
+        if (written >= 0)
+            errno = EIO;
+        return -1;
+    }
+    return -1; /* Preserve EINTR after the final interrupted attempt. */
+}
+
+#ifdef FC_TESTING
+/* Exclusive fixture; no concurrent notify callers during configuration. */
+int fc_test_worker_notify_retry(int fd, unsigned int interruptions,
+                                unsigned int *attempts)
+{
+    test_notify_interruptions = interruptions;
+    test_notify_write_attempts = 0;
+    int result = write_worker_notification(fd);
+    int saved_errno = errno;
+    *attempts = test_notify_write_attempts;
+    test_notify_interruptions = 0;
+    errno = saved_errno;
+    return result;
+}
+#endif
+
 int notify_worker(AppContext *ctx, int worker_index)
 {
     if (!ctx || ctx != pool_owner ||
@@ -156,22 +210,7 @@ int notify_worker(AppContext *ctx, int worker_index)
         test_notify_fail_after--;
 #endif
 
-    const uint64_t increment = 1;
-    for (;;)
-    {
-        ssize_t written = write(ctx->efd[worker_index],
-                                &increment, sizeof(increment));
-        if (written == (ssize_t)sizeof(increment))
-            return 0;
-        if (written < 0 && errno == EINTR)
-            continue;
-        /* A saturated eventfd is already readable; a wakeup is pending. */
-        if (written < 0 && errno == EAGAIN)
-            return 0;
-        if (written >= 0)
-            errno = EIO;
-        return -1;
-    }
+    return write_worker_notification(ctx->efd[worker_index]);
 }
 
 static int wait_for_work(int event_fd)

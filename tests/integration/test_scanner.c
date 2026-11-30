@@ -295,8 +295,68 @@ static void test_frame_growth_size(void)
     assert(next == 64U && bytes == next * frame_size);
 }
 
+/* Real single-chain fixture crosses 16, 32 and 64 active frames.
+ * No sibling ordering assumptions: only the deepest directory has a file. */
+static void test_multiple_frame_growth_failures(void)
+{
+    char root[] = "/tmp/fc-scan-growth-XXXXXX";
+    assert(mkdtemp(root) != NULL);
+    char nested[PATH_MAX], deepest[PATH_MAX];
+    int n = snprintf(nested, sizeof(nested), "%s", root);
+    assert(n > 0 && (size_t)n < sizeof(nested));
+    enum { CHILD_DEPTH = 65 };
+    for (int depth = 0; depth < CHILD_DEPTH; ++depth)
+    {
+        size_t used = strlen(nested);
+        assert(used + sizeof("/d") <= sizeof(nested));
+        memcpy(nested + used, "/d", sizeof("/d"));
+        assert(mkdir(nested, 0700) == 0);
+    }
+    n = snprintf(deepest, sizeof(deepest), "%s/keep.txt", nested);
+    assert(n > 0 && (size_t)n < sizeof(deepest));
+    write_file(deepest);
+
+    const unsigned int expected_opens[] = {0, 16, 32, 64};
+    size_t baseline = count_open_fds();
+    for (size_t i = 0; i < sizeof(expected_opens) / sizeof(expected_opens[0]); ++i)
+    {
+        found_count = 0;
+        fc_test_fail_scanner_child_open_after(0, 0);
+        fc_test_fail_scanner_frame_growth_after((int)i);
+        errno = 0;
+        assert(scan_directory(root, collect, NULL) == -1);
+        assert(errno == ENOMEM && found_count == 0);
+        assert(fc_test_scanner_child_open_attempts() == expected_opens[i]);
+        assert(count_open_fds() == baseline);
+        char bytes[16] = {0};
+        int fd = open(deepest, O_RDONLY | O_CLOEXEC);
+        assert(fd >= 0 && read(fd, bytes, sizeof(bytes)) == 8);
+        assert(memcmp(bytes, "fixture\n", 8) == 0 && close(fd) == 0);
+        assert(count_open_fds() == baseline);
+
+        /* Explicit disarm and fresh real traversal of the entire chain. */
+        fc_test_fail_scanner_frame_growth_after(-1);
+        fc_test_fail_scanner_child_open_after(0, 0);
+        assert(scan_directory(root, collect, NULL) == 0);
+        assert(found_count == 1 && strcmp(found[0], deepest) == 0);
+        assert(fc_test_scanner_child_open_attempts() == CHILD_DEPTH);
+        assert(count_open_fds() == baseline);
+    }
+    assert(unlink(deepest) == 0);
+    for (int depth = 0; depth < CHILD_DEPTH; ++depth)
+    {
+        assert(rmdir(nested) == 0);
+        char *separator = strrchr(nested, '/');
+        assert(separator != NULL && strcmp(separator, "/d") == 0);
+        *separator = '\0';
+    }
+    assert(strcmp(nested, root) == 0 && rmdir(root) == 0);
+    assert(count_open_fds() == baseline);
+}
+
 int main(void)
 {
+    test_multiple_frame_growth_failures();
     test_frame_growth_size();
     test_root_path_copy();
     test_path_join();

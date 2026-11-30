@@ -2,7 +2,7 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "f616d8aca12c3c342dede37b4b442124d288f751",
+  "snapshot_main_sha": "59b7d42dd29708995cb2b03259be0df8c4756ae9",
   "max_opened_prs_per_feature": 5,
   "active_feature_id": "SCANNER-FRAME-SIZE-01",
   "features": [
@@ -1518,9 +1518,13 @@
       "title": "Preflight scanner frame allocation arithmetic before multiplication",
       "status": "ACTIVE",
       "prs": [
-        407
+        407,
+        408
       ],
-      "summary": "PR #407 opened: explicit scanner frame size preflight and boundary tests, eight-subsystem owner-directed kernel-grade roadmap, gated source reuse; CI pending."
+      "summary": "PR #407 merged, 13/13 exact-head jobs and scanner_security PASS; PR #408 opened, second bounded attempt tests 65-child multi-growth ENOMEM and exact recovery, documents long-term architecture; CI pending.",
+      "last_merged_pr": 407,
+      "last_merge_sha": "59b7d42dd29708995cb2b03259be0df8c4756ae9",
+      "tested_head_sha": "925bc3d87493b616f7d8420e020c97626c49032f"
     }
   ]
 }

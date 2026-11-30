@@ -1,5 +1,33 @@
 # Linux-inspired user-space library architecture
 
+**SCANNER-FRAME-SIZE-01 multi-growth acceptance (2026-11-30):** [#407](https://github.com/Rofikali/Messy-File-Cleaner/pull/407) merged at `59b7d42dd29708995cb2b03259be0df8c4756ae9`, exact head `925bc3d87493b616f7d8420e020c97626c49032f` 13/13 returned required jobs PASS, head-to-merge zero changed paths; [C17 Release](https://github.com/Rofikali/Messy-File-Cleaner/actions/runs/46390609941/job/141751824391) scanner_security PASS, 122 registered, 115 passed, 2 skipped, 5 disabled. Separate integrated-main CI not verified. Second bounded acceptance: 65 real nested child directories, only deepest file; inject ENOMEM at initial allocation and after 16/32/64 active frames, require exact 0/16/32/64 child opens, no callback, descriptor balance, exact unchanged fixture bytes and a successful complete 65-child rescan after every failure. Numeric preflight regression retained; no production code, ABI or allocation strategy change. Owner endorses long-term reusable kernel-grade C engine; document explicit consumer/interface/eight-subsystem/platform target and staged promotion gates in architecture, not a release claim. No actual kernel source import, new dependency, publication, destructive activation or spend. Local full build NOT RUN; candidate CI pending. Close early on scoped acceptance and revert on regression.
+
+## Long-term target architecture
+
+Owner endorsed 2026-11-30: one reusable, Linux-native, defensively engineered C engine, with explicit ownership and capability boundaries. The diagram is a target, not a claim of released or implemented interfaces. Keep the existing CLI preview operational while incrementally proving subsystem contracts.
+
+```mermaid
+flowchart TD
+  CLI["CLI / preview consumer"] --> Engine["Independent C engine"]
+  Future["Future SDK / desktop / external consumers"] -.-> ABI["Versioned C API / opaque handles"]
+  Rust["Future Rust safe wrapper"] -.-> ABI
+  ABI -.-> Lib["Future libfilecleaner.a / libfilecleaner.so"]
+  Lib -.-> Engine
+  Engine --> FS["Scanner / inotify watcher"]
+  Engine --> Con["SPSC queue / worker pool"]
+  Engine --> Policy["Hash map / classifier / configuration"]
+  Engine --> Mem["Resource management / checked sizing"]
+  FS --> Native["Supported Linux/POSIX/libc interfaces"]
+  Con --> Native
+  Policy --> Native
+  Mem --> Native
+  Native --> Kernel["Linux kernel (VFS, scheduling, memory, notifications)"]
+```
+
+Solid edges describe logical dependencies, not an exact build graph; dashed edges are proposed gated interfaces. Resource management is cross-cutting, not a mandate to create a new allocator or library. No new custom kernel or module, root requirement, source copying, or production FFI approval follows from the diagram.
+
+Promotion sequence: (1) prove each existing subsystem's correctness, resource ownership and measured acceptance; (2) isolate internal C interfaces and verify dependency direction without gratuitous archives; (3) establish versioned public C ownership/error/cancellation contracts, symbol/ABI and artifact provenance; (4) only after independent security, rights and distribution acceptance, evaluate actual production static/shared library packaging and an explicit Rust FFI consumer. Existing private archive/shared library references are not production SDKs. Preserve separate FS-01B/destructive, release, project-license and upstream component gates, and exhausted feature budgets. Select next work only from the live board.
+
 ## Eight-subsystem kernel-grade delivery roadmap
 
 Owner direction 2026-11-30: actively evaluate actual Linux implementation reuse, not only conceptual inspiration, for all eight engine subsystems. Kernel-grade is a target for evidence and engineering discipline, not certification. The engine remains unprivileged userspace C17 with C11/C23 compatibility. This section is a prioritized candidate backlog, not eight simultaneously active features or authority to reset exhausted budgets. The live board remains the only task selector. Preserve validated behavior unless comparison justifies replacement. First bounded implementation: SCANNER-FRAME-SIZE-01.

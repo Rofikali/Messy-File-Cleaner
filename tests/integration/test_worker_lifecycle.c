@@ -2,6 +2,7 @@
 
 #include <assert.h>
 #include <errno.h>
+#include <fcntl.h>
 #include <stdatomic.h>
 #include <stdint.h>
 #include <unistd.h>
@@ -86,6 +87,89 @@ static void test_bounded_notify_retry(void)
     errno = 0;
     assert(fc_test_worker_notify_retry(-1, 0, &attempts) == -1);
     assert(errno == EBADF && attempts == 1);
+}
+
+/* Exercise the public notifier and join on a real worker held after dequeue.
+ * Only write EINTR is injected; the consumer never writes its eventfd. */
+static void test_notify_retry_lifecycle(AppContext *ctx)
+{
+    const unsigned int interruptions[] = {0, 1, 2, 4};
+    for (size_t i = 0; i < sizeof(interruptions) / sizeof(interruptions[0]); ++i)
+    {
+        unsigned int count = interruptions[i];
+        unsigned long before = atomic_load(&ctx->metrics.dry_run_moves);
+        unsigned long moved = atomic_load(&ctx->metrics.files_moved);
+        unsigned long failures = atomic_load(&ctx->metrics.move_failures);
+        atomic_store(&ctx->running, 1);
+        lf_init(&ctx->queues[0]);
+        FileEvent event = {0};
+        event.type = FILE_FOUND;
+        assert(snprintf(event.path, sizeof(event.path),
+                        "/tmp/fc-notify-retry-first") > 0);
+        fc_test_pause_worker_before_process();
+        assert(lf_enqueue(&ctx->queues[0], &event) == 1);
+        assert(start_workers(ctx, 1) == 0);
+        assert(fc_test_wait_for_worker_pause(2000) == 0);
+        assert(atomic_load(&ctx->active_workers) == 1);
+        int fd = ctx->efd[0];
+        struct pollfd descriptor = {.fd = fd, .events = POLLIN};
+        assert(poll(&descriptor, 1, 0) == 0);
+        assert(snprintf(event.path, sizeof(event.path),
+                        "/tmp/fc-notify-retry-second") > 0);
+        assert(lf_enqueue(&ctx->queues[0], &event) == 1);
+
+        fc_test_arm_worker_notify_interruptions(count);
+        errno = 0;
+        int result = notify_worker(ctx, 0);
+        if (count < 3)
+        {
+            assert(result == 0);
+            assert(fc_test_worker_notify_write_attempts() == count + 1);
+            assert(poll(&descriptor, 1, 0) == 1 && descriptor.revents == POLLIN);
+        }
+        else
+        {
+            assert(result == -1 && errno == EINTR);
+            assert(fc_test_worker_notify_write_attempts() == 3);
+            assert(poll(&descriptor, 1, 0) == 0);
+        }
+        assert(atomic_load(&ctx->running) == 1);
+        assert(!lf_is_empty(&ctx->queues[0]));
+
+        /* Even a failed shutdown wake must report the error and still drain,
+         * join and release ownership. Never read the consumer's counter. */
+        fc_test_arm_worker_notify_interruptions(count);
+        fc_test_release_worker();
+        errno = 0;
+        result = join_workers(ctx);
+        if (count < 3)
+        {
+            assert(result == 0);
+            assert(fc_test_worker_notify_write_attempts() == count + 1);
+        }
+        else
+        {
+            assert(result == -1 && errno == EINTR);
+            assert(fc_test_worker_notify_write_attempts() == 3);
+        }
+        fc_test_arm_worker_notify_interruptions(0);
+        assert(ctx->num_workers == 0 && ctx->efd[0] == -1);
+        assert(atomic_load(&ctx->running) == 0);
+        assert(atomic_load(&ctx->active_workers) == 0);
+        assert(atomic_load(&ctx->worker_error) == 0);
+        assert(lf_is_empty(&ctx->queues[0]));
+        assert(atomic_load(&ctx->metrics.dry_run_moves) == before + 2);
+        assert(atomic_load(&ctx->metrics.files_moved) == moved);
+        assert(atomic_load(&ctx->metrics.move_failures) == failures);
+        errno = 0;
+        assert(fcntl(fd, F_GETFD) == -1 && errno == EBADF);
+
+        atomic_store(&ctx->running, 1);
+        assert(start_workers(ctx, 1) == 0);
+        assert(join_workers(ctx) == 0);
+        assert(ctx->num_workers == 0 && ctx->efd[0] == -1);
+        assert(atomic_load(&ctx->metrics.dry_run_moves) == before + 2);
+    }
 }
 
 int main(void)
@@ -634,6 +718,7 @@ int main(void)
     atomic_store(&ctx.dry_run, 1);
     puts("fs01b_worker_refusal=PASS startup=PASS live_mode_change=PASS");
 
+    test_notify_retry_lifecycle(&ctx);
     puts("worker lifecycle tests passed");
     return 0;
 }

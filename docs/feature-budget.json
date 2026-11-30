@@ -1611,9 +1611,10 @@
         422,
         423,
         424,
-        425
+        425,
+        426
       ],
-      "summary": "#425 merged, exact head 13/13 PASS, FCJ3 writer unit PASS, zero changed paths. Continue active objective with FCJ4 writer checked buffer extents and exhaustive short/exact-capacity and prepare-retry regression for representative record. Candidate CI pending; integrated main not fully verified; no release or speed claim.",
+      "summary": "#425 merged, exact head 13/13 PASS, FCJ3 writer unit PASS, zero changed paths. Continue active objective with FCJ4 writer checked buffer extents and exhaustive short/exact-capacity and prepare-retry regression for representative record. Candidate CI pending; integrated main not fully verified; no release or speed claim. Actual PR #426 registered.",
       "last_merged_pr": 425,
       "last_merge_sha": "f7f9f01c3bb8573a3bae977f3d09c97bdd2ac874",
       "tested_head_sha": "f41f2fa03b4323c8cf9243d9e76d18adb21b3533"

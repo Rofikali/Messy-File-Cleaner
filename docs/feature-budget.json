@@ -1608,9 +1608,10 @@
         418,
         419,
         421,
-        422
+        422,
+        423
       ],
-      "summary": "#422 merged, exact head 13/13, FCJ3 and FCJ4 unit tests PASS, zero changed paths. Continue active objective with checked encoded field sizing and fourteen declared-length regression cases. Candidate CI pending; integrated main not fully verified; no release or speed claim.",
+      "summary": "#422 merged, exact head 13/13, FCJ3 and FCJ4 unit tests PASS, zero changed paths. Continue active objective with checked encoded field sizing and fourteen declared-length regression cases. Candidate CI pending; integrated main not fully verified; no release or speed claim. Actual PR #423 registered.",
       "last_merged_pr": 422,
       "last_merge_sha": "df258336afd3872be7bed6a1fae536d8e4e296ec",
       "tested_head_sha": "d9c95ac42988aa925e68db37404384168ce4015d"

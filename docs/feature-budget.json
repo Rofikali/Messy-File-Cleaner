@@ -1612,9 +1612,10 @@
         423,
         424,
         425,
-        426
+        426,
+        427
       ],
-      "summary": "#426 merged exact head 13/13, FCJ4 writer unit PASS, zero changed paths. Scoped allocation-site review; consolidate report dynamic extent and add empty/multi-report tests. Fixed-size and disabled mover exceptions recorded. Candidate CI pending; integrated main not fully verified; no release or speed claim.",
+      "summary": "#426 merged exact head 13/13, FCJ4 writer unit PASS, zero changed paths. Scoped allocation-site review; consolidate report dynamic extent and add empty/multi-report tests. Fixed-size and disabled mover exceptions recorded. Candidate CI pending; integrated main not fully verified; no release or speed claim. Actual PR #427 registered.",
       "last_merged_pr": 426,
       "last_merge_sha": "87c32d7d4ab42551418e497b1b00bf5ac37253b2",
       "tested_head_sha": "ce5e97e945dd5002044e14a39de7039f233063b3"

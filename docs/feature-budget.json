@@ -1427,8 +1427,10 @@
       "id": "HYGIENE-02",
       "title": "Remove two tracked historical profiling artifacts while preserving Git history",
       "status": "ACTIVE",
-      "prs": [],
-      "summary": "Owner specifically approved current-tree removal of perf.data and gprof.txt after bounded inspection; retain history/tag and ignore rules. No privacy clearance, no history rewrite or release change. Record actual PR number in same PR; close after verified merge and restore owner decision hold."
+      "prs": [
+        390
+      ],
+      "summary": "PR #390 opened for owner-approved two-file current-tree cleanup; preserve original objects/history/tag, ignore rules and safety/rights hold. CI and integrated acceptance pending; close early and restore OWNER-DECISION-01 after verified merge."
     }
   ]
 }

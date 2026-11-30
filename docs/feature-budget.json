@@ -1453,9 +1453,10 @@
       "title": "Bound occupied hash map entry string validation",
       "status": "ACTIVE",
       "prs": [
-        395
+        395,
+        396
       ],
-      "summary": "#395 merged; corrected PR and integrated push 13/13 PASS each, hash map unit and dependency boundary PASS, two negative dependency controls PASS. Collision/wraparound acceptance follow-up pending actual PR number.",
+      "summary": "#395 merged, PR and integrated push 13/13 PASS; #396 opened for wrapping collision-chain regression, unrelated lookup, byte preservation and valid recovery. CI pending.",
       "last_merged_pr": 395,
       "last_merge_sha": "ca28e24e9bac591b74f40e2c58a8700237f166ef",
       "tested_head_sha": "e7acc04f462b765a450db15bbaefebbd903eda17"

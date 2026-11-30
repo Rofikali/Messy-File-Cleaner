@@ -199,7 +199,7 @@
 | Lane | ID / budget / status | Concrete deliverable | What is NOT proven |
 | --- | --- | --- | --- |
 | **CLOSED — DONE** | **HYGIENE-02 (1/5; #390 merged)** | Both tracked profiles absent on main, .gitignore/tag unchanged, 13/13 PR jobs PASS | Integrated push CI not fully verified; historical files retained |
-| **NOW — bounded engineering** | **HASHMAP-ENTRY-BOUNDARY-01 (1/5; #395 merged; second PR pending number)** | Reject malformed occupied hash slots; fixed-field validation and regression | CI pending; no full map or pointer validation claim |
+| **NOW — bounded engineering** | **HASHMAP-ENTRY-BOUNDARY-01 (2/5; #396 open)** | Reject malformed occupied hash slots; fixed-field validation and regression | CI pending; no full map or pointer validation claim |
 | **CLOSED — DONE** | **MUTEX-QUEUE-BOUNDARY-01 (2/5; #394 merged)** | 13/13 exact-head checks; C17 Release lock failure and FIFO regression PASS | Integrated push not fully verified; no mutex-specific TSan |
 | **BLOCKED — owner distribution acceptance hold** | **OWNER-DECISION-01 (0/5; governance only)** | Main protection verified (13/13 contexts); owner-host PASS, independent host DEFERRED/NOT_RUN; next RIGHTS-03/05 and trusted artifacts; [gated roadmap](docs/GATED_PRODUCT_DEVELOPMENT_ROADMAP.md) | Publication BLOCKED; exact version/assets GO pending |
 | **CLOSED — PARTIAL** | **REL-01 (5/5; #377 merged)** | 13/13 PR and integrated-main PASS, native host CI rehearsal PASS | No sixth PR; independent acceptance NOT_RUN, no publication |

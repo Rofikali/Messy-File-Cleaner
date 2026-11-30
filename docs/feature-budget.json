@@ -2,7 +2,7 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "c22ac3f84a1a867676f3e4ffc2b330eaaf7659ea",
+  "snapshot_main_sha": "0aabc0c06b91bbc3ea0b56779d5abf6bae24efcf",
   "max_opened_prs_per_feature": 5,
   "active_feature_id": "WATCHER-READ-EINTR-01",
   "features": [
@@ -1507,7 +1507,10 @@
       "prs": [
         405
       ],
-      "summary": "PR #405 opened: bounded watcher read EINTR retry, cooperative cancellation, exact nonblocking pipe fixture; CI pending."
+      "summary": "PR #405 merged, exact-head 13/13 jobs and watcher_integration PASS; second lifecycle acceptance candidate pending actual PR registration and CI.",
+      "last_merged_pr": 405,
+      "last_merge_sha": "0aabc0c06b91bbc3ea0b56779d5abf6bae24efcf",
+      "tested_head_sha": "a32a3d657620e2f429900d59c54e3d293e3df322"
     }
   ]
 }

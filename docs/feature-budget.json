@@ -1491,8 +1491,10 @@
       "id": "SPSC-RING-INDEX-01",
       "title": "Validate observed SPSC ring indices before arithmetic or transfer",
       "status": "ACTIVE",
-      "prs": [],
-      "summary": "First bounded candidate; actual PR number to register after creation; CI pending."
+      "prs": [
+        403
+      ],
+      "summary": "PR #403 opened, first bounded candidate: reject observed invalid ring indices before arithmetic or transfer; exclusive initialized fixture and existing FIFO regression; CI pending."
     }
   ]
 }

@@ -31,6 +31,8 @@ static void record_failure(int *status, int *saved_errno)
 #ifdef FC_SCANNER_TESTING
 /* Single-threaded test hook; absent from production builds. */
 static int test_next_stat_error;
+static unsigned int test_stat_failures_remaining;
+static unsigned int test_stat_attempts;
 static size_t test_read_failure_depth;
 static int test_read_error;
 
@@ -80,20 +82,57 @@ void fc_test_fail_scanner_opened_stat_after(int successful_stats, int error)
 void fc_test_fail_next_scanner_stat(int error)
 {
     test_next_stat_error = error;
+    test_stat_failures_remaining = 1;
+    test_stat_attempts = 0;
+}
+
+void fc_test_fail_scanner_stat_times(unsigned int count, int error)
+{
+    test_next_stat_error = error;
+    test_stat_failures_remaining = count;
+    test_stat_attempts = 0;
+}
+
+unsigned int fc_test_scanner_stat_attempts(void)
+{
+    return test_stat_attempts;
 }
 #endif
 
 static int inspect_entry(int fd, const char *name, struct stat *metadata)
 {
 #ifdef FC_SCANNER_TESTING
-    if (test_next_stat_error != 0)
+    ++test_stat_attempts;
+    if (test_next_stat_error != 0 && test_stat_failures_remaining != 0)
     {
         errno = test_next_stat_error;
-        test_next_stat_error = 0;
+        if (--test_stat_failures_remaining == 0)
+            test_next_stat_error = 0;
         return -1;
     }
 #endif
     return fstatat(fd, name, metadata, AT_SYMLINK_NOFOLLOW);
+}
+
+/* Retry only interrupted read-only metadata calls, with a fixed budget.
+ * Other errors retain the existing traversal policy. */
+static int inspect_entry_retry(int fd, const char *name, struct stat *metadata,
+                               const atomic_int *stop_signal)
+{
+    enum { MAX_ATTEMPTS = 3 };
+    for (int attempt = 0; attempt < MAX_ATTEMPTS; ++attempt)
+    {
+        if (stop_signal && atomic_load_explicit(stop_signal, memory_order_relaxed) != 0)
+        {
+            errno = ECANCELED;
+            return -1;
+        }
+        if (inspect_entry(fd, name, metadata) == 0)
+            return 0;
+        if (errno != EINTR)
+            return -1;
+    }
+    return -1; /* errno remains EINTR; do not retry indefinitely. */
 }
 
 static int inspect_opened_directory(int fd, struct stat *metadata)
@@ -303,13 +342,14 @@ int scan_directory(const char *path, event_handler_fn handler,
             continue;
 
         struct stat metadata;
-        if (inspect_entry(dirfd(frame->directory), entry->d_name, &metadata) != 0)
+        if (inspect_entry_retry(dirfd(frame->directory), entry->d_name,
+                                &metadata, stop_signal) != 0)
         {
             /* A file disappearing during a scan is a normal race. */
             int stat_errno = errno;
             if (stat_errno != ENOENT)
                 record_failure(&status, &saved_errno);
-            if (is_resource_exhaustion(stat_errno))
+            if (is_resource_exhaustion(stat_errno) || stat_errno == ECANCELED)
                 break;
             continue;
         }

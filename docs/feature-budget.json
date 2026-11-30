@@ -1591,8 +1591,10 @@
       "id": "WORKER-WAIT-EINTR-01",
       "title": "Bound worker wait interruptions without abandoning queued work",
       "status": "ACTIVE",
-      "prs": [],
-      "summary": "Candidate three-attempt poll/read batches with nonfatal recheck, real eventfd and synthetic interruption matrix; CI pending."
+      "prs": [
+        416
+      ],
+      "summary": "PR #416 opened: bounded poll/read EINTR batches, nonfatal queue/running recheck, 25 real eventfd synthetic interruption cases; CI pending."
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

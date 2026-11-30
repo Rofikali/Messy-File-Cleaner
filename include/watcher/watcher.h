@@ -23,6 +23,11 @@ ssize_t fc_test_watcher_read_retry(int fd, void *buffer, size_t length,
                                    unsigned int interruptions,
                                    unsigned int cancel_at,
                                    unsigned int *attempts);
+/* Exclusive test helper: run real watcher lifecycle with synthetic EINTR. */
+int fc_test_start_watcher_read_retry(const char *path, AppContext *ctx,
+                                     unsigned int interruptions,
+                                     unsigned int cancel_at,
+                                     unsigned int *attempts);
 /* Test-only entry point; not part of the production ABI. */
 int fc_test_process_watcher_buffer(const char *buffer, size_t length,
                                    const char *root, AppContext *ctx);

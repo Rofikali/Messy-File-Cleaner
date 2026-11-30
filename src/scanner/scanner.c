@@ -33,7 +33,7 @@ static void record_failure(int *status, int *saved_errno)
 #ifdef FC_SCANNER_TESTING
 /* Single-threaded test hook; absent from production builds. */
 static int test_next_stat_error;
-static int test_alias_child_to_ancestor;
+static size_t test_alias_ancestor_depth;
 static unsigned int test_stat_failures_remaining;
 static unsigned int test_stat_attempts;
 static atomic_int *test_stat_cancel_signal;
@@ -86,7 +86,12 @@ void fc_test_fail_scanner_opened_stat_after(int successful_stats, int error)
 /* Inject the ancestry decision only, after actual child identity validation. */
 void fc_test_alias_next_scanner_child_to_ancestor(void)
 {
-    test_alias_child_to_ancestor = 1;
+    test_alias_ancestor_depth = 1;
+}
+
+void fc_test_alias_scanner_child_to_parent_at_depth(size_t depth)
+{
+    test_alias_ancestor_depth = depth;
 }
 
 void fc_test_fail_next_scanner_stat(int error)
@@ -459,11 +464,11 @@ int scan_directory(const char *path, event_handler_fn handler,
             }
 
 #ifdef FC_SCANNER_TESTING
-            if (test_alias_child_to_ancestor)
+            if (test_alias_ancestor_depth == frame_count)
             {
-                test_alias_child_to_ancestor = 0;
-                opened_metadata.st_dev = frames[0].device;
-                opened_metadata.st_ino = frames[0].inode;
+                test_alias_ancestor_depth = 0;
+                opened_metadata.st_dev = frames[frame_count - 1].device;
+                opened_metadata.st_ino = frames[frame_count - 1].inode;
             }
 #endif
             /* A mount alias can repeat an active directory identity without

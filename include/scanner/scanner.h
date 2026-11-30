@@ -35,6 +35,8 @@ void fc_test_fail_scanner_read_at_depth(size_t depth, int error);
 void fc_test_fail_next_scanner_stat(int error);
 /* Simulate an ancestor alias after successful real child identity validation. */
 void fc_test_alias_next_scanner_child_to_ancestor(void);
+/* Alias to the active parent at the specified frame depth; zero disarms. */
+void fc_test_alias_scanner_child_to_parent_at_depth(size_t depth);
 /* Inject a bounded series of entry lookup errors and count attempts. */
 void fc_test_fail_scanner_stat_times(unsigned int count, int error);
 unsigned int fc_test_scanner_stat_attempts(void);

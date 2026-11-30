@@ -184,6 +184,34 @@ static int inspect_opened_directory(int fd, struct stat *metadata)
     return result;
 }
 
+/* Independently authored userspace allocation preflight. Compute both
+ * products only after proving they fit; failure leaves outputs unchanged. */
+static int frame_growth_size(size_t current, size_t *next, size_t *bytes)
+{
+    if (current > SIZE_MAX / 2U)
+    {
+        errno = EOVERFLOW;
+        return -1;
+    }
+    size_t candidate = current == 0 ? 16U : current * 2U;
+    if (candidate > SIZE_MAX / sizeof(ScanFrame))
+    {
+        errno = EOVERFLOW;
+        return -1;
+    }
+    *next = candidate;
+    *bytes = candidate * sizeof(ScanFrame);
+    return 0;
+}
+
+#ifdef FC_SCANNER_TESTING
+int fc_test_scanner_frame_growth_size(size_t current, size_t *next,
+                                      size_t *bytes)
+{
+    return frame_growth_size(current, next, bytes);
+}
+#endif
+
 static int push_frame(ScanFrame **frames,
                       size_t *count,
                       size_t *capacity,
@@ -193,13 +221,9 @@ static int push_frame(ScanFrame **frames,
 {
     if (*count == *capacity)
     {
-        size_t next_capacity = *capacity == 0 ? 16 : *capacity * 2;
-        if (next_capacity < *capacity ||
-            next_capacity > SIZE_MAX / sizeof(**frames))
-        {
-            errno = EOVERFLOW;
+        size_t next_capacity, bytes;
+        if (frame_growth_size(*capacity, &next_capacity, &bytes) != 0)
             return -1;
-        }
 
 #ifdef FC_SCANNER_TESTING
         if (test_frame_growths_before_failure == 0)
@@ -210,7 +234,7 @@ static int push_frame(ScanFrame **frames,
         }
 #endif
         ScanFrame *next_frames =
-            realloc(*frames, next_capacity * sizeof(**frames));
+            realloc(*frames, bytes);
         if (!next_frames)
             return -1;
 

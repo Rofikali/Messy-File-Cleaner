@@ -495,6 +495,30 @@ int main(void)
     assert(count_open_fds() == retry_fds);
     assert(access(error_a, F_OK) == 0 && access(error_b, F_OK) == 0);
 
+    /* Deterministic cancellation between attempts: no callback or further
+     * metadata lookup after the injected interruption sets the stop flag. */
+    for (unsigned int attempts = 1; attempts <= 2; ++attempts)
+    {
+        atomic_store(&stop_signal, 0);
+        found_count = 0;
+        fc_test_cancel_scanner_stat_after(attempts, &stop_signal);
+        errno = 0;
+        assert(scan_directory(errors_dir, collect, &stop_signal) == -1);
+        assert(errno == ECANCELED && found_count == 0);
+        assert(atomic_load(&stop_signal) != 0);
+        assert(fc_test_scanner_stat_attempts() == attempts);
+        assert(count_open_fds() == retry_fds);
+        assert(access(error_a, F_OK) == 0 && access(error_b, F_OK) == 0);
+        /* Explicitly disarm the test hook before a fresh scan. */
+        fc_test_fail_scanner_stat_times(0, 0);
+        atomic_store(&stop_signal, 0);
+        assert(scan_directory(errors_dir, collect, &stop_signal) == 0);
+        assert(found_count == 2 && fc_test_scanner_stat_attempts() == 2);
+        assert((strcmp(found[0], error_a) == 0 && strcmp(found[1], error_b) == 0) ||
+               (strcmp(found[0], error_b) == 0 && strcmp(found[1], error_a) == 0));
+        assert(count_open_fds() == retry_fds);
+    }
+
     /* Resource exhaustion during entry metadata lookup stops discovery,
      * rather than visiting the remaining file. Ordinary EACCES above
      * still permits the other entry to be examined. */

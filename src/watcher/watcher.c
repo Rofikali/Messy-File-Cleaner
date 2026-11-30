@@ -177,6 +177,68 @@ int fc_test_process_watcher_buffer(const char *buffer, size_t length,
 }
 #endif
 
+#ifdef FC_WATCHER_TESTING
+/* Single-threaded read-helper fixture; disarmed outside the test entry point. */
+static unsigned int test_read_interruptions;
+static unsigned int test_read_attempts;
+static unsigned int test_read_cancel_at;
+#endif
+
+/* Bound interrupted reads and check cooperative cancellation before each
+ * attempt. Never retry a non-EINTR result, including a positive short read. */
+static ssize_t read_events_retry(int fd, void *buffer, size_t length,
+                                 atomic_int *stop_signal)
+{
+    enum { MAX_ATTEMPTS = 3 };
+    for (int attempt = 0; attempt < MAX_ATTEMPTS; ++attempt)
+    {
+        if (atomic_load(stop_signal) != 0)
+        {
+            errno = ECANCELED;
+            return -1;
+        }
+
+        ssize_t count;
+#ifdef FC_WATCHER_TESTING
+        ++test_read_attempts;
+        if (test_read_interruptions != 0)
+        {
+            --test_read_interruptions;
+            if (test_read_attempts == test_read_cancel_at)
+                atomic_store(stop_signal, 1);
+            errno = EINTR;
+            count = -1;
+        }
+        else
+#endif
+            count = read(fd, buffer, length);
+
+        if (count >= 0 || errno != EINTR)
+            return count;
+    }
+    if (atomic_load(stop_signal) != 0)
+        errno = ECANCELED;
+    return -1;
+}
+
+#ifdef FC_WATCHER_TESTING
+ssize_t fc_test_watcher_read_retry(int fd, void *buffer, size_t length,
+                                   atomic_int *stop_signal,
+                                   unsigned int interruptions,
+                                   unsigned int cancel_at,
+                                   unsigned int *attempts)
+{
+    test_read_interruptions = interruptions;
+    test_read_attempts = 0;
+    test_read_cancel_at = cancel_at;
+    ssize_t result = read_events_retry(fd, buffer, length, stop_signal);
+    *attempts = test_read_attempts;
+    test_read_interruptions = 0;
+    test_read_cancel_at = 0;
+    return result;
+}
+#endif
+
 int start_watcher(const char *path, AppContext *ctx)
 {
     if (!path || path[0] == '\0' || !ctx)
@@ -246,11 +308,10 @@ int start_watcher(const char *path, AppContext *ctx)
         if (!(descriptor.revents & POLLIN))
             continue;
 
-        ssize_t count;
-        do
-        {
-            count = read(fd, buffer, sizeof(buffer));
-        } while (count < 0 && errno == EINTR);
+        ssize_t count = read_events_retry(fd, buffer, sizeof(buffer),
+                                          &ctx->stop_signal);
+        if (count < 0 && errno == ECANCELED && atomic_load(&ctx->stop_signal) != 0)
+            break;
 
         if (count < 0 && (errno == EAGAIN || errno == EWOULDBLOCK))
             continue;

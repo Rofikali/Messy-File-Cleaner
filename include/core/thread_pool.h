@@ -48,6 +48,12 @@ unsigned int fc_test_worker_notify_write_attempts(void);
 /* Exclusive test fixture, non-NULL attempts output; real disposable eventfd. */
 int fc_test_worker_notify_retry(int fd, unsigned int interruptions,
                                 unsigned int *attempts);
+/* Thread-local interruption injection, non-NULL attempt outputs.
+ * Returns 1 on consumed notification, 0 on recheck, -1 on fatal error. */
+int fc_test_worker_wait_retry(int fd, unsigned int poll_interruptions,
+                              unsigned int read_interruptions,
+                              unsigned int *poll_attempts,
+                              unsigned int *read_attempts);
 void fc_test_pause_worker_before_process(void);
 int fc_test_wait_for_worker_pause(int timeout_ms);
 void fc_test_release_worker(void);

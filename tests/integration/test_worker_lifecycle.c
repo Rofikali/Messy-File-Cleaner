@@ -172,8 +172,60 @@ static void test_notify_retry_lifecycle(AppContext *ctx)
     }
 }
 
+/* Real nonblocking eventfd; only EINTR is synthetic. A recheck must
+ * leave readiness pending, not lose the counter or report a fatal error. */
+static void test_bounded_wait_retry(void)
+{
+    int fd = eventfd(0, EFD_CLOEXEC | EFD_NONBLOCK);
+    assert(fd >= 0);
+    const uint64_t increment = 7;
+    for (unsigned int p = 0; p <= 4; ++p)
+    {
+        for (unsigned int q = 0; q <= 4; ++q)
+        {
+            assert(write(fd, &increment, sizeof(increment)) ==
+                   (ssize_t)sizeof(increment));
+            unsigned int poll_attempts = 99, read_attempts = 99;
+            int result = fc_test_worker_wait_retry(fd, p, q,
+                                &poll_attempts, &read_attempts);
+            assert(poll_attempts == (p < 3 ? p + 1 : 3));
+            assert(read_attempts == (p >= 3 ? 0 : q < 3 ? q + 1 : 3));
+            uint64_t counter = 0;
+            if (p >= 3 || q >= 3)
+            {
+                assert(result == 0);
+                assert(read(fd, &counter, sizeof(counter)) ==
+                       (ssize_t)sizeof(counter));
+                assert(counter == increment);
+                /* A fresh pending notification can be consumed normally. */
+                assert(write(fd, &increment, sizeof(increment)) ==
+                       (ssize_t)sizeof(increment));
+                assert(fc_test_worker_wait_retry(fd, 0, 0,
+                           &poll_attempts, &read_attempts) == 1);
+                assert(poll_attempts == 1 && read_attempts == 1);
+            }
+            else
+                assert(result == 1);
+            errno = 0;
+            assert(read(fd, &counter, sizeof(counter)) == -1 &&
+                   errno == EAGAIN);
+        }
+    }
+
+    unsigned int poll_attempts = 99, read_attempts = 99;
+    assert(fc_test_worker_wait_retry(fd, 0, 0,
+                &poll_attempts, &read_attempts) == 0);
+    assert(poll_attempts == 1 && read_attempts == 0);
+    assert(close(fd) == 0);
+    errno = 0;
+    assert(fc_test_worker_wait_retry(fd, 0, 0,
+                &poll_attempts, &read_attempts) == -1);
+    assert(errno == EBADF && poll_attempts == 1 && read_attempts == 0);
+}
+
 int main(void)
 {
+    test_bounded_wait_retry();
     test_bounded_notify_retry();
     /* AppContext embeds large per-worker queues; keep it out of the small test stack. */
     static AppContext ctx;

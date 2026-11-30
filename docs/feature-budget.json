@@ -2,7 +2,7 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "1b60ac53d9b70206f8c29dfe480bb0b54fcbfb86",
+  "snapshot_main_sha": "758b93b10cb01eb6be0ec1debc79d24d68742c82",
   "max_opened_prs_per_feature": 5,
   "active_feature_id": "SCANNER-METADATA-EINTR-01",
   "features": [
@@ -1466,9 +1466,13 @@
       "title": "Bound interrupted scanner entry metadata retries",
       "status": "ACTIVE",
       "prs": [
-        398
+        398,
+        399
       ],
-      "summary": "PR #398 opened: bounded entry fstatat EINTR retry, cooperative cancellation and transient/exhausted fixture regression; CI pending."
+      "summary": "#398 merged, PR and main 13/13 PASS; #399 opened for deterministic cancellation at metadata retry boundary and resource/identity recovery. No imported code. CI pending.",
+      "last_merged_pr": 398,
+      "last_merge_sha": "758b93b10cb01eb6be0ec1debc79d24d68742c82",
+      "tested_head_sha": "0a850a8b820d0b51a3ad21c09b339b835aeb1c41"
     }
   ]
 }

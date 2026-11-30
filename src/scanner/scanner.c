@@ -33,6 +33,7 @@ static void record_failure(int *status, int *saved_errno)
 static int test_next_stat_error;
 static unsigned int test_stat_failures_remaining;
 static unsigned int test_stat_attempts;
+static atomic_int *test_stat_cancel_signal;
 static size_t test_read_failure_depth;
 static int test_read_error;
 
@@ -81,6 +82,7 @@ void fc_test_fail_scanner_opened_stat_after(int successful_stats, int error)
 
 void fc_test_fail_next_scanner_stat(int error)
 {
+    test_stat_cancel_signal = NULL;
     test_next_stat_error = error;
     test_stat_failures_remaining = 1;
     test_stat_attempts = 0;
@@ -88,9 +90,17 @@ void fc_test_fail_next_scanner_stat(int error)
 
 void fc_test_fail_scanner_stat_times(unsigned int count, int error)
 {
+    test_stat_cancel_signal = NULL;
     test_next_stat_error = error;
     test_stat_failures_remaining = count;
     test_stat_attempts = 0;
+}
+
+/* Single-threaded fixture: cancel on the last injected interruption. */
+void fc_test_cancel_scanner_stat_after(unsigned int attempts, atomic_int *stop_signal)
+{
+    fc_test_fail_scanner_stat_times(attempts, EINTR);
+    test_stat_cancel_signal = attempts != 0 ? stop_signal : NULL;
 }
 
 unsigned int fc_test_scanner_stat_attempts(void)
@@ -107,7 +117,14 @@ static int inspect_entry(int fd, const char *name, struct stat *metadata)
     {
         errno = test_next_stat_error;
         if (--test_stat_failures_remaining == 0)
+        {
             test_next_stat_error = 0;
+            if (test_stat_cancel_signal)
+            {
+                atomic_store_explicit(test_stat_cancel_signal, 1, memory_order_relaxed);
+                test_stat_cancel_signal = NULL;
+            }
+        }
         return -1;
     }
 #endif

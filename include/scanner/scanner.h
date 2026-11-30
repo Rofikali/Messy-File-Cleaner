@@ -34,6 +34,8 @@ void fc_test_fail_next_scanner_stat(int error);
 /* Inject a bounded series of entry lookup errors and count attempts. */
 void fc_test_fail_scanner_stat_times(unsigned int count, int error);
 unsigned int fc_test_scanner_stat_attempts(void);
+/* Single-threaded fixture: caller owns signal until consumed or reset. */
+void fc_test_cancel_scanner_stat_after(unsigned int attempts, atomic_int *stop_signal);
 /* Fail opened-directory fstat before stream ownership, after N successes. */
 void fc_test_fail_scanner_opened_stat_after(int successful_stats, int error);
 /* Inject ENOMEM after N successful frame-array growths; -1 disables. */

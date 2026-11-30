@@ -1555,8 +1555,10 @@
       "id": "WORKER-NOTIFY-EINTR-01",
       "title": "Bound worker eventfd notification write EINTR retries",
       "status": "ACTIVE",
-      "prs": [],
-      "summary": "First bounded candidate; actual PR number to register after creation; CI pending."
+      "prs": [
+        412
+      ],
+      "summary": "PR #412 opened: bounded worker eventfd write retries, real counter and synthetic interruption regression; CI pending."
     }
   ]
 }

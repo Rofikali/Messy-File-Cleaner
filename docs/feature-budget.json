@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-30",
-  "snapshot_main_sha": "cd5a7920498544b55a66ae9a4241fc6d42742d33",
+  "snapshot_main_sha": "6b8d841b20f47d685e9d81e2d26bc269d547a1d0",
   "active_feature_id": "RESOURCE-CHECKED-SIZE-01",
   "features": [
     {
@@ -1608,10 +1608,10 @@
         418,
         419
       ],
-      "summary": "PR #418 merged exact-head 13/13 and scanner/hashmap tests PASS; PR #419 checked addition and transactional lexical path extent, nine addition and eight layout boundary cases, actual lexical allocation regression; CI pending.",
-      "last_merged_pr": 418,
-      "last_merge_sha": "cd5a7920498544b55a66ae9a4241fc6d42742d33",
-      "tested_head_sha": "020b8ef501251626f30d609ba0252495e9f99675"
+      "summary": "#419 merged; exact head and integrated main returned 13/13 required checks PASS, zero changed paths head-to-merge. Checked addition and transactional lexical path sizing; objective remains ACTIVE for scoped acceptance review. No local or independent host test, no release authorization.",
+      "last_merged_pr": 419,
+      "last_merge_sha": "6b8d841b20f47d685e9d81e2d26bc269d547a1d0",
+      "tested_head_sha": "664fe2de15fd70dd837513009858dd0c4cce33e5"
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

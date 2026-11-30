@@ -29,6 +29,9 @@ int scan_directory(const char *path, event_handler_fn handler,
                    const atomic_int *stop_signal);
 
 #ifdef FC_SCANNER_TESTING
+/* Test-only arithmetic preflight: non-NULL output pointers; no allocation. */
+int fc_test_scanner_frame_growth_size(size_t current, size_t *next,
+                                      size_t *bytes);
 /* Single-threaded test only: fail the next directory read at a given frame depth. */
 void fc_test_fail_scanner_read_at_depth(size_t depth, int error);
 /* Single-threaded test only: fail the next entry metadata lookup. */

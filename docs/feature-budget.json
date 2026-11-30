@@ -1609,9 +1609,10 @@
         419,
         421,
         422,
-        423
+        423,
+        424
       ],
-      "summary": "#423 merged, exact head 13/13, FCJ3 and FCJ4 parser unit tests PASS, zero changed paths. Continue active objective with FCJ2 checked hex buffer sizing and six extent regression cases; candidate CI pending, integrated main not fully verified; no release or speed claim.",
+      "summary": "#423 merged, exact head 13/13, FCJ3 and FCJ4 parser unit tests PASS, zero changed paths. Continue active objective with FCJ2 checked hex buffer sizing and six extent regression cases; candidate CI pending, integrated main not fully verified; no release or speed claim. Actual PR #424 registered.",
       "last_merged_pr": 423,
       "last_merge_sha": "06a0dded4a80beef9ca37388f7a8257877d86951",
       "tested_head_sha": "48494ca0e0c5315a4ceef6136698cd8a22419f0f"

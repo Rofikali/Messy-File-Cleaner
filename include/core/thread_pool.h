@@ -32,6 +32,8 @@ int join_workers(AppContext *ctx);
 /* Wake the single consumer assigned to a queue after a successful enqueue.
  * Requires the owning live pool with a stable count in [1, MAX_WORKERS]
  * matching the actual started count; inconsistent metadata fails with EINVAL.
+ * Retry EINTR at most three total writes; exhaustion returns -1/EINTR.
+ * Saturated nonblocking eventfd remains a successful pending wakeup.
  */
 int notify_worker(AppContext *ctx, int worker_index);
 
@@ -40,6 +42,9 @@ int notify_worker(AppContext *ctx, int worker_index);
 void fc_test_fail_eventfd_after(int successful_calls);
 void fc_test_fail_pthread_create_after(int successful_calls);
 void fc_test_fail_notify_after(int successful_calls);
+/* Exclusive test fixture, non-NULL attempts output; real disposable eventfd. */
+int fc_test_worker_notify_retry(int fd, unsigned int interruptions,
+                                unsigned int *attempts);
 void fc_test_pause_worker_before_process(void);
 int fc_test_wait_for_worker_pause(int timeout_ms);
 void fc_test_release_worker(void);

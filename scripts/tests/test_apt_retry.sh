@@ -159,3 +159,41 @@ download
 install
 clear'
 printf 'apt_retry_oracle=PASS cases=10 refresh_success=3 refresh_exhaustion=1 download_success=2 download_exhaustion=1 install_failure=1 cleanup_failure=2\n'
+
+# Run the identical CI mirror-selection blocks against private APT fixtures.
+# No network, root access or actual /etc/apt mutation.
+for image in Dockerfile .devcontainer/Dockerfile; do
+    awk '
+      /^RUN case "\$FC_CI_REGIONAL_APT" in / { if (++found != 1) exit 2; active=1; sub(/^RUN /,"") }
+      active { print; if (substr($0,length($0),1) != "\\") active=0 }
+      END { if (found != 1 || active) exit 2 }
+    ' "$image" > "$tmp/mirror-run"
+    mkdir -p "$tmp/apt/sources.list.d"
+    sed "s|/etc/apt/|$tmp/apt/|g" "$tmp/mirror-run" > "$tmp/mirror-fixture"
+    /bin/sh -n "$tmp/mirror-fixture"
+    cat > "$tmp/apt/sources.list.d/ubuntu.sources" <<'SOURCES'
+Types: deb
+URIs: http://archive.ubuntu.com/ubuntu/
+Suites: noble noble-updates noble-backports
+Components: main universe
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+
+Types: deb
+URIs: http://security.ubuntu.com/ubuntu/
+Suites: noble-security
+Components: main universe
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+SOURCES
+    cp "$tmp/apt/sources.list.d/ubuntu.sources" "$tmp/original"
+    FC_CI_REGIONAL_APT=0 /bin/sh "$tmp/mirror-fixture"
+    cmp "$tmp/original" "$tmp/apt/sources.list.d/ubuntu.sources"
+    if FC_CI_REGIONAL_APT=2 /bin/sh "$tmp/mirror-fixture"; then exit 1; fi
+    cmp "$tmp/original" "$tmp/apt/sources.list.d/ubuntu.sources"
+    FC_CI_REGIONAL_APT=1 /bin/sh "$tmp/mirror-fixture"
+    sed -E 's#http://(archive|security)\.ubuntu\.com/ubuntu/#http://us-east-1.ec2.archive.ubuntu.com/ubuntu/#g' "$tmp/original" > "$tmp/expected"
+    cmp "$tmp/expected" "$tmp/apt/sources.list.d/ubuntu.sources"
+    # Unknown source layout must fail rather than silently claiming recovery.
+    if FC_CI_REGIONAL_APT=1 /bin/sh "$tmp/mirror-fixture"; then exit 1; fi
+    rm -f "$tmp/apt/sources.list.d/ubuntu.sources"
+    printf 'ci_regional_apt=%s PASS\n' "$image"
+done

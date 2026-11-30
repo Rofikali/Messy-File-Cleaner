@@ -1582,7 +1582,7 @@
       "prs": [
         415
       ],
-      "summary": "Owner explicitly discontinued hourly autopilot; saved task disabled and retired instructions verified. Manual-only repository policy candidate pending CI. Existing CI/protection and independent gates unchanged."
+      "summary": "PR #415 manual-only policy; initial Docker and targeted retry fail default Ubuntu endpoint connectivity; same-PR opt-in fixed regional mirror recovery candidate, no required CI or security gate changes."
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

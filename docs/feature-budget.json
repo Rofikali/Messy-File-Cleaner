@@ -2,9 +2,9 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "4ee5d3cdf60f18b1e29ad226a74fc63c834f949b",
+  "snapshot_main_sha": "c22ac3f84a1a867676f3e4ffc2b330eaaf7659ea",
   "max_opened_prs_per_feature": 5,
-  "active_feature_id": "SPSC-RING-INDEX-01",
+  "active_feature_id": "WATCHER-READ-EINTR-01",
   "features": [
     {
       "id": "PERF-01",
@@ -1490,15 +1490,22 @@
     {
       "id": "SPSC-RING-INDEX-01",
       "title": "Validate observed SPSC ring indices before arithmetic or transfer",
-      "status": "ACTIVE",
+      "status": "DONE",
       "prs": [
         403,
         404
       ],
-      "summary": "PR #403 merged, 13/13 exact-head jobs and queue_unit PASS; PR #404 opened, second bounded attempt strengthens exact concurrent payload acceptance; CI pending.",
-      "last_merged_pr": 403,
-      "last_merge_sha": "4ee5d3cdf60f18b1e29ad226a74fc63c834f949b",
-      "tested_head_sha": "6e2c5d9066da6d0515e0d9e32140bb8b2d20635b"
+      "summary": "Scoped DONE 2/5; #404 exact-head 13/13 jobs PASS, queue_unit PASS, no changed paths head-to-merge. Invalid-index and exact concurrent payload regressions accepted. Integrated main, TSan, speed and arbitrary corruption recovery not verified.",
+      "last_merged_pr": 404,
+      "last_merge_sha": "c22ac3f84a1a867676f3e4ffc2b330eaaf7659ea",
+      "tested_head_sha": "ab90948f4e0f88525063978c4dfb15b97819c315"
+    },
+    {
+      "id": "WATCHER-READ-EINTR-01",
+      "title": "Bound interrupted watcher reads and check cooperative cancellation",
+      "status": "ACTIVE",
+      "prs": [],
+      "summary": "First bounded candidate; actual PR number to register after creation; CI pending."
     }
   ]
 }

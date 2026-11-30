@@ -2,9 +2,9 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "24b6a559305f9e4855c3595fd8ad92f68c609a2e",
+  "snapshot_main_sha": "15c2a7631c1fd5c082deeebcf611d80ec2a9d871",
   "max_opened_prs_per_feature": 5,
-  "active_feature_id": "MUTEX-QUEUE-BOUNDARY-01",
+  "active_feature_id": "HASHMAP-ENTRY-BOUNDARY-01",
   "features": [
     {
       "id": "PERF-01",
@@ -1438,15 +1438,24 @@
     {
       "id": "MUTEX-QUEUE-BOUNDARY-01",
       "title": "Fail-closed argument and index validation in existing mutex queue",
-      "status": "ACTIVE",
+      "status": "DONE",
       "prs": [
         393,
         394
       ],
-      "summary": "#393 merged 14/14 returned jobs PASS; #394 opened for actual lock-failure and unique FIFO acceptance. CI pending, no production change.",
-      "last_merged_pr": 393,
-      "last_merge_sha": "24b6a559305f9e4855c3595fd8ad92f68c609a2e",
-      "tested_head_sha": "048cc812478b3ad3a9a8bf84ef59459f7aee1a54"
+      "summary": "Scoped DONE 2/5: #394 merged, 13/13 exact-head jobs PASS, C17 Release mutex_queue_boundary PASS, head-to-main zero changed files. Real EDEADLK and unique FIFO tests accepted. Integrated push not fully verified; no mutex-specific TSan or broader concurrency claims.",
+      "last_merged_pr": 394,
+      "last_merge_sha": "15c2a7631c1fd5c082deeebcf611d80ec2a9d871",
+      "tested_head_sha": "52516af788a95256da6a2f631f4c925c730956cc"
+    },
+    {
+      "id": "HASHMAP-ENTRY-BOUNDARY-01",
+      "title": "Bound occupied hash map entry string validation",
+      "status": "ACTIVE",
+      "prs": [
+        395
+      ],
+      "summary": "PR #395 original Release matrix failed static classifier dependency boundary (new libc memchr); same PR narrowly updates hashmap.c.o allowlist without weakening other checks. Corrected CI pending; 1/5."
     }
   ]
 }

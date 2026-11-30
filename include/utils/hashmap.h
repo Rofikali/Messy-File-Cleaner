@@ -26,6 +26,8 @@ typedef struct
 void hashmap_init(HashMap *map, HashEntry *buffer, size_t capacity);
 // Insertion cannot exceed declared capacity, even if an unused slot is found.
 // Existing-key updates remain allowed at full capacity and accept borrowed values.
+// An encountered malformed occupied entry rejects the operation without mutation.
+// This validates probed slots, not the entire map or caller pointer validity.
 int hashmap_put(HashMap *map, const char *key, const char *value);
 const char *hashmap_get(HashMap *map, const char *key);
 

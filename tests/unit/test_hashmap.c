@@ -5,6 +5,47 @@
 
 #include "utils/hashmap.h"
 
+/* A valid map header does not establish validity of occupied slot contents. */
+static void test_malformed_occupied_slot(void)
+{
+    HashMap map;
+    HashEntry entry[1];
+    hashmap_init(&map, entry, 1);
+    assert(hashmap_put(&map, ".a", "A/") == 0);
+    const HashEntry valid = entry[0];
+    for (int scenario = 0; scenario < 4; ++scenario)
+    {
+        entry[0] = valid;
+        switch (scenario)
+        {
+        case 0:
+            memset(entry[0].key, 'k', sizeof(entry[0].key));
+            break;
+        case 1:
+            memset(entry[0].value, 'v', sizeof(entry[0].value));
+            break;
+        case 2:
+            entry[0].key[0] = '\0';
+            break;
+        default:
+            entry[0].used = 2;
+            break;
+        }
+        unsigned char snapshot[sizeof(entry)];
+        memcpy(snapshot, entry, sizeof(snapshot));
+        assert(hashmap_get(&map, ".a") == NULL);
+        assert(hashmap_get(&map, ".missing") == NULL);
+        assert(hashmap_put(&map, ".a", "Changed/") == -1);
+        assert(hashmap_put(&map, ".missing", "Unexpected/") == -1);
+        assert(map.size == 1 && map.capacity == 1);
+        assert(memcmp(snapshot, entry, sizeof(snapshot)) == 0);
+    }
+    entry[0] = valid;
+    assert(strcmp(hashmap_get(&map, ".a"), "A/") == 0);
+    assert(hashmap_put(&map, ".a", "") == 0);
+    assert(strcmp(hashmap_get(&map, ".a"), "") == 0);
+}
+
 int main(void)
 {
     HashMap map;
@@ -95,6 +136,7 @@ int main(void)
     assert(strcmp(hashmap_get(&full, ".b"), "B/") == 0);
     assert(hashmap_get(&full, ".c") == NULL);
 
+    test_malformed_occupied_slot();
     puts("hashmap tests passed");
     return 0;
 }

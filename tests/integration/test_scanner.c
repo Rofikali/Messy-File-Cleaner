@@ -471,6 +471,30 @@ int main(void)
     assert(errno == EACCES && found_count == 1);
     assert(access(error_a, F_OK) == 0 && access(error_b, F_OK) == 0);
 
+    /* Retry a transient interruption without losing or duplicating either
+     * file; a persistent interruption must exhaust exactly three attempts
+     * for the first entry and retain EINTR while visiting the other. */
+    size_t retry_fds = count_open_fds();
+    for (unsigned int interruptions = 1; interruptions <= 2; ++interruptions)
+    {
+        found_count = 0;
+        fc_test_fail_scanner_stat_times(interruptions, EINTR);
+        assert(scan_directory(errors_dir, collect, NULL) == 0);
+        assert(found_count == 2);
+        assert(fc_test_scanner_stat_attempts() == interruptions + 2);
+        assert((strcmp(found[0], error_a) == 0 && strcmp(found[1], error_b) == 0) ||
+               (strcmp(found[0], error_b) == 0 && strcmp(found[1], error_a) == 0));
+        assert(count_open_fds() == retry_fds);
+    }
+    found_count = 0;
+    fc_test_fail_scanner_stat_times(3, EINTR);
+    errno = 0;
+    assert(scan_directory(errors_dir, collect, NULL) == -1);
+    assert(errno == EINTR && found_count == 1);
+    assert(fc_test_scanner_stat_attempts() == 4);
+    assert(count_open_fds() == retry_fds);
+    assert(access(error_a, F_OK) == 0 && access(error_b, F_OK) == 0);
+
     /* Resource exhaustion during entry metadata lookup stops discovery,
      * rather than visiting the remaining file. Ordinary EACCES above
      * still permits the other entry to be examined. */

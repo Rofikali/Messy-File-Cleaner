@@ -1582,7 +1582,7 @@
       "prs": [
         415
       ],
-      "summary": "PR #415 manual-only policy; initial Docker and targeted retry fail default Ubuntu endpoint connectivity; same-PR opt-in fixed regional mirror recovery candidate, no required CI or security gate changes."
+      "summary": "PR #415: manual-only governance; regional CI mirror resolved production Docker build, 12/13 exact-head jobs passed; development image clang-tidy package HTTP 503. Same-PR bounded authenticated refresh/download retries for development image, offline install once, expanded disposable tests; candidate CI pending."
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

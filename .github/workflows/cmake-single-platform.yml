@@ -15,9 +15,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - name: Test feature ledger validator
+      - name: Test evidence-based feature ledger validator
         run: python3 -m unittest discover -s scripts/tests -p 'test_feature_budget.py'
-      - name: Verify budget and PR's declared feature
+      - name: Verify completion ledger and PR's declared feature
         run: python3 scripts/feature_budget_check.py --event "$GITHUB_EVENT_PATH"
       - name: Test upstream import lock
         run: python3 -m unittest discover -s scripts/tests -p 'test_upstream_import.py'

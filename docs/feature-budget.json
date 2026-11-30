@@ -1,10 +1,9 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "repository": "Rofikali/Messy-File-Cleaner",
-  "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "a16f599ea4afc3b355b201cf042600c1dfde7da6",
-  "max_opened_prs_per_feature": 5,
-  "active_feature_id": "WORKER-NOTIFY-EINTR-01",
+  "policy_effective_date": "2026-11-30",
+  "snapshot_main_sha": "48dbe8357367872f64e8eacea6a92b546334afce",
+  "active_feature_id": "GOV-FEATURE-COMPLETION-01",
   "features": [
     {
       "id": "PERF-01",
@@ -1554,15 +1553,25 @@
     {
       "id": "WORKER-NOTIFY-EINTR-01",
       "title": "Bound worker eventfd notification write EINTR retries",
-      "status": "ACTIVE",
+      "status": "DONE",
       "prs": [
         412,
         413
       ],
-      "summary": "PR #412 merged, 13/13 exact-head jobs and worker_lifecycle PASS; PR #413 opened, second bounded attempt tests public notification and shutdown retries in real pool, drain, closure and restart; CI pending.",
-      "last_merged_pr": 412,
-      "last_merge_sha": "a16f599ea4afc3b355b201cf042600c1dfde7da6",
-      "tested_head_sha": "6e95ecdc1f0fc92f48d3e1bd9931904acb4eab83"
+      "summary": "Scoped DONE: #413 exact-head 13/13 and worker_lifecycle PASS; real notification and join interruption scenarios, drain, closure and restart accepted. Separate integrated-main, actual signal storm and performance not verified.",
+      "last_merged_pr": 413,
+      "last_merge_sha": "48dbe8357367872f64e8eacea6a92b546334afce",
+      "tested_head_sha": "889c64731858abd40bbb130d299694f4a535bb9b"
+    },
+    {
+      "id": "GOV-FEATURE-COMPLETION-01",
+      "title": "Replace fixed PR ceiling with evidence-based feature completion",
+      "status": "ACTIVE",
+      "prs": [
+        414
+      ],
+      "summary": "PR #414 opened: evidence-based completion schema, no numeric PR ceiling, stable ledger and selector, tests 100 registered PRs; protected check name retained, CI pending."
     }
-  ]
+  ],
+  "completion_policy": "EVIDENCE_BASED"
 }

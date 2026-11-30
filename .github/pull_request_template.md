@@ -18,7 +18,7 @@ Feature-ID: REPLACE-WITH-ACTIVE-FEATURE-ID
 - Review threads, branch protection, independent reviewer requirement and rollback:
 
 ## IMGENGINE-style documentation-impact transaction
-- [ ] Five-PR cap verified against actual opened PR attempts and stable feature ID; current PR number registered; CI feature ledger check executed on this head.
+- [ ] Stable active feature ID and actual PR history verified; current PR number registered; evidence-based acceptance criteria and remaining gaps recorded; ledger check executed on this head. No numerical PR cap.
 - [ ] Reconciled actual current GitHub `main`, open/merged PRs and current-head CI against historical docs.
 - [ ] Updated the **compact** `next.md` status with milestone ID, tested head SHA, blockers and one next READY job in this SAME implementation PR; avoided false MERGED/RELEASED or timestamp-only docs churn.
 - [ ] Reviewed README, AGENTS, `skills.md`, `SKILLS.md`, docs index and scoped instructions: UPDATED or N/A with explanation.

@@ -691,6 +691,27 @@ int main(void)
     assert(scan_directory(root, collect, NULL) == 0);
     assert(found_count == 3 && count_open_fds() == descriptors);
 
+    /* Scan only the single-chain subtree: at frame depth 18 the array
+     * has grown beyond its initial 16 entries. A non-root parent alias
+     * must be rejected even if the root identity does not match. */
+    char chain_root[PATH_MAX];
+    n = snprintf(chain_root, sizeof(chain_root), "%s/%s", root, component);
+    assert(n > 0 && (size_t)n < sizeof(chain_root));
+    found_count = 0;
+    fc_test_fail_scanner_child_open_after(0, 0);
+    fc_test_alias_scanner_child_to_parent_at_depth(18);
+    errno = 0;
+    assert(scan_directory(chain_root, collect, NULL) == -1);
+    assert(errno == ELOOP && found_count == 0);
+    assert(fc_test_scanner_child_open_attempts() == 18);
+    assert(count_open_fds() == descriptors);
+    assert(access(deep_file, F_OK) == 0);
+    fc_test_alias_scanner_child_to_parent_at_depth(0);
+    found_count = 0;
+    assert(scan_directory(chain_root, collect, NULL) == 0);
+    assert(found_count == 1 && strcmp(found[0], deep_file) == 0);
+    assert(count_open_fds() == descriptors);
+
     test_real_descriptor_limit(root);
     assert(count_open_fds() == descriptors);
     found_count = 0;

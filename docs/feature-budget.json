@@ -1452,8 +1452,10 @@
       "id": "HASHMAP-ENTRY-BOUNDARY-01",
       "title": "Bound occupied hash map entry string validation",
       "status": "ACTIVE",
-      "prs": [],
-      "summary": "Distinct occupied-slot content boundary: reject invalid used flag, empty or unterminated key and unterminated value within fixed fields before comparison/return. Test rejection and byte preservation; actual PR number and CI pending."
+      "prs": [
+        395
+      ],
+      "summary": "PR #395 opened: fixed-field occupied-slot validation and four malformed-slot regressions, preserve hash/layout and valid behavior. CI pending."
     }
   ]
 }

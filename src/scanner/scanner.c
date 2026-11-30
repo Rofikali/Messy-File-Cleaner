@@ -47,6 +47,8 @@ void fc_test_fail_scanner_read_at_depth(size_t depth, int error)
 }
 static int test_opened_stat_error;
 static int test_opened_stats_before_failure;
+static unsigned int test_opened_stat_failures_remaining;
+static unsigned int test_opened_stat_attempts;
 static int test_frame_growths_before_failure = -1;
 static int test_child_open_error;
 static int test_child_opens_before_failure;
@@ -77,10 +79,23 @@ void fc_test_fail_scanner_frame_growth_after(int successful_growths)
     test_frame_growths_before_failure = successful_growths;
 }
 
+void fc_test_fail_scanner_opened_stat_times(int successful_stats,
+                                            unsigned int count, int error)
+{
+    test_opened_stat_error = count != 0 ? error : 0;
+    test_opened_stats_before_failure = successful_stats;
+    test_opened_stat_failures_remaining = count;
+    test_opened_stat_attempts = 0;
+}
+
 void fc_test_fail_scanner_opened_stat_after(int successful_stats, int error)
 {
-    test_opened_stat_error = error;
-    test_opened_stats_before_failure = successful_stats;
+    fc_test_fail_scanner_opened_stat_times(successful_stats, 1, error);
+}
+
+unsigned int fc_test_scanner_opened_stat_attempts(void)
+{
+    return test_opened_stat_attempts;
 }
 
 /* Inject the ancestry decision only, after actual child identity validation. */
@@ -169,10 +184,13 @@ static int inspect_entry_retry(int fd, const char *name, struct stat *metadata,
 static int inspect_opened_directory(int fd, struct stat *metadata)
 {
 #ifdef FC_SCANNER_TESTING
-    if (test_opened_stat_error != 0 && test_opened_stats_before_failure == 0)
+    ++test_opened_stat_attempts;
+    if (test_opened_stat_error != 0 && test_opened_stats_before_failure == 0 &&
+        test_opened_stat_failures_remaining != 0)
     {
         errno = test_opened_stat_error;
-        test_opened_stat_error = 0;
+        if (--test_opened_stat_failures_remaining == 0)
+            test_opened_stat_error = 0;
         return -1;
     }
 #endif
@@ -182,6 +200,29 @@ static int inspect_opened_directory(int fd, struct stat *metadata)
         --test_opened_stats_before_failure;
 #endif
     return result;
+}
+
+/* Retry the identity check on the same owned child descriptor. Do not
+ * reopen a pathname, bypass identity checks or retry other errors. */
+static int inspect_opened_directory_retry(int fd, struct stat *metadata,
+                                          const atomic_int *stop_signal)
+{
+    enum { MAX_ATTEMPTS = 3 };
+    for (int attempt = 0; attempt < MAX_ATTEMPTS; ++attempt)
+    {
+        if (stop_signal && atomic_load_explicit(stop_signal, memory_order_relaxed) != 0)
+        {
+            errno = ECANCELED;
+            return -1;
+        }
+        if (inspect_opened_directory(fd, metadata) == 0)
+            return 0;
+        if (errno != EINTR)
+            return -1;
+    }
+    if (stop_signal && atomic_load_explicit(stop_signal, memory_order_relaxed) != 0)
+        errno = ECANCELED;
+    return -1;
 }
 
 /* Independently authored userspace allocation preflight. Compute both
@@ -471,7 +512,8 @@ int scan_directory(const char *path, event_handler_fn handler,
              * Only descend into the same directory object we inspected.
              * This is not a guarantee that later pathname consumers are safe. */
             struct stat opened_metadata;
-            int stat_status = inspect_opened_directory(child_fd, &opened_metadata);
+            int stat_status = inspect_opened_directory_retry(child_fd, &opened_metadata,
+                                                              stop_signal);
             if (stat_status != 0 ||
                 !S_ISDIR(opened_metadata.st_mode) ||
                 opened_metadata.st_dev != metadata.st_dev ||
@@ -482,7 +524,7 @@ int scan_directory(const char *path, event_handler_fn handler,
                 free(child_path);
                 errno = identity_errno ? identity_errno : ESTALE;
                 record_failure(&status, &saved_errno);
-                if (is_resource_exhaustion(identity_errno))
+                if (is_resource_exhaustion(identity_errno) || identity_errno == ECANCELED)
                     break;
                 continue;
             }

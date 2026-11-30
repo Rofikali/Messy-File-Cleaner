@@ -1,5 +1,7 @@
 # File Cleaner System — High-Level Design (HLD) (Architecture + Evolution Ready)
 
+**Controlling owner amendment (2026-11-30):** The [evidence-based completion policy](FEATURE_DELIVERY_AND_ACCEPTANCE_POLICY.md) supersedes every earlier numerical feature PR limit, count-driven closure/handoff and exhausted-budget instruction. One stable active feature remains selected until scoped acceptance is demonstrated; register actual PRs without a numerical ceiling. Only genuine gates and explicit owner-approved deferral permit changing an unfinished objective (or separately approved safety interruption). Historical evidence and prior PR numbers remain audit records, not limits. Revisit incomplete work on its original ID when justified, not automatically; retain accepted/rejected alternatives unless new evidence warrants change. All exact-head/latest-base checks, independent safety, preview-only, license/provenance, spending, dependencies, distribution and FFI gates remain binding. The old CI check name is retained solely for branch-protection compatibility.
+
 **Proposed upstream architecture (2026-11-25):** [Master plan](upstream/UPSTREAM_MASTER_PLAN.md) retains domain engine and C API/ABI direction; use internal adapters only for concrete accepted candidates. No kernel module, custom kernel, mandatory privilege, production ABI or destructive backend introduced.
 
 ---

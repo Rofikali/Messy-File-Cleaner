@@ -1543,8 +1543,10 @@
       "id": "SCANNER-ROOT-IDENTITY-EINTR-01",
       "title": "Bound root directory identity fstat EINTR retries",
       "status": "ACTIVE",
-      "prs": [],
-      "summary": "First bounded candidate; actual PR number to register after creation; CI pending."
+      "prs": [
+        411
+      ],
+      "summary": "PR #411 opened: shared bounded root identity fstat retry, independent fault fixture and cancellation/cleanup tests; CI pending."
     }
   ]
 }

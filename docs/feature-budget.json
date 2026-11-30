@@ -2,9 +2,9 @@
   "schema_version": 1,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-21",
-  "snapshot_main_sha": "60263fc89faf7d9977397becab2ed3c5889d0467",
+  "snapshot_main_sha": "304151e7f99a180fb37af3de63f39b9b17a2fb8d",
   "max_opened_prs_per_feature": 5,
-  "active_feature_id": "OWNER-DECISION-01",
+  "active_feature_id": "HYGIENE-02",
   "features": [
     {
       "id": "PERF-01",
@@ -1419,9 +1419,16 @@
     {
       "id": "OWNER-DECISION-01",
       "title": "Cross-feature release owner decision and acceptance hold",
-      "status": "ACTIVE",
+      "status": "BLOCKED",
       "prs": [],
       "summary": "Governance-only acceptance hold; main protection configuration RESOLVED by owner save/API read-back (13 contexts). REL-01 PARTIAL 5/5 exhausted. Next independent host, actual rights/notice/legal, publisher trust and exact-version/asset GO. No new implementation PR or publication."
+    },
+    {
+      "id": "HYGIENE-02",
+      "title": "Remove two tracked historical profiling artifacts while preserving Git history",
+      "status": "ACTIVE",
+      "prs": [],
+      "summary": "Owner specifically approved current-tree removal of perf.data and gprof.txt after bounded inspection; retain history/tag and ignore rules. No privacy clearance, no history rewrite or release change. Record actual PR number in same PR; close after verified merge and restore owner decision hold."
     }
   ]
 }

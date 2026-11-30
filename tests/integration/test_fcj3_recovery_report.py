@@ -92,6 +92,35 @@ def main() -> int:
         assert transaction["reason"] == "NONE"
         assert source.read_bytes() == before_source, "valid report changed source fixture"
 
+        # Empty replay uses the minimum allocation, with no synthetic transaction.
+        journal.write_bytes(b"")
+        empty = run(binary, journal)
+        assert empty.returncode == 0, empty.stderr
+        empty_report = json.loads(empty.stdout)
+        assert empty_report["transaction_count"] == 0
+        assert empty_report["transactions"] == []
+        assert empty_report["changes_made"] is False
+        assert journal.read_bytes() == b""
+
+        # Distinct IDs exercise allocation of several transaction reports.
+        multiple = b"".join(
+            record(f"{i:032x}", 1, "STAGED", source, destination,
+                   stage_name, root_stat, stage_stat)
+            for i in range(1, 18)
+        )
+        journal.write_bytes(multiple)
+        completed_multiple = run(binary, journal)
+        assert completed_multiple.returncode == 0, completed_multiple.stderr
+        multi_report = json.loads(completed_multiple.stdout)
+        assert multi_report["transaction_count"] == 17
+        assert len(multi_report["transactions"]) == 17
+        assert all(t["state"] == "STAGED" and t["source"] == str(source)
+                   for t in multi_report["transactions"])
+        assert multi_report["changes_made"] is False
+        assert journal.read_bytes() == multiple
+        assert source.read_bytes() == before_source
+        assert stage.read_bytes() == before_stage
+
         # A malformed suffix must reject the whole journal and emit no JSON.
         journal.write_bytes(journal_bytes + b"not-a-valid-record\n")
         malformed = run(binary, journal)

@@ -1625,9 +1625,10 @@
       "title": "Preserve worker resource ownership until confirmed join",
       "status": "ACTIVE",
       "prs": [
-        429
+        429,
+        430
       ],
-      "summary": "#429 merged 13/13 exact head, worker_lifecycle PASS, zero changed paths; integrated main pending. Terminal join-boundary simulation in disposable children, public notification refusal and repeated no-retry assertions. Candidate CI pending; CLI terminal path and concurrency acceptance remain open.",
+      "summary": "#429 merged 13/13 exact head, worker_lifecycle PASS, zero changed paths; integrated main pending. Terminal join-boundary simulation in disposable children, public notification refusal and repeated no-retry assertions. Candidate CI pending; CLI terminal path and concurrency acceptance remain open. Actual PR #430 registered.",
       "last_merged_pr": 429,
       "last_merge_sha": "876dbc3484a3cdefeb6c9c2b33699a37b385a04f",
       "tested_head_sha": "80e59585ae9827209fd66eb5e9b33e61c3bd6cda"

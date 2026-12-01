@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-30",
-  "snapshot_main_sha": "876dbc3484a3cdefeb6c9c2b33699a37b385a04f",
+  "snapshot_main_sha": "7ae1acd2e00665ee5fc827ff12171d9a2ce6825d",
   "active_feature_id": "WORKER-JOIN-OWNERSHIP-01",
   "features": [
     {
@@ -1628,10 +1628,10 @@
         429,
         430
       ],
-      "summary": "#429 merged 13/13 exact head, worker_lifecycle PASS, zero changed paths; integrated main pending. Terminal join-boundary simulation in disposable children, public notification refusal and repeated no-retry assertions. Candidate CI pending; CLI terminal path and concurrency acceptance remain open. Actual PR #430 registered.",
-      "last_merged_pr": 429,
-      "last_merge_sha": "876dbc3484a3cdefeb6c9c2b33699a37b385a04f",
-      "tested_head_sha": "80e59585ae9827209fd66eb5e9b33e61c3bd6cda"
+      "summary": "#430 merged 13/13 exact head and integrated main; CLI terminal-path candidate with test-only linker wrapping, three terminal scenarios and positive control; CI pending. Actual PR registration follows creation.",
+      "last_merged_pr": 430,
+      "last_merge_sha": "7ae1acd2e00665ee5fc827ff12171d9a2ce6825d",
+      "tested_head_sha": "862891feecbea4dece4d09dd05f70aeb364907f6"
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

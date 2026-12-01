@@ -1126,6 +1126,22 @@ int main(void) { return P_PIDFD == P_PID ? 1 : 0; }
   add_test(NAME worker_lifecycle COMMAND test_worker_lifecycle)
   set_tests_properties(worker_lifecycle PROPERTIES TIMEOUT 30)
 
+  # Test-only CLI fault boundary. No production hooks or installed target.
+  if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    add_executable(test_cli_terminal_join ${FC_SOURCES}
+      tests/integration/cli_terminal_join_wrap.c)
+    target_include_directories(test_cli_terminal_join PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
+    target_link_libraries(test_cli_terminal_join PRIVATE Threads::Threads m)
+    target_compile_options(test_cli_terminal_join PRIVATE -Wall -Wextra -Wpedantic -Wformat=2 -Wshadow)
+    target_link_options(test_cli_terminal_join PRIVATE
+      -Wl,--wrap=pthread_create -Wl,--wrap=pthread_join -Wl,--wrap=free_config)
+    add_test(NAME cli_terminal_join
+      COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tests/system/test_cli_terminal_join.sh"
+        "$<TARGET_FILE:test_cli_terminal_join>" "$<TARGET_FILE:${PROJECT_NAME}>"
+        "${CMAKE_CURRENT_SOURCE_DIR}/configs/default.conf" "${CMAKE_NM}")
+    set_tests_properties(cli_terminal_join PROPERTIES TIMEOUT 25)
+  endif()
+
   add_executable(test_watcher
     tests/integration/test_watcher.c
     src/watcher/watcher.c

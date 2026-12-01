@@ -1,13 +1,13 @@
 # Messy-File-Cleaner — owner-requested C17 engineering PR
 
-Manual owner authorization required; no scheduled/autonomous engineering.
+Manual owner authorization required; no scheduled/autonomous engineering. Apply [maximum-progress policy](../docs/MAXIMUM_PROGRESS_MANUAL_ENGINEERING.md): batch compatible work, fix existing PR, retain all checks and document actual blockers.
 
 Feature-ID: REPLACE-WITH-ACTIVE-FEATURE-ID
 
 ## Evidence-based feature completion gate (required)
-- Stable feature ID and opened attempts so far (max 5):
+- Stable feature ID and actual registered PR history (no numerical ceiling):
 - This PR's **actual assigned GitHub number** recorded in `docs/feature-budget.json` in this same PR (after creation):
-- Previous feature DONE/PARTIAL/BLOCKED and next READY; no reopening legacy PERF-01:
+- Current active feature, scoped acceptance and next action; retain objective until accepted or explicitly deferred:
 - Non-executed local Ubuntu/Compose and real filesystem/crash/backup acceptance recorded NOT RUN:
 - For genuinely docs-only governance: `Feature-ID: GOVERNANCE-EXEMPT` with `docs(...)` title only and reviewer verification.
 
@@ -38,4 +38,4 @@ Feature-ID: REPLACE-WITH-ACTIVE-FEATURE-ID
 ## Approval
 - [ ] Exact-head applicable checks pass; skipped/not triggered is NOT RUN.
 - [ ] Required independent reviewers/branch protections and unresolved review threads checked.
-- [ ] Standing automation merge authority is confined to safe eligible work; self-review is not independent approval.
+- [ ] Standing manual-session merge authority is confined to safe eligible work; self-review is not independent approval.

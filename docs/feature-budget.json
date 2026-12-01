@@ -1627,9 +1627,10 @@
       "prs": [
         429,
         430,
-        431
+        431,
+        433
       ],
-      "summary": "#431 exact-head 13/13 plus FCJ4 TSan, integrated main 13/13 plus benchmark PASS, zero changed paths, CLI and worker lifecycle PASS. Daemon worker terminal test and rules-only maximum-progress manual policy; candidate CI pending, worker-specific independent concurrency evidence open.",
+      "summary": "#431 exact-head 13/13 plus FCJ4 TSan, integrated main 13/13 plus benchmark PASS, zero changed paths, CLI and worker lifecycle PASS. Daemon worker terminal test and rules-only maximum-progress manual policy; candidate CI pending, worker-specific independent concurrency evidence open. Actual PR #433 registered.",
       "last_merged_pr": 431,
       "last_merge_sha": "e56aaad4f82adf6789199be06aabf7574a8b4ac8",
       "tested_head_sha": "064fcba366e3b487f45b740070633dbcb9587dec"

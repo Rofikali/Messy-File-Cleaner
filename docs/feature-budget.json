@@ -1624,8 +1624,10 @@
       "id": "WORKER-JOIN-OWNERSHIP-01",
       "title": "Preserve worker resource ownership until confirmed join",
       "status": "ACTIVE",
-      "prs": [],
-      "summary": "#428 merged 13/13; shared startup/shutdown ownership retains unconfirmed slots, confirmed joins close exactly once, real join error terminal; CLI terminal exit prevents premature free. Three controlled pre-call injection scenarios, descriptor reuse and restart tests; candidate CI pending. Real error/CLI terminal path and concurrency acceptance remain open."
+      "prs": [
+        429
+      ],
+      "summary": "#428 merged 13/13; shared startup/shutdown ownership retains unconfirmed slots, confirmed joins close exactly once, real join error terminal; CLI terminal exit prevents premature free. Three controlled pre-call injection scenarios, descriptor reuse and restart tests; candidate CI pending. Real error/CLI terminal path and concurrency acceptance remain open. Actual PR #429 registered."
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

@@ -11,6 +11,8 @@
 #include <string.h>
 #include <time.h>
 #include <sys/eventfd.h>
+#include <sys/wait.h>
+#include <stdlib.h>
 
 #include "classifier/classifier.h"
 #include "core/context.h"
@@ -362,6 +364,65 @@ static void test_join_ownership(AppContext *ctx)
     assert(start_workers(ctx, 1) == 0);
     assert(join_workers(ctx) == 0);
     puts("worker_join_ownership=PASS shutdown=2 partial_start=1 retry=3");
+}
+
+/* Run terminal cases in disposable children: ownership is deliberately
+ * unreleasable. No real invalid pthread_t is constructed or retried. */
+static void terminal_join_child(AppContext *ctx, int partial_start)
+{
+    static AppContext other;
+    atomic_store(&ctx->running, 1);
+    lf_init(&ctx->queues[0]);
+    lf_init(&ctx->queues[1]);
+    fc_test_arm_terminal_join_error(0);
+    if (partial_start)
+    {
+        fc_test_fail_pthread_create_after(2);
+        assert(start_workers(ctx, 3) == -1 && errno == EAGAIN);
+    }
+    else
+    {
+        assert(start_workers(ctx, 2) == 0);
+        assert(join_workers(ctx) == -1 && errno == EINVAL);
+    }
+
+    assert(ctx->num_workers == 2);
+    assert(atomic_load(&ctx->running) == 0);
+    int retained = ctx->efd[0];
+    assert(retained >= 0 && fcntl(retained, F_GETFD) >= 0);
+    assert(ctx->efd[1] == -1);
+    assert(fc_test_terminal_join_attempts() == 2U);
+    assert(notify_worker(ctx, 0) == -1 && errno == EINVAL);
+    assert(start_workers(ctx, 1) == -1 && errno == EBUSY);
+    assert(start_workers(&other, 1) == -1 && errno == EBUSY);
+    assert(join_workers(&other) == -1 && errno == EBUSY);
+    for (int i = 0; i < 3; ++i)
+    {
+        assert(join_workers(ctx) == -1 && errno == EINVAL);
+        assert(fc_test_terminal_join_attempts() == 2U);
+        assert(ctx->num_workers == 2 && ctx->efd[0] == retained);
+        assert(ctx->efd[1] == -1 && fcntl(retained, F_GETFD) >= 0);
+    }
+    _Exit(0); /* Kernel reclaims this disposable process's resources. */
+}
+
+static void test_terminal_join_ownership(AppContext *ctx)
+{
+    assert(ctx->num_workers == 0);
+    for (int partial = 0; partial < 2; ++partial)
+    {
+        pid_t pid = fork();
+        assert(pid >= 0);
+        if (pid == 0)
+            terminal_join_child(ctx, partial);
+        int status = 0;
+        pid_t result;
+        do { result = waitpid(pid, &status, 0); }
+        while (result < 0 && errno == EINTR);
+        assert(result == pid && WIFEXITED(status) && WEXITSTATUS(status) == 0);
+        assert(ctx->num_workers == 0);
+    }
+    puts("worker_terminal_join=PASS shutdown=1 partial_start=1 no_retry=6");
 }
 
 int main(void)
@@ -914,6 +975,7 @@ int main(void)
     test_notify_retry_lifecycle(&ctx);
     test_wait_retry_lifecycle(&ctx);
     test_join_ownership(&ctx);
+    test_terminal_join_ownership(&ctx);
     puts("worker lifecycle tests passed");
     return 0;
 }

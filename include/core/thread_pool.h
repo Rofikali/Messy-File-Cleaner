@@ -37,7 +37,8 @@ int join_workers(AppContext *ctx);
 
 /* Wake the single consumer assigned to a queue after a successful enqueue.
  * Requires the owning live pool with a stable count in [1, MAX_WORKERS]
- * matching the actual started count; inconsistent metadata fails with EINVAL.
+ * matching the actual started count; inconsistent metadata or a terminal
+ * join slot fails with EINVAL. Producers must stop before shutdown.
  * Retry EINTR at most three total writes; exhaustion returns -1/EINTR.
  * Saturated nonblocking eventfd remains a successful pending wakeup.
  */
@@ -49,6 +50,9 @@ void fc_test_fail_eventfd_after(int successful_calls);
 void fc_test_fail_pthread_create_after(int successful_calls);
 /* Exclusive serialized fixture: inject EBUSY before the real join, once. */
 void fc_test_fail_pthread_join_after(int successful_calls);
+/* Disposable child only: simulate a terminal join-boundary EINVAL. */
+void fc_test_arm_terminal_join_error(int successful_calls);
+unsigned int fc_test_terminal_join_attempts(void);
 void fc_test_fail_notify_after(int successful_calls);
 /* Exclusive fixture: configuring thread is sole notify/join caller. */
 void fc_test_arm_worker_notify_interruptions(unsigned int interruptions);

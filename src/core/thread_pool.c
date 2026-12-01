@@ -28,6 +28,8 @@ static int join_terminal_error[MAX_WORKERS];
 static int test_eventfd_fail_after = -1;
 static int test_pthread_fail_after = -1;
 static int test_join_fail_after = -1;
+static int test_terminal_join_after = -1;
+static unsigned int test_terminal_join_attempts;
 static int test_notify_fail_after = -1;
 static unsigned int test_notify_interruptions;
 static unsigned int test_notify_write_attempts;
@@ -61,6 +63,17 @@ void fc_test_fail_pthread_create_after(int successful_calls)
 void fc_test_fail_pthread_join_after(int successful_calls)
 {
     test_join_fail_after = successful_calls;
+}
+
+void fc_test_arm_terminal_join_error(int successful_calls)
+{
+    test_terminal_join_after = successful_calls;
+    test_terminal_join_attempts = 0U;
+}
+
+unsigned int fc_test_terminal_join_attempts(void)
+{
+    return test_terminal_join_attempts;
 }
 
 void fc_test_fail_notify_after(int successful_calls)
@@ -227,7 +240,7 @@ int notify_worker(AppContext *ctx, int worker_index)
         ctx->num_workers < 1 || ctx->num_workers > MAX_WORKERS ||
         ctx->num_workers != pool_live_count ||
         worker_index < 0 || worker_index >= ctx->num_workers ||
-        ctx->efd[worker_index] < 0)
+        ctx->efd[worker_index] < 0 || join_terminal_error[worker_index])
     {
         errno = EINVAL;
         return -1;
@@ -530,7 +543,24 @@ static int shutdown_owned_workers(AppContext *ctx)
                 if (test_join_fail_after > 0)
                     test_join_fail_after--;
 #endif
-                join_error = pthread_join(threads_storage[i], NULL);
+                /* Model an error returned from the join boundary without
+                 * invoking pthread_join on an invalid thread identifier. */
+#ifdef FC_TESTING
+                ++test_terminal_join_attempts;
+                if (test_terminal_join_after == 0)
+                {
+                    test_terminal_join_after = -1;
+                    join_error = EINVAL;
+                }
+                else
+                {
+                    if (test_terminal_join_after > 0)
+                        test_terminal_join_after--;
+#endif
+                    join_error = pthread_join(threads_storage[i], NULL);
+#ifdef FC_TESTING
+                }
+#endif
                 if (join_error != 0)
                     join_terminal_error[i] = join_error;
 #ifdef FC_TESTING

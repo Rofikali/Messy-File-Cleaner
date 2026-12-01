@@ -2,6 +2,7 @@
 #define _POSIX_C_SOURCE 200809L
 #include <errno.h>
 #include <pthread.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -37,9 +38,22 @@ int __wrap_pthread_create(pthread_t *thread, const pthread_attr_t *attr,
 int __wrap_pthread_join(pthread_t thread, void **result)
 {
     ++join_calls;
-    if (join_calls == 1U &&
+    if (scenario_is("daemon-worker") && join_calls == 1U)
+    {
+        /* The real watcher must terminate and join before worker shutdown.
+         * SIGTERM is delivered only to this disposable CLI process. */
+        if (raise(SIGTERM) != 0)
+            _Exit(2);
+        int rc = __real_pthread_join(thread, result);
+        if (rc != 0)
+            _Exit(2);
+        fputs("fixture: watcher joined\n", stderr);
+        return 0;
+    }
+    if ((scenario_is("daemon-worker") && join_calls == 2U) ||
+        (join_calls == 1U &&
         (scenario_is("startup") || scenario_is("batch") ||
-         scenario_is("watcher")))
+         scenario_is("watcher"))))
     {
         fputs("fixture: join EINVAL\n", stderr);
         return EINVAL;

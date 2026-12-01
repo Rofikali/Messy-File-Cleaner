@@ -305,6 +305,65 @@ static void test_wait_retry_lifecycle(AppContext *ctx)
     puts("worker_wait_live=PASS cases=6 recheck=PASS drain=PASS restart=PASS");
 }
 
+static void test_join_ownership(AppContext *ctx)
+{
+    /* Fail each possible join position in a two-worker pool. The injection
+     * occurs before the real join, so only this controlled retry is safe. */
+    for (int failed = 0; failed < 2; ++failed)
+    {
+        atomic_store(&ctx->running, 1);
+        lf_init(&ctx->queues[0]);
+        lf_init(&ctx->queues[1]);
+        assert(start_workers(ctx, 2) == 0);
+        int retained = ctx->efd[failed];
+        int released = ctx->efd[1-failed];
+        fc_test_fail_pthread_join_after(failed);
+        errno = 0;
+        assert(join_workers(ctx) == -1 && errno == EBUSY);
+        assert(ctx->num_workers == 2 && ctx->efd[failed] == retained);
+        assert(ctx->efd[1-failed] == -1 && fcntl(retained, F_GETFD) >= 0);
+        errno = 0;
+        assert(fcntl(released, F_GETFD) == -1 && errno == EBADF);
+        assert(start_workers(ctx, 1) == -1 && errno == EBUSY);
+        /* Occupy the released descriptor to prove retry never closes it. */
+        int replacement = eventfd(0, EFD_CLOEXEC | EFD_NONBLOCK);
+        assert(replacement >= 0 && replacement != retained);
+        if (replacement != released)
+        {
+            assert(dup2(replacement, released) == released);
+            assert(close(replacement) == 0);
+        }
+        assert(join_workers(ctx) == 0);
+        assert(ctx->num_workers == 0 && ctx->efd[failed] == -1);
+        assert(fcntl(released, F_GETFD) >= 0);
+        assert(close(released) == 0);
+        errno = 0;
+        assert(fcntl(retained, F_GETFD) == -1 && errno == EBADF);
+    }
+
+    /* Partial startup preserves the original creation error while retaining
+     * the unconfirmed slot, and a controlled retry releases it. */
+    atomic_store(&ctx->running, 1);
+    lf_init(&ctx->queues[0]);
+    lf_init(&ctx->queues[1]);
+    fc_test_fail_pthread_create_after(2);
+    fc_test_fail_pthread_join_after(1);
+    errno = 0;
+    assert(start_workers(ctx, 3) == -1 && errno == EAGAIN);
+    assert(ctx->num_workers == 2 && ctx->efd[0] == -1 && ctx->efd[1] >= 0);
+    int retained = ctx->efd[1];
+    assert(fcntl(retained, F_GETFD) >= 0);
+    assert(start_workers(ctx, 1) == -1 && errno == EBUSY);
+    assert(join_workers(ctx) == 0);
+    assert(ctx->num_workers == 0 && ctx->efd[1] == -1);
+    errno = 0;
+    assert(fcntl(retained, F_GETFD) == -1 && errno == EBADF);
+    atomic_store(&ctx->running, 1);
+    assert(start_workers(ctx, 1) == 0);
+    assert(join_workers(ctx) == 0);
+    puts("worker_join_ownership=PASS shutdown=2 partial_start=1 retry=3");
+}
+
 int main(void)
 {
     test_bounded_wait_retry();
@@ -854,6 +913,7 @@ int main(void)
 
     test_notify_retry_lifecycle(&ctx);
     test_wait_retry_lifecycle(&ctx);
+    test_join_ownership(&ctx);
     puts("worker lifecycle tests passed");
     return 0;
 }

@@ -3,6 +3,7 @@
 #include "journal/fcj3_parser.h"
 #include "journal/fcj3_recovery_classifier.h"
 #include "journal/fcj3_recovery_evidence.h"
+#include "utils/checked_size.h"
 
 #include <errno.h>
 #include <fcntl.h>
@@ -524,12 +525,13 @@ static int report_journal(const char *journal_path)
         goto done;
     }
 
-    if (replay.count > SIZE_MAX / sizeof(*reports))
+    const size_t report_count = replay.count ? replay.count : 1U;
+    if (!fc_size_mul(report_count, sizeof(*reports), NULL))
     {
         fprintf(stderr, "transaction report allocation overflow\n");
         goto done;
     }
-    reports = calloc(replay.count ? replay.count : 1U, sizeof(*reports));
+    reports = calloc(report_count, sizeof(*reports));
     if (!reports)
     {
         fprintf(stderr, "cannot allocate transaction report: %s\n",

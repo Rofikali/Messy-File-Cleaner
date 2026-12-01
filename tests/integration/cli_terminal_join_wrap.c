@@ -22,6 +22,12 @@ static int scenario_is(const char *name)
     return scenario != NULL && strcmp(scenario, name) == 0;
 }
 
+static void *fixture_watcher_complete(void *arg)
+{
+    (void)arg;
+    return NULL;
+}
+
 int __wrap_pthread_create(pthread_t *thread, const pthread_attr_t *attr,
                           void *(*start)(void *), void *arg)
 {
@@ -31,15 +37,21 @@ int __wrap_pthread_create(pthread_t *thread, const pthread_attr_t *attr,
         fputs("fixture: create EAGAIN\n", stderr);
         return EAGAIN;
     }
+    if (scenario_is("daemon-worker") && create_calls == 3U)
+    {
+        fputs("fixture: substitute terminating watcher\n", stderr);
+        return __real_pthread_create(thread, attr, fixture_watcher_complete, arg);
+    }
     return __real_pthread_create(thread, attr, start, arg);
 }
 
 int __wrap_pthread_join(pthread_t thread, void **result)
 {
     ++join_calls;
-    if (join_calls == 1U &&
-        (scenario_is("startup") || scenario_is("batch") ||
-         scenario_is("watcher")))
+    if ((join_calls == 1U &&
+         (scenario_is("startup") || scenario_is("batch") ||
+          scenario_is("watcher"))) ||
+        (join_calls == 2U && scenario_is("daemon-worker")))
     {
         fputs("fixture: join EINVAL\n", stderr);
         return EINVAL;

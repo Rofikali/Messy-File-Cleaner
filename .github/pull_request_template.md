@@ -5,9 +5,9 @@ Manual owner authorization required; no scheduled/autonomous engineering.
 Feature-ID: REPLACE-WITH-ACTIVE-FEATURE-ID
 
 ## Evidence-based feature completion gate (required)
-- Stable feature ID and opened attempts so far (max 5):
+- Stable feature ID and actual PR history (no numerical cap):
 - This PR's **actual assigned GitHub number** recorded in `docs/feature-budget.json` in this same PR (after creation):
-- Previous feature DONE/PARTIAL/BLOCKED and next READY; no reopening legacy PERF-01:
+- Current acceptance, remaining gaps, and next authorized action; no forced feature switch or artificial PR splitting:
 - Non-executed local Ubuntu/Compose and real filesystem/crash/backup acceptance recorded NOT RUN:
 - For genuinely docs-only governance: `Feature-ID: GOVERNANCE-EXEMPT` with `docs(...)` title only and reviewer verification.
 
@@ -38,4 +38,5 @@ Feature-ID: REPLACE-WITH-ACTIVE-FEATURE-ID
 ## Approval
 - [ ] Exact-head applicable checks pass; skipped/not triggered is NOT RUN.
 - [ ] Required independent reviewers/branch protections and unresolved review threads checked.
-- [ ] Standing automation merge authority is confined to safe eligible work; self-review is not independent approval.
+- [ ] Manual-session merge authority is confined to safe eligible work; self-review is not independent approval. No scheduler or unattended merge.
+- [ ] Maximum-progress continuation: batch all safely compatible related work on one branch and fix the active PR first; record genuine stopping conditions, never stop solely at a PR or subtask count.

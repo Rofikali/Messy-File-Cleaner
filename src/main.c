@@ -568,6 +568,8 @@ int main(int argc, char *argv[])
     if (start_workers(&ctx, ctx.cfg.worker_threads) != 0)
     {
         fprintf(stderr, "Failed to start worker pool: %s\n", strerror(errno));
+        if (ctx.num_workers != 0)
+            _Exit(EXIT_FAILURE); /* Unconfirmed join: leave resources to process exit. */
         free(canonical_root);
         free_config(&ctx.cfg);
         return 1;
@@ -606,6 +608,8 @@ int main(int argc, char *argv[])
         if (join_workers(&ctx) != 0)
         {
             fprintf(stderr, "Worker shutdown failed: %s\n", strerror(errno));
+            if (ctx.num_workers != 0)
+                _Exit(EXIT_FAILURE); /* Do not free resources still referenced by workers. */
             exit_status = 1;
         }
         if (atomic_load(&ctx.worker_error) != 0)
@@ -648,13 +652,15 @@ int main(int argc, char *argv[])
             if (join_error != 0)
             {
                 fprintf(stderr, "Failed to join watcher thread: %s\n", strerror(join_error));
-                exit_status = 1;
+                _Exit(EXIT_FAILURE); /* Producer termination is unconfirmed. */
             }
         }
 
         if (join_workers(&ctx) != 0)
         {
             fprintf(stderr, "Worker shutdown failed: %s\n", strerror(errno));
+            if (ctx.num_workers != 0)
+                _Exit(EXIT_FAILURE); /* Do not free resources still referenced by workers. */
             exit_status = 1;
         }
         if (atomic_load(&ctx.worker_error) != 0 ||

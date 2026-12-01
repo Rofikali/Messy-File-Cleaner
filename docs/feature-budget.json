@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-30",
-  "snapshot_main_sha": "5492575b329b0857176b8735a0c19560ce1e7687",
+  "snapshot_main_sha": "5533ccf8d97a9087a04b44ee3c1ef229b4439a3b",
   "active_feature_id": "WORKER-JOIN-OWNERSHIP-01",
   "features": [
     {
@@ -1624,8 +1624,10 @@
       "id": "WORKER-JOIN-OWNERSHIP-01",
       "title": "Preserve worker resource ownership until confirmed join",
       "status": "ACTIVE",
-      "prs": [],
-      "summary": "Design first: join failure must not imply thread termination. Audit normal shutdown, partial startup unwind and caller context lifetime; require deterministic injected failure, retained unconfirmed ownership, refusal of restart, controlled retry, exactly-once cleanup, normal drain/restart and CI. Implementation NOT STARTED; no destructive activation."
+      "prs": [
+        429
+      ],
+      "summary": "#428 merged 13/13; shared startup/shutdown ownership retains unconfirmed slots, confirmed joins close exactly once, real join error terminal; CLI terminal exit prevents premature free. Three controlled pre-call injection scenarios, descriptor reuse and restart tests; candidate CI pending. Real error/CLI terminal path and concurrency acceptance remain open. Actual PR #429 registered."
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

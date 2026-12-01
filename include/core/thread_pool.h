@@ -11,7 +11,9 @@ typedef struct
     int efd;
 } WorkerArgs;
 
-/* Starts all requested workers or cleans up every partially started worker.
+/* Starts all requested workers or attempts to join partially started workers.
+ * If startup fails and ctx->num_workers remains nonzero, ownership is retained;
+ * keep context and referenced resources alive. See join_workers below.
  * Only one pool may own the process-wide thread storage. Caller initializes
  * ctx->num_workers to zero and ctx->running; duplicate starts fail with EBUSY.
  * Serialize start/join across contexts; stop producers before join.
@@ -26,6 +28,10 @@ int start_workers(AppContext *ctx, int num_threads);
  * Invalid count fails with EINVAL; a non-owner or inconsistent ownership fails
  * with EBUSY before changing state. An in-range count that differs from the
  * actual started count also fails with EBUSY. Caller retains ownership on rejection.
+ * A nonzero count after failure means at least one join was not confirmed;
+ * retain context, configuration and descriptors, and refuse restart. The count
+ * is the original started slot span, not the number still pending. Real join
+ * errors are terminal for the affected slot; no arbitrary pthread_t retry.
  */
 int join_workers(AppContext *ctx);
 
@@ -41,6 +47,8 @@ int notify_worker(AppContext *ctx, int worker_index);
 /* Deterministic fault injection for worker-start cleanup tests only. */
 void fc_test_fail_eventfd_after(int successful_calls);
 void fc_test_fail_pthread_create_after(int successful_calls);
+/* Exclusive serialized fixture: inject EBUSY before the real join, once. */
+void fc_test_fail_pthread_join_after(int successful_calls);
 void fc_test_fail_notify_after(int successful_calls);
 /* Exclusive fixture: configuring thread is sole notify/join caller. */
 void fc_test_arm_worker_notify_interruptions(unsigned int interruptions);

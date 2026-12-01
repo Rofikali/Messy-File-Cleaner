@@ -21,10 +21,13 @@ static pthread_t threads_storage[MAX_WORKERS];
 static AppContext *pool_owner;
 /* Track the actual started count independently of caller metadata. */
 static int pool_live_count;
+static int join_pending[MAX_WORKERS];
+static int join_terminal_error[MAX_WORKERS];
 
 #ifdef FC_TESTING
 static int test_eventfd_fail_after = -1;
 static int test_pthread_fail_after = -1;
+static int test_join_fail_after = -1;
 static int test_notify_fail_after = -1;
 static unsigned int test_notify_interruptions;
 static unsigned int test_notify_write_attempts;
@@ -53,6 +56,11 @@ void fc_test_fail_eventfd_after(int successful_calls)
 void fc_test_fail_pthread_create_after(int successful_calls)
 {
     test_pthread_fail_after = successful_calls;
+}
+
+void fc_test_fail_pthread_join_after(int successful_calls)
+{
+    test_join_fail_after = successful_calls;
 }
 
 void fc_test_fail_notify_after(int successful_calls)
@@ -487,25 +495,77 @@ static void *worker(void *arg)
     return NULL;
 }
 
-static void cleanup_started_workers(AppContext *ctx, int started)
+/* Slots retain their original indices until every join is confirmed.
+ * A real pthread_join error is terminal for that slot: retrying an unknown
+ * pthread_t lifetime is not supported. Test-only pre-call refusal is retryable. */
+static int shutdown_owned_workers(AppContext *ctx)
 {
     atomic_store(&ctx->running, 0);
-    ctx->num_workers = started;
-    pool_live_count = started;
+    int saved_errno = 0;
+    int remaining = 0;
 
-    for (int i = 0; i < started; i++)
-        (void)notify_worker(ctx, i);
-
-    for (int i = 0; i < started; i++)
+    for (int i = 0; i < pool_live_count; i++)
     {
-        (void)pthread_join(threads_storage[i], NULL);
-        close(ctx->efd[i]);
+        if (join_pending[i] && !join_terminal_error[i] &&
+            notify_worker(ctx, i) != 0 && saved_errno == 0)
+            saved_errno = errno;
+    }
+
+    for (int i = 0; i < pool_live_count; i++)
+    {
+        if (!join_pending[i])
+            continue;
+
+        int join_error = join_terminal_error[i];
+        if (join_error == 0)
+        {
+#ifdef FC_TESTING
+            if (test_join_fail_after == 0)
+            {
+                test_join_fail_after = -1;
+                join_error = EBUSY; /* Deliberately do not call pthread_join. */
+            }
+            else
+            {
+                if (test_join_fail_after > 0)
+                    test_join_fail_after--;
+#endif
+                join_error = pthread_join(threads_storage[i], NULL);
+                if (join_error != 0)
+                    join_terminal_error[i] = join_error;
+#ifdef FC_TESTING
+            }
+#endif
+        }
+        if (join_error != 0)
+        {
+            remaining++;
+            if (saved_errno == 0)
+                saved_errno = join_error;
+            continue;
+        }
+
+        join_pending[i] = 0;
+        /* On Linux close is not retried, even after an error. */
+        if (close(ctx->efd[i]) != 0 && saved_errno == 0)
+            saved_errno = errno;
         ctx->efd[i] = -1;
     }
 
-    ctx->num_workers = 0;
-    pool_live_count = 0;
-    pool_owner = NULL;
+    if (remaining == 0)
+    {
+        ctx->num_workers = 0;
+        pool_live_count = 0;
+        pool_owner = NULL;
+    }
+    if (atomic_load(&ctx->worker_error) != 0 && saved_errno == 0)
+        saved_errno = EIO;
+    if (saved_errno != 0)
+    {
+        errno = saved_errno;
+        return -1;
+    }
+    return 0;
 }
 
 int start_workers(AppContext *ctx, int num_threads)
@@ -528,6 +588,8 @@ int start_workers(AppContext *ctx, int num_threads)
     }
     pool_owner = ctx;
     pool_live_count = 0;
+    memset(join_pending, 0, sizeof(join_pending));
+    memset(join_terminal_error, 0, sizeof(join_terminal_error));
     atomic_store(&ctx->active_workers, 0);
     atomic_store(&ctx->worker_error, 0);
     ctx->num_workers = 0;
@@ -540,7 +602,7 @@ int start_workers(AppContext *ctx, int num_threads)
         if (event_fd < 0)
         {
             int saved_errno = errno;
-            cleanup_started_workers(ctx, i);
+            (void)shutdown_owned_workers(ctx);
             errno = saved_errno;
             return -1;
         }
@@ -556,11 +618,12 @@ int start_workers(AppContext *ctx, int num_threads)
         {
             close(event_fd);
             ctx->efd[i] = -1;
-            cleanup_started_workers(ctx, i);
+            (void)shutdown_owned_workers(ctx);
             errno = create_error;
             return -1;
         }
 
+        join_pending[i] = 1;
         ctx->num_workers = i + 1;
         pool_live_count = i + 1;
     }
@@ -585,46 +648,5 @@ int join_workers(AppContext *ctx)
         return -1;
     }
 
-    atomic_store(&ctx->running, 0);
-    int status = 0;
-    int saved_errno = 0;
-
-    for (int i = 0; i < ctx->num_workers; i++)
-    {
-        if (notify_worker(ctx, i) != 0 && status == 0)
-        {
-            status = -1;
-            saved_errno = errno;
-        }
-    }
-
-    for (int i = 0; i < ctx->num_workers; i++)
-    {
-        int join_error = pthread_join(threads_storage[i], NULL);
-        if (join_error != 0 && status == 0)
-        {
-            status = -1;
-            saved_errno = join_error;
-        }
-
-        if (close(ctx->efd[i]) != 0 && status == 0)
-        {
-            status = -1;
-            saved_errno = errno;
-        }
-        ctx->efd[i] = -1;
-    }
-
-    ctx->num_workers = 0;
-    pool_live_count = 0;
-    pool_owner = NULL;
-    if (atomic_load(&ctx->worker_error) != 0 && status == 0)
-    {
-        status = -1;
-        saved_errno = EIO;
-    }
-
-    if (status != 0)
-        errno = saved_errno;
-    return status;
+    return shutdown_owned_workers(ctx);
 }

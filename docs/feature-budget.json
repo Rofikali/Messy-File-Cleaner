@@ -1626,9 +1626,10 @@
       "status": "ACTIVE",
       "prs": [
         429,
-        430
+        430,
+        431
       ],
-      "summary": "#430 merged 13/13 exact head and integrated main; CLI terminal-path candidate with test-only linker wrapping, three terminal scenarios and positive control; CI pending. Actual PR registration follows creation.",
+      "summary": "#430 merged 13/13 exact head and integrated main; CLI terminal-path candidate with test-only linker wrapping, three terminal scenarios and positive control; CI pending. Actual PR #431 registered.",
       "last_merged_pr": 430,
       "last_merge_sha": "7ae1acd2e00665ee5fc827ff12171d9a2ce6825d",
       "tested_head_sha": "862891feecbea4dece4d09dd05f70aeb364907f6"

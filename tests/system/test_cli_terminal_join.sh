@@ -48,9 +48,14 @@ for scenario in startup batch watcher daemon-worker; do
   if [[ "$scenario" == startup ]]; then
     grep -Fxq 'fixture: create EAGAIN' "$scenario.stderr"
   elif [[ "$scenario" == daemon-worker ]]; then
-    grep -Fxq 'fixture: watcher joined' "$scenario.stderr"
-    # Ensure confirmed producer join precedes injected worker failure.
-    test "$(grep -E '^fixture: (watcher joined|join EINVAL)
+    # Confirm producer join before the simulated worker join failure.
+    markers="$(grep -Ex 'fixture: (watcher joined|join EINVAL)' "$scenario.stderr")"
+    test "$markers" = "$(printf '%s\n%s' 'fixture: watcher joined' 'fixture: join EINVAL')"
+    if grep -Fq 'Failed to join watcher thread:' "$scenario.stderr"; then
+      echo 'Unexpected watcher join failure' >&2
+      exit 1
+    fi
+  fi
   if grep -Fq 'fixture: free_config' "$scenario.stderr"; then
     echo "Unsafe configuration cleanup: $scenario" >&2
     exit 1
@@ -73,50 +78,3 @@ if grep -Eq '[[:space:]]__wrap_(pthread_create|pthread_join|free_config)$' produ
   exit 1
 fi
 echo 'cli_terminal_join=PASS startup=1 batch=1 watcher=1 daemon_worker=1 positive_control=1'
- "$scenario.stderr")" = 
-  if grep -Fq 'fixture: free_config' "$scenario.stderr"; then
-    echo "Unsafe configuration cleanup: $scenario" >&2
-    exit 1
-  fi
-  if grep -Eq 'Batch complete|dry_run_summary' "$scenario.stdout"; then
-    echo "Unexpected completion/report: $scenario" >&2
-    exit 1
-  fi
-  cmp expected input/fixture.jpg
-  test "$(find input -mindepth 1 | wc -l)" -eq 1
-  test ! -e Jpeg
-  test ! -e journal
-done
-
-# The installed-candidate target must not contain the fixture wrappers.
-"$nm" --defined-only "$production" >production.symbols
-grep -Eq '[[:space:]]main$' production.symbols
-if grep -Eq '[[:space:]]__wrap_(pthread_create|pthread_join|free_config)$' production.symbols; then
-  echo 'Fixture wrapper leaked into production target' >&2
-  exit 1
-fi
-echo 'cli_terminal_join=PASS startup=1 batch=1 watcher=1 positive_control=1'
-fixture: watcher joined\nfixture: join EINVAL'
-  fi
-  if grep -Fq 'fixture: free_config' "$scenario.stderr"; then
-    echo "Unsafe configuration cleanup: $scenario" >&2
-    exit 1
-  fi
-  if grep -Eq 'Batch complete|dry_run_summary' "$scenario.stdout"; then
-    echo "Unexpected completion/report: $scenario" >&2
-    exit 1
-  fi
-  cmp expected input/fixture.jpg
-  test "$(find input -mindepth 1 | wc -l)" -eq 1
-  test ! -e Jpeg
-  test ! -e journal
-done
-
-# The installed-candidate target must not contain the fixture wrappers.
-"$nm" --defined-only "$production" >production.symbols
-grep -Eq '[[:space:]]main$' production.symbols
-if grep -Eq '[[:space:]]__wrap_(pthread_create|pthread_join|free_config)$' production.symbols; then
-  echo 'Fixture wrapper leaked into production target' >&2
-  exit 1
-fi
-echo 'cli_terminal_join=PASS startup=1 batch=1 watcher=1 positive_control=1'

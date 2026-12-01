@@ -1628,9 +1628,10 @@
         429,
         430,
         431,
-        432
+        432,
+        433
       ],
-      "summary": "#431 merged; exact head 13/13 required + FCJ4 TSan; integrated main 13/13 + benchmark, zero changed paths; worker and CLI tests PASS. Daemon worker terminal fixture and binding maximum-progress governance candidate; CI pending; worker-specific concurrency evidence remains open. Actual PR #432 registered.",
+      "summary": "#431 merged exact-head and integrated main PASS. #432 failed CLI shell syntax; corrected test reconstructed from #431 with real watcher join then simulated worker EINVAL. Overlapping #433 retained in actual PR history, not an integration candidate. Corrected #432 CI pending; worker-specific independent concurrency evidence open.",
       "last_merged_pr": 431,
       "last_merge_sha": "e56aaad4f82adf6789199be06aabf7574a8b4ac8",
       "tested_head_sha": "064fcba366e3b487f45b740070633dbcb9587dec"

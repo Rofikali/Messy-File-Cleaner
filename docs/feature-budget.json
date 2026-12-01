@@ -2,8 +2,8 @@
   "schema_version": 2,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-30",
-  "snapshot_main_sha": "87c32d7d4ab42551418e497b1b00bf5ac37253b2",
-  "active_feature_id": "RESOURCE-CHECKED-SIZE-01",
+  "snapshot_main_sha": "5492575b329b0857176b8735a0c19560ce1e7687",
+  "active_feature_id": "WORKER-JOIN-OWNERSHIP-01",
   "features": [
     {
       "id": "PERF-01",
@@ -1603,7 +1603,7 @@
     {
       "id": "RESOURCE-CHECKED-SIZE-01",
       "title": "Shared checked size arithmetic for resource extent validation",
-      "status": "ACTIVE",
+      "status": "DONE",
       "prs": [
         418,
         419,
@@ -1615,10 +1615,17 @@
         426,
         427
       ],
-      "summary": "#426 merged exact head 13/13, FCJ4 writer unit PASS, zero changed paths. Scoped allocation-site review; consolidate report dynamic extent and add empty/multi-report tests. Fixed-size and disabled mover exceptions recorded. Candidate CI pending; integrated main not fully verified; no release or speed claim. Actual PR #427 registered.",
-      "last_merged_pr": 426,
-      "last_merge_sha": "87c32d7d4ab42551418e497b1b00bf5ac37253b2",
-      "tested_head_sha": "ce5e97e945dd5002044e14a39de7039f233063b3"
+      "summary": "Scoped DONE: nine merged PRs, #427 exact head and integrated main 13/13 PASS, zero changed paths, no review threads, integrated C17 115 passed/2 skipped/5 disabled. Shared checked arithmetic and bounded extent regression acceptance; no whole-program safety, independent host, new sanitizer or speed claim.",
+      "last_merged_pr": 427,
+      "last_merge_sha": "5492575b329b0857176b8735a0c19560ce1e7687",
+      "tested_head_sha": "64f9f556f5177fd0eef705ce44eadece6ded2cf4"
+    },
+    {
+      "id": "WORKER-JOIN-OWNERSHIP-01",
+      "title": "Preserve worker resource ownership until confirmed join",
+      "status": "ACTIVE",
+      "prs": [],
+      "summary": "Design first: join failure must not imply thread termination. Audit normal shutdown, partial startup unwind and caller context lifetime; require deterministic injected failure, retained unconfirmed ownership, refusal of restart, controlled retry, exactly-once cleanup, normal drain/restart and CI. Implementation NOT STARTED; no destructive activation."
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

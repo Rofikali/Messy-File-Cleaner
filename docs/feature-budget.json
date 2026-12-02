@@ -1677,9 +1677,10 @@
         445,
         446,
         447,
-        448
+        448,
+        449
       ],
-      "summary": "#448 exact head 13/13 plus watcher/worker/FCJ4 TSan PASS, identical merge tree, no review threads; integrated-main not independently verified. Candidate existing C generator nested-tree exact routing/preservation at 1 and 4 workers; bounded CTest and Windows-client Codespaces runbook; characterize compound-key final suffix without grammar changes. Local build, candidate CI and manual Codespaces run NOT RUN; generator join-failure review separate.",
+      "summary": "#448 exact head 13/13 plus watcher/worker/FCJ4 TSan PASS, identical merge tree, no review threads; integrated-main not independently verified. PR #449 candidate existing C generator nested-tree exact routing/preservation at 1 and 4 workers; bounded CTest and Windows-client Codespaces runbook; characterize compound-key final suffix without grammar changes. Local build, candidate CI and manual Codespaces run NOT RUN; generator join-failure review separate.",
       "last_merged_pr": 448,
       "last_merge_sha": "da00232d2c4c28fe42105780e3287e16e02f5025",
       "tested_head_sha": "c60b005941458129d13e411981a43b49cf69a44d"

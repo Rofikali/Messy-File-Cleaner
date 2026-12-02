@@ -792,9 +792,9 @@ int main(void)
     assert(count_open_fds() == retry_fds);
     assert(access(error_a, F_OK) == 0 && access(error_b, F_OK) == 0);
 
-    /* Deterministic cancellation between attempts: no callback or further
-     * metadata lookup after the injected interruption sets the stop flag. */
-    for (unsigned int attempts = 1; attempts <= 2; ++attempts)
+    /* Deterministic cancellation between attempts and on the last allowed
+     * interruption: no callback or further metadata lookup after stop. */
+    for (unsigned int attempts = 1; attempts <= 3; ++attempts)
     {
         atomic_store(&stop_signal, 0);
         found_count = 0;
@@ -815,6 +815,8 @@ int main(void)
                (strcmp(found[0], error_b) == 0 && strcmp(found[1], error_a) == 0));
         assert(count_open_fds() == retry_fds);
     }
+
+    puts("scanner_entry_eintr_cancel=PASS attempts=1,2,3 exhausted_without_cancel=1 recovery=3");
 
     /* Resource exhaustion during entry metadata lookup stops discovery,
      * rather than visiting the remaining file. Ordinary EACCES above

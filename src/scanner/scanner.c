@@ -216,7 +216,11 @@ static int inspect_entry_retry(int fd, const char *name, struct stat *metadata,
         if (errno != EINTR)
             return -1;
     }
-    return -1; /* errno remains EINTR; do not retry indefinitely. */
+    /* Cancellation during the final interrupted attempt must be observed
+     * before reporting exhaustion, just as for opened-directory identity. */
+    if (stop_signal && atomic_load_explicit(stop_signal, memory_order_relaxed) != 0)
+        errno = ECANCELED;
+    return -1; /* Otherwise preserve EINTR; do not retry indefinitely. */
 }
 
 static int inspect_opened_directory(int fd, struct stat *metadata, int is_root)

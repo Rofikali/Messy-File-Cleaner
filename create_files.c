@@ -248,7 +248,8 @@ int main(int argc, char **argv)
             if (thread_error != 0) {
                 fprintf(stderr, "pthread_create failed: %s\n",
                         strerror(thread_error));
-                atomic_store(&first_error, thread_error);
+                int expected = 0;
+                (void)atomic_compare_exchange_strong(&first_error, &expected, thread_error);
                 atomic_store(&stop, 1);
                 break;
             }
@@ -259,10 +260,16 @@ int main(int argc, char **argv)
     for (unsigned int i = 0; i < started; ++i) {
         const int join_error = pthread_join(threads[i], NULL);
         if (join_error != 0) {
+            /* A failed join does not prove termination. Workers may still
+             * reference heap state, stack atomics and the directory fd.
+             * Do not retry an arbitrary pthread_t or unwind those owners.
+             * This standalone process can fail closed and let the OS reclaim
+             * its resources; leave the disposable partial output untouched. */
+            atomic_store(&stop, 1);
             fprintf(stderr, "pthread_join failed: %s\n", strerror(join_error));
-            if (atomic_load(&first_error) == 0) {
-                atomic_store(&first_error, join_error);
-            }
+            fputs("Generator termination unconfirmed; partial output retained.\n", stderr);
+            (void)fflush(stderr);
+            _Exit(EXIT_FAILURE);
         }
     }
 

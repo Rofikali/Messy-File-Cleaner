@@ -2,8 +2,8 @@
   "schema_version": 2,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-30",
-  "snapshot_main_sha": "7593a2b2d88fb58439dc825c41ee27bb10d61bcb",
-  "active_feature_id": "CLASSIFIER-ROUTING-CONTRACT-01",
+  "snapshot_main_sha": "8047f6bb83036ea06f95cbea45135cccc6dbc67c",
+  "active_feature_id": "FIXTURE-GENERATOR-JOIN-01",
   "features": [
     {
       "id": "PERF-01",
@@ -1668,7 +1668,7 @@
     {
       "id": "CLASSIFIER-ROUTING-CONTRACT-01",
       "title": "Make classifier routing and borrowed-result contract explicit",
-      "status": "ACTIVE",
+      "status": "DONE",
       "prs": [
         441,
         442,
@@ -1681,10 +1681,19 @@
         449,
         450
       ],
-      "summary": "#449 exact head 13/13 plus worker/watcher/FCJ4 TSan PASS, identical tree, no review threads; separate integrated-main workflows unavailable. Owner #448 Codespaces C17 Release 3003/3003 previews, zero moves/failures, SHA-256/tree preserved; C17 Debug 112 passed/1 skipped/5 disabled, zero failures. #449 script absent in older checkout; rerun after pull. PR #450 candidate checked protected-path status and borrowed-result tests; candidate CI/local build NOT RUN. Scoped closure then generator join ownership and warning review; no independent host claim.",
-      "last_merged_pr": 449,
-      "last_merge_sha": "7593a2b2d88fb58439dc825c41ee27bb10d61bcb",
-      "tested_head_sha": "fd94050a6865aa3ae249270b44ae8add8fced895"
+      "summary": "#450 exact head 13/13 PASS, identical merge tree, no review threads, C17 Release classifier_unit/generated_tree_preview PASS. Owner #449 four 3003/30003-file runs at 1/4 workers PASS, 66012 previews total, exact routes, symlinks skipped and preservation. Scoped routing and borrowed lifetime accepted; separate integrated-main workflows unavailable, no concurrent reload/whole-map/native Windows/independent host claim.",
+      "last_merged_pr": 450,
+      "last_merge_sha": "8047f6bb83036ea06f95cbea45135cccc6dbc67c",
+      "tested_head_sha": "b3c3dc97d25c2d1eaf4b7ad9afb3419a6f7be74a"
+    },
+    {
+      "id": "FIXTURE-GENERATOR-JOIN-01",
+      "title": "Preserve fixture generator resource ownership on unconfirmed thread join",
+      "status": "ACTIVE",
+      "prs": [
+        451
+      ],
+      "summary": "PR #451 candidate: Standalone generator fail-closed _Exit on unconfirmed join; preserve first error during partial startup; Linux linker fixture positive/partial startup/live join error, no post-failure cleanup/retry and ordinary target symbol isolation. Owner requested repository __pycache__/ ignore. Candidate CI/local test NOT RUN."
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

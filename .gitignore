@@ -34,6 +34,9 @@
 **/*.profraw
 **/*.profdata
 
+# Python test-tool bytecode caches (not source or production dependencies)
+__pycache__/
+
 # Generated benchmark data; published evidence belongs in CI artifacts
 /benchmark-results/
 

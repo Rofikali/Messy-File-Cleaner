@@ -1200,6 +1200,19 @@ int main(void) { return P_PIDFD == P_PID ? 1 : 0; }
             "$<TARGET_FILE:create-files>"
   )
   set_tests_properties(fixture_generator_safety PROPERTIES TIMEOUT 60)
+  if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    add_executable(test_fixture_generator_join create_files.c
+      tests/integration/fixture_generator_join_wrap.c)
+    target_link_libraries(test_fixture_generator_join PRIVATE Threads::Threads)
+    target_compile_options(test_fixture_generator_join PRIVATE
+      -Wall -Wextra -Wpedantic -Wformat=2 -Wshadow -Wstrict-prototypes)
+    target_link_options(test_fixture_generator_join PRIVATE
+      -Wl,--wrap=pthread_create -Wl,--wrap=pthread_join -Wl,--wrap=free -Wl,--wrap=close)
+    add_test(NAME fixture_generator_join_ownership
+      COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tests/system/test_fixture_generator_join.sh"
+        "$<TARGET_FILE:test_fixture_generator_join>" "$<TARGET_FILE:create-files>" "${CMAKE_NM}")
+    set_tests_properties(fixture_generator_join_ownership PROPERTIES TIMEOUT 25)
+  endif()
   add_test(NAME generated_tree_preview
     COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tests/system/test_generated_tree_preview.sh"
       "$<TARGET_FILE:create-files>" "$<TARGET_FILE:${PROJECT_NAME}>"

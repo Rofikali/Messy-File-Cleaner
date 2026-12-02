@@ -799,6 +799,43 @@ static void test_live_watcher_backpressure_cancellation(void)
     puts("watcher_live_backpressure_cancellation=PASS cases=2 fifo_and_fixture_preserved");
 }
 
+/* Compare the actual preview diagnostics, after restoring stderr and
+ * joining both threads. Exact order/count detects duplicate or substituted
+ * paths even when aggregate preview counters would still match. */
+static void expect_watcher_preview_line(FILE *trace, const char *path)
+{
+    char expected[512], observed[512];
+    int n = snprintf(expected, sizeof(expected), "Would move: %s -> Others/\n", path);
+    assert(n > 0 && (size_t)n < sizeof(expected));
+    if (!fgets(observed, sizeof(observed), trace))
+    {
+        fprintf(stderr, "Missing watcher preview: %s", expected);
+        assert(0);
+    }
+    if (strcmp(observed, expected) != 0)
+    {
+        fprintf(stderr, "Watcher preview mismatch: expected %sreceived %s",
+                expected, observed);
+        assert(0);
+    }
+}
+
+static void verify_watcher_preview_trace(FILE *trace, char paths[3][256],
+                                         unsigned int admitted)
+{
+    assert(fseek(trace, 0, SEEK_SET) == 0);
+    for (int i = 0; i < QUEUE_SIZE - 1; ++i)
+    {
+        char path[32];
+        int n = snprintf(path, sizeof(path), "fixture-%d", i);
+        assert(n > 0 && (size_t)n < sizeof(path));
+        expect_watcher_preview_line(trace, path);
+    }
+    for (unsigned int i = 0; i < admitted; ++i)
+        expect_watcher_preview_line(trace, paths[i]);
+    assert(fgetc(trace) == EOF && !ferror(trace));
+}
+
 /* The real worker holds one dequeued fixture at the existing test gate.
  * The watcher fills that freed slot, then encounters a full ring on the
  * second real event. No controller queue access while either thread lives.
@@ -814,9 +851,19 @@ static void test_live_watcher_consumer_recovery(void)
         int n = snprintf(paths[i], sizeof(paths[i]), "%s/%s", root, names[i]);
         assert(n > 0 && (size_t)n < sizeof(paths[i]));
     }
-    const size_t baseline = watcher_fd_count();
+    const size_t initial_fds = watcher_fd_count();
     for (int cancel = 0; cancel <= 1; ++cancel)
     {
+        /* Two extra descriptors belong exclusively to the capture fixture.
+         * tmpfile is anonymous/unlinked; never write to a user path. */
+        FILE *trace = tmpfile();
+        assert(trace != NULL);
+        int saved_stderr = dup(STDERR_FILENO);
+        assert(saved_stderr >= 0);
+        assert(fflush(stderr) == 0);
+        assert(dup2(fileno(trace), STDERR_FILENO) == STDERR_FILENO);
+        const size_t baseline = watcher_fd_count();
+        assert(baseline == initial_fds + 2);
         assert(ctx.num_workers == 0);
         assert(atomic_load(&ctx.active_workers) == 0);
         fill_watcher_fixture_ring();
@@ -910,7 +957,12 @@ static void test_live_watcher_consumer_recovery(void)
         }
 
         /* Producers have joined; worker shutdown may now drain and close. */
-        assert(join_workers(&ctx) == 0);
+        int joined = join_workers(&ctx);
+        /* Restore the diagnostic stream before reporting trace mismatches. */
+        assert(fflush(stderr) == 0);
+        assert(dup2(saved_stderr, STDERR_FILENO) == STDERR_FILENO);
+        assert(close(saved_stderr) == 0);
+        assert(joined == 0);
         const unsigned long admitted = cancel ? 1UL : 3UL;
         const unsigned long observed = cancel ? 2UL : 3UL;
         assert(atomic_load(&ctx.metrics.events_seen) == seen + observed);
@@ -927,7 +979,10 @@ static void test_live_watcher_consumer_recovery(void)
         int expected_index = (int)((QUEUE_SIZE - 1UL + admitted) % QUEUE_SIZE);
         assert(atomic_load(&ctx.queues[0].head) == expected_index);
         assert(atomic_load(&ctx.queues[0].tail) == expected_index);
-        assert(watcher_fd_count() == baseline);
+        assert(watcher_fd_count() == baseline - 1);
+        verify_watcher_preview_trace(trace, paths, (unsigned int)admitted);
+        assert(fclose(trace) == 0);
+        assert(watcher_fd_count() == initial_fds);
         for (size_t i = 0; i < (cancel ? 2U : 3U); ++i)
         {
             char bytes[5] = {0};
@@ -941,14 +996,20 @@ static void test_live_watcher_consumer_recovery(void)
         }
         atomic_store(&ctx.stop_signal, 0);
     }
-    assert(rmdir(root) == 0 && watcher_fd_count() == baseline);
-    puts("watcher_live_consumer_recovery=PASS resume=1 cancel=1 exact_counts_and_indices");
+    assert(rmdir(root) == 0 && watcher_fd_count() == initial_fds);
+    puts("watcher_live_consumer_recovery=PASS resume=1 cancel=1 exact_fifo_counts_and_indices");
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
-    test_bounded_watcher_read();
-    test_dispatch_bounds();
+    const int focused = argc == 2 && strcmp(argv[1], "--backpressure-only") == 0;
+    if (argc != 1 && !focused)
+        return EXIT_FAILURE;
+    if (!focused)
+    {
+        test_bounded_watcher_read();
+        test_dispatch_bounds();
+    }
     hashmap_init(&ctx.cfg.ext_map, entries, 64);
     classifier_init(&ctx.classifier, &ctx.cfg.ext_map, "Others/");
 
@@ -967,6 +1028,14 @@ int main(void)
     atomic_init(&ctx.metrics.queue_backpressure_waits, 0);
     atomic_init(&ctx.metrics.watcher_events, 0);
     atomic_init(&ctx.metrics.watcher_idle_polls, 0);
+    if (focused)
+    {
+        test_watcher_backoff_cancellation();
+        test_live_watcher_backpressure_cancellation();
+        test_live_watcher_consumer_recovery();
+        puts("watcher_backpressure_concurrency=PASS");
+        return EXIT_SUCCESS;
+    }
     test_event_records();
 
     (void)snprintf(test_root, sizeof(test_root), "/tmp/fc-watcher-XXXXXX");

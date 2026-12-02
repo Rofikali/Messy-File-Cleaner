@@ -1,0 +1,51 @@
+name: Watcher backpressure ThreadSanitizer
+
+on:
+  pull_request:
+    paths:
+      - "CMakeLists.txt"
+      - "src/watcher/**"
+      - "include/watcher/**"
+      - "src/core/**"
+      - "include/core/**"
+      - "src/classifier/**"
+      - "include/classifier/**"
+      - "src/utils/**"
+      - "include/utils/**"
+      - "src/mover/**"
+      - "include/mover/**"
+      - "src/journal/**"
+      - "include/journal/**"
+      - "include/config/**"
+      - "tests/integration/test_watcher.c"
+      - ".github/workflows/watcher-backpressure-tsan.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  watcher-backpressure-tsan:
+    name: Watcher backpressure (TSan)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Configure isolated ThreadSanitizer build
+        run: |
+          cmake -S . -B build/watcher-backpressure-tsan \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DFC_C_STANDARD=17 \
+            -DBUILD_TESTING=ON \
+            -DCMAKE_C_FLAGS="-O1 -g -fsanitize=thread -fno-omit-frame-pointer" \
+            -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=thread"
+
+      - name: Build only watcher integration target
+        run: cmake --build build/watcher-backpressure-tsan --target test_watcher --parallel 2
+
+      - name: Run focused backpressure and recovery scenarios
+        env:
+          TSAN_OPTIONS: halt_on_error=1:second_deadlock_stack=1
+        run: timeout 30s build/watcher-backpressure-tsan/test_watcher --backpressure-only

@@ -19,7 +19,10 @@ typedef struct
  * Serialize start/join across contexts; stop producers before join.
  * This function never overrides a stop request. Malformed queued path strings
  * or NULL/empty classifications stop intake and set worker_error; existing
- * queued work follows the normal drain contract.
+ * queued work follows the normal drain contract. The single producer must
+ * set producer_inflight before checking running, retain it through publication
+ * and notification, and clear it on every exit. Workers recheck the queue
+ * after cancellation and producer quiescence. Stop producers before join.
  */
 int start_workers(AppContext *ctx, int num_threads);
 
@@ -76,6 +79,8 @@ int fc_test_finish_live_worker_wait(unsigned int *poll_attempts,
 void fc_test_pause_worker_before_process(void);
 int fc_test_wait_for_worker_pause(int timeout_ms);
 void fc_test_release_worker(void);
+/* Atomic observation of a cancelled empty consumer with a registered producer. */
+int fc_test_worker_waiting_for_producer(void);
 #endif
 
 #endif

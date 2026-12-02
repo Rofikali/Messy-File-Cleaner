@@ -67,6 +67,8 @@ static int test_frame_growths_before_failure = -1;
 static int test_child_open_error;
 static int test_child_opens_before_failure;
 static unsigned int test_child_open_attempts;
+static unsigned int test_child_open_failures_remaining;
+static atomic_int *test_child_open_cancel_signal;
 static int test_stream_error;
 static int test_streams_before_failure;
 
@@ -76,11 +78,27 @@ void fc_test_fail_scanner_stream_after(int successful_streams, int error)
     test_streams_before_failure = successful_streams;
 }
 
-void fc_test_fail_scanner_child_open_after(int successful_opens, int error)
+void fc_test_fail_scanner_child_open_times(int successful_opens,
+                                          unsigned int count, int error)
 {
-    test_child_open_error = error;
+    test_child_open_error = count != 0 ? error : 0;
+    test_child_open_failures_remaining = count;
     test_child_opens_before_failure = successful_opens;
     test_child_open_attempts = 0;
+    test_child_open_cancel_signal = NULL;
+}
+
+void fc_test_fail_scanner_child_open_after(int successful_opens, int error)
+{
+    fc_test_fail_scanner_child_open_times(successful_opens, error != 0 ? 1U : 0U, error);
+}
+
+void fc_test_cancel_scanner_child_open_after(int successful_opens,
+                                             unsigned int interruptions,
+                                             atomic_int *stop_signal)
+{
+    fc_test_fail_scanner_child_open_times(successful_opens, interruptions, EINTR);
+    test_child_open_cancel_signal = interruptions != 0 ? stop_signal : NULL;
 }
 
 unsigned int fc_test_scanner_child_open_attempts(void)
@@ -395,10 +413,19 @@ static int open_child_directory(int parent_fd, const char *name)
 {
 #ifdef FC_SCANNER_TESTING
     ++test_child_open_attempts;
-    if (test_child_open_error != 0 && test_child_opens_before_failure == 0)
+    if (test_child_open_error != 0 && test_child_opens_before_failure == 0 &&
+        test_child_open_failures_remaining != 0)
     {
         errno = test_child_open_error;
-        test_child_open_error = 0;
+        if (--test_child_open_failures_remaining == 0)
+        {
+            test_child_open_error = 0;
+            if (test_child_open_cancel_signal)
+            {
+                atomic_store_explicit(test_child_open_cancel_signal, 1, memory_order_relaxed);
+                test_child_open_cancel_signal = NULL;
+            }
+        }
         return -1;
     }
 #endif
@@ -409,6 +436,28 @@ static int open_child_directory(int parent_fd, const char *name)
         --test_child_opens_before_failure;
 #endif
     return fd;
+}
+
+/* Retry only interrupted child acquisition against the same owned parent
+ * and name. The subsequent identity check still validates the opened object. */
+static int open_child_directory_retry(int parent_fd, const char *name,
+                                      const atomic_int *stop_signal)
+{
+    enum { MAX_ATTEMPTS = 3 };
+    for (int attempt = 0; attempt < MAX_ATTEMPTS; ++attempt)
+    {
+        if (stop_signal && atomic_load_explicit(stop_signal, memory_order_relaxed) != 0)
+        {
+            errno = ECANCELED;
+            return -1;
+        }
+        int fd = open_child_directory(parent_fd, name);
+        if (fd >= 0 || errno != EINTR)
+            return fd;
+    }
+    if (stop_signal && atomic_load_explicit(stop_signal, memory_order_relaxed) != 0)
+        errno = ECANCELED;
+    return -1;
 }
 
 /* On failure the caller still owns the raw descriptor. */
@@ -585,8 +634,8 @@ int scan_directory(const char *path, event_handler_fn handler,
 
         if (S_ISDIR(metadata.st_mode))
         {
-            int child_fd = open_child_directory(dirfd(frame->directory),
-                                                entry->d_name);
+            int child_fd = open_child_directory_retry(dirfd(frame->directory),
+                                                      entry->d_name, stop_signal);
             if (child_fd < 0)
             {
                 int open_errno = errno;
@@ -597,7 +646,7 @@ int scan_directory(const char *path, event_handler_fn handler,
                 {
                     errno = open_errno;
                     record_failure(&status, &saved_errno);
-                    if (is_resource_exhaustion(open_errno))
+                    if (is_resource_exhaustion(open_errno) || open_errno == ECANCELED)
                         break;
                 }
                 continue;

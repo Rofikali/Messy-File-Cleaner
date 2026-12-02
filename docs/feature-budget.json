@@ -2,8 +2,8 @@
   "schema_version": 2,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-30",
-  "snapshot_main_sha": "0978cacbbf785dcafcd16341976fdd2028d4ea38",
-  "active_feature_id": "SCANNER-TEST-PATH-LIFETIME-01",
+  "snapshot_main_sha": "aba0b1f35a070aba62a225cce9df28630e6411cc",
+  "active_feature_id": "SCANNER-ENTRY-CANCEL-FINAL-EINTR-01",
   "features": [
     {
       "id": "PERF-01",
@@ -1761,11 +1761,23 @@
     {
       "id": "SCANNER-TEST-PATH-LIFETIME-01",
       "title": "Own bounded scanner CLOEXEC test callback fixture paths",
-      "status": "ACTIVE",
+      "status": "DONE",
       "prs": [
         457
       ],
-      "summary": "PR #457 candidate: own fixture path buffers, check exact fit and refusal, clear on cleanup, retain scanner descriptor/exec/cancellation assertions, GCC >=12 target-scoped dangling-pointer error. No production scanner change. Candidate CI/local build NOT RUN."
+      "summary": "#457 exact head 13/13 required plus three TSan PASS, identical tree, no review threads; C17 Release zero warning lines, shallow and depth-20 CLOEXEC and paired smoke PASS. Scoped lifetime acceptance only; independent integrated-main CI unavailable.",
+      "last_merged_pr": 457,
+      "last_merge_sha": "aba0b1f35a070aba62a225cce9df28630e6411cc",
+      "tested_head_sha": "a5c140d6c2798eb70edfd3e3fd8610d02ada6ac5"
+    },
+    {
+      "id": "SCANNER-ENTRY-CANCEL-FINAL-EINTR-01",
+      "title": "Observe cancellation after final interrupted scanner entry metadata lookup",
+      "status": "ACTIVE",
+      "prs": [
+        458
+      ],
+      "summary": "PR #458 candidate: match opened-directory fstat bounded policy after third EINTR, preserve uncancelled EINTR and first-error semantics, extend exact-attempt/no-callback/fd-restoration/recovery test to third attempt. Candidate CI/local full build NOT RUN."
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

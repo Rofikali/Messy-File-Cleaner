@@ -31,6 +31,8 @@ typedef struct
 
     atomic_int running;
     atomic_int active_workers;
+    /* Single producer registers before checking intake; clears after admission. */
+    atomic_int producer_inflight;
     atomic_int scanning_done;
     atomic_int worker_error;
     atomic_int watcher_error;

@@ -1672,9 +1672,10 @@
       "prs": [
         441,
         442,
-        443
+        443,
+        444
       ],
-      "summary": "#443 exact head 13/13 plus worker/watcher TSan PASS; five real worker routing scenarios, identical tree, no review threads. Integrated main initially pending. Candidate real watcher/worker error-originated stop, admitted drain and recovery; no in-flight enqueue race claim; actual PR number pending; local build NOT RUN.",
+      "summary": "#443 exact head 13/13 plus worker/watcher TSan PASS; five real worker routing scenarios, identical tree, no review threads. Integrated main 13/13 PASS. Candidate real watcher/worker error-originated stop, admitted drain and recovery; no in-flight enqueue race claim; PR #444 registered; candidate CI pending; local build NOT RUN.",
       "last_merged_pr": 443,
       "last_merge_sha": "d7fd91ab84f65a56b4741110e3cb11d4c366b5cb",
       "tested_head_sha": "72e9f3ccfe8cb4c0db49b4d4958357981d80a5e7"

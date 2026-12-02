@@ -102,6 +102,29 @@ test ! -e Png
 test ! -e journal
 echo 'cli_scanner_late_admission=PASS admitted=2 rejected=1 previewed=1'
 
+# Quiet output must not change real classification failure or late drain semantics.
+rc=0
+FC_CLI_JOIN_FIXTURE=scanner-late "$fixture" "$work/scanner" --config "$config" \
+  --workers 1 --dry-run --once --report-json --quiet-preview >quiet.stdout 2>quiet.stderr || rc=$?
+test "$rc" -eq 1
+grep -Fq '"complete":false,"events_seen":2,"events_enqueued":2,"previewed_moves":1,"move_failures":1' quiet.stdout
+test "$(grep -Fxc 'Worker rejected invalid event or classification' quiet.stderr)" -eq 1
+grep -Fq 'Worker shutdown failed:' quiet.stderr
+grep -Fxq 'fixture: free_config' quiet.stderr
+if grep -Eq '^Would move: ' quiet.stderr || grep -Fq 'Batch complete' quiet.stdout; then
+  echo 'Unexpected quiet preview log or success' >&2
+  exit 1
+fi
+cmp expected scanner/one.jpg
+cmp expected scanner/two.png
+stat -c '%d:%i:%a:%s' scanner/one.jpg scanner/two.png >scanner.after
+cmp scanner.before scanner.after
+test "$(find scanner -mindepth 1 | wc -l)" -eq 2
+test ! -e Jpeg
+test ! -e Png
+test ! -e journal
+echo 'quiet_preview_failure=PASS admitted=2 rejected=1 previewed=1'
+
 # Real scanner saturation: hold the first worker classification until
 # the 1025th callback makes an actual failed enqueue into the full ring.
 mkdir "$work/saturated"

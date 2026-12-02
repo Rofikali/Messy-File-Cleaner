@@ -4,6 +4,16 @@
 #include "utils/hashmap.h"
 #include "utils/checked_size.h"
 
+/* Unlike strlen, stop at the field limit even when no NUL is present.
+ * Caller still provides readable bytes through NUL or the stated limit. */
+static size_t bounded_length(const char *str, size_t limit)
+{
+    size_t length = 0;
+    while (length < limit && str[length] != '\0')
+        ++length;
+    return length;
+}
+
 static unsigned long hash_str(const char *str)
 {
     unsigned long hash = 5381UL;
@@ -68,8 +78,8 @@ int hashmap_put(HashMap *map, const char *key, const char *value)
     if (!valid_map(map) || key == NULL || value == NULL)
         return -1;
 
-    size_t key_len = strlen(key);
-    size_t value_len = strlen(value);
+    size_t key_len = bounded_length(key, MAX_KEY_LEN);
+    size_t value_len = bounded_length(value, MAX_VAL_LEN);
     if (key_len == 0 || key_len >= MAX_KEY_LEN || value_len >= MAX_VAL_LEN)
         return -1;
 
@@ -84,8 +94,14 @@ int hashmap_put(HashMap *map, const char *key, const char *value)
             /* A contradictory full-size count must not permit insertion. */
             if (map->size == map->capacity)
                 return -1;
-            memcpy(entry->key, key, key_len + 1);
-            memcpy(entry->value, value, value_len + 1);
+            /* Snapshot both sources before either destination changes.
+             * Valid caller-owned strings may alias these unused fields. */
+            char saved_key[MAX_KEY_LEN];
+            char saved_value[MAX_VAL_LEN];
+            memcpy(saved_key, key, key_len + 1);
+            memcpy(saved_value, value, value_len + 1);
+            memcpy(entry->key, saved_key, key_len + 1);
+            memcpy(entry->value, saved_value, value_len + 1);
             entry->used = 1;
             map->size++;
             return 0;
@@ -110,7 +126,7 @@ int hashmap_put(HashMap *map, const char *key, const char *value)
 const char *hashmap_get(HashMap *map, const char *key)
 {
     if (!valid_map(map) || key == NULL || key[0] == '\0' ||
-        strlen(key) >= MAX_KEY_LEN)
+        bounded_length(key, MAX_KEY_LEN) >= MAX_KEY_LEN)
         return NULL;
 
     size_t idx = (size_t)(hash_str(key) & (unsigned long)(map->capacity - 1));

@@ -202,6 +202,83 @@ static void test_malformed_collision_chain(void)
     assert(strcmp(hashmap_get(&map, ".l"), "L/") == 0);
 }
 
+/* Exact-width nonterminated inputs exercise the bounded rejection path.
+ * No fabricated invalid pointers or undersized nonterminated objects. */
+static void test_hashmap_bounded_inputs(void)
+{
+    HashMap map;
+    HashEntry entries[4] = {0};
+    hashmap_init(&map, entries, 4);
+    char key[MAX_KEY_LEN], value[MAX_VAL_LEN];
+    memset(key, 'k', sizeof(key));
+    memset(value, 'v', sizeof(value));
+    assert(hashmap_put(&map, ".keep", "Keep/") == 0);
+    unsigned char snapshot[sizeof(entries)];
+    memcpy(snapshot, entries, sizeof(snapshot));
+    assert(hashmap_get(&map, key) == NULL);
+    assert(hashmap_put(&map, key, "X/") == -1);
+    assert(hashmap_put(&map, ".new", value) == -1);
+    assert(hashmap_put(&map, ".keep", value) == -1);
+    assert(map.size == 1 && memcmp(snapshot, entries, sizeof(snapshot)) == 0);
+    assert(strcmp(hashmap_get(&map, ".keep"), "Keep/") == 0);
+    key[sizeof(key) - 1] = '\0';
+    value[sizeof(value) - 1] = '\0';
+    assert(hashmap_put(&map, key, value) == 0);
+    assert(map.size == 2 && strcmp(hashmap_get(&map, key), value) == 0);
+    puts("hashmap_bounded_inputs=PASS exact_width_rejected max_valid_accepted");
+}
+
+/* Single-slot placement makes aliasing deterministic and tests simultaneous
+ * source preservation, not just overlapping memcpy on one field. */
+static void test_hashmap_insert_aliases(void)
+{
+    HashMap map;
+    HashEntry entry[1] = {0};
+    for (int scenario = 0; scenario < 4; ++scenario)
+    {
+        hashmap_init(&map, entry, 1);
+        const char *key;
+        const char *value;
+        const char *expected_key = ".new";
+        const char *expected_value = "Old/";
+        switch (scenario)
+        {
+        case 0:
+            strcpy(entry[0].key, "Old/");
+            strcpy(entry[0].value, ".new");
+            key = entry[0].value;
+            value = entry[0].key;
+            break;
+        case 1:
+            strcpy(entry[0].key, "x.new");
+            strcpy(entry[0].value, "xOld/");
+            key = entry[0].key + 1;
+            value = entry[0].value + 1;
+            break;
+        case 2:
+            strcpy(entry[0].key, "Old/");
+            key = ".new";
+            value = entry[0].key;
+            break;
+        default:
+            strcpy(entry[0].value, ".new");
+            key = entry[0].value;
+            value = entry[0].value;
+            expected_value = ".new";
+            break;
+        }
+        assert(hashmap_put(&map, key, value) == 0);
+        assert(map.size == 1 && entry[0].used == 1);
+        assert(strcmp(entry[0].key, expected_key) == 0);
+        assert(strcmp(hashmap_get(&map, expected_key), expected_value) == 0);
+        assert(hashmap_put(&map, ".other", "Other/") == -1);
+        assert(map.size == 1);
+        assert(hashmap_put(&map, expected_key, "Updated/") == 0);
+        assert(strcmp(hashmap_get(&map, expected_key), "Updated/") == 0);
+    }
+    puts("hashmap_insert_aliases=PASS cases=4");
+}
+
 int main(void)
 {
     HashMap map;
@@ -296,6 +373,8 @@ int main(void)
     test_checked_add_and_path_layout();
     test_malformed_occupied_slot();
     test_malformed_collision_chain();
+    test_hashmap_bounded_inputs();
+    test_hashmap_insert_aliases();
     puts("hashmap tests passed");
     return 0;
 }

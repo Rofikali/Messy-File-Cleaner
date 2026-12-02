@@ -16,6 +16,8 @@ typedef struct
  * keep context and referenced resources alive. See join_workers below.
  * Only one pool may own the process-wide thread storage. Caller initializes
  * ctx->num_workers to zero and ctx->running; duplicate starts fail with EBUSY.
+ * Initialize ctx->quiet_preview (zero retains diagnostics) before start;
+ * do not change it while any worker may reference the context.
  * Serialize start/join across contexts; stop producers before join.
  * This function never overrides a stop request. Malformed queued path strings
  * or NULL/empty classifications stop intake and set worker_error; existing

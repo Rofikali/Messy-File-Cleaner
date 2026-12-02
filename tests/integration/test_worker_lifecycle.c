@@ -530,10 +530,10 @@ static void test_worker_checked_routing(AppContext *ctx)
         assert(worker_fd >= 0 && atomic_load(&ctx->running) == 1);
         /* Simulate the sole producer having passed its admission check while
          * the malformed first event is still held by the real worker. */
-        if (scenario == 0)
+        if (scenario <= 1)
             atomic_store(&ctx->producer_inflight, 1);
         fc_test_release_worker();
-        if (scenario == 0)
+        if (scenario <= 1)
         {
             for (int wait = 0; wait < 3000 &&
                  !fc_test_worker_waiting_for_producer(); ++wait)
@@ -543,12 +543,15 @@ static void test_worker_checked_routing(AppContext *ctx)
             assert(atomic_load(&ctx->metrics.dry_run_moves) == dry + 2);
             assert(atomic_load(&ctx->metrics.move_failures) == failures + 1);
             assert(atomic_load(&ctx->active_workers) == 0);
-            FileEvent late = {0};
-            late.type = FILE_FOUND;
-            int n = snprintf(late.path, sizeof(late.path), "%s", paths[1]);
-            assert(n > 0 && (size_t)n < sizeof(late.path));
-            assert(lf_enqueue(&ctx->queues[0], &late) == 1);
-            /* No notification: the existing poll timeout must still drain. */
+            if (scenario == 0)
+            {
+                FileEvent late = {0};
+                late.type = FILE_FOUND;
+                int n = snprintf(late.path, sizeof(late.path), "%s", paths[1]);
+                assert(n > 0 && (size_t)n < sizeof(late.path));
+                assert(lf_enqueue(&ctx->queues[0], &late) == 1);
+            }
+            /* No notification: poll must drain late work or observe abandonment. */
             atomic_store(&ctx->producer_inflight, 0);
         }
         /* Observe worker error before controller shutdown, not merely the
@@ -599,7 +602,7 @@ static void test_worker_checked_routing(AppContext *ctx)
     for (size_t i = 0; i < 3; ++i)
         assert(unlink(paths[i]) == 0);
     assert(rmdir(root) == 0);
-    puts("worker_checked_routing=PASS corrupt=2 empty=1 invalid_map=1 recovery=1 late_admission=1");
+    puts("worker_checked_routing=PASS corrupt=2 empty=1 invalid_map=1 recovery=1 late_admission=1 abandoned_admission=1");
 }
 
 int main(int argc, char **argv)

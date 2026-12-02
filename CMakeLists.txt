@@ -1252,6 +1252,12 @@ int main(void) { return P_PIDFD == P_PID ? 1 : 0; }
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/performance/test_benchmark_rss.py")
   set_tests_properties(cli_benchmark_report_unit PROPERTIES TIMEOUT 30)
   set_tests_properties(cli_benchmark_smoke PROPERTIES TIMEOUT 60)
+  add_test(NAME cli_preview_pairs_smoke
+    COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/performance/test_benchmark_preview_pairs.py"
+            "$<TARGET_FILE:${PROJECT_NAME}>"
+            "${CMAKE_CURRENT_SOURCE_DIR}/configs/default.conf")
+  set_tests_properties(cli_preview_pairs_smoke PROPERTIES TIMEOUT 45)
 
   # BENCH-SCALE-01: validate the bounded disposable Python enumeration
   # baseline in the existing CTest/CI matrix. This does not run scale

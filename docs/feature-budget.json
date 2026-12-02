@@ -1726,8 +1726,10 @@
       "id": "BENCH-PREVIEW-EVIDENCE-01",
       "title": "Verify completed preview workload before accepting CLI benchmark samples",
       "status": "ACTIVE",
-      "prs": [],
-      "summary": "Existing harness canonical aggregate counts/completion per child, per-warmup fixture verification, bounded stdout read, workspace and inode/no-clobber preflight, synthetic report regression and private repeatable CTest smoke. No scale dispatch or production change. Local build NOT RUN; candidate CI pending."
+      "prs": [
+        454
+      ],
+      "summary": "PR #454 candidate: Existing harness canonical aggregate counts/completion per child, per-warmup fixture verification, bounded stdout read, workspace and inode/no-clobber preflight, synthetic report regression and private repeatable CTest smoke. No scale dispatch or production change. Local build NOT RUN; candidate CI pending."
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

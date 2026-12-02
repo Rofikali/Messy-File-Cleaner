@@ -75,6 +75,9 @@ static unsigned int test_child_open_failures_remaining;
 static atomic_int *test_child_open_cancel_signal;
 static int test_stream_error;
 static int test_streams_before_failure;
+static unsigned int test_stream_failures_remaining;
+static unsigned int test_stream_attempts;
+static atomic_int *test_stream_cancel_signal;
 
 void fc_test_fail_scanner_root_open_times(unsigned int count, int error)
 {
@@ -96,10 +99,32 @@ unsigned int fc_test_scanner_root_open_attempts(void)
     return test_root_open_attempts;
 }
 
+void fc_test_fail_scanner_stream_times(int successful_streams,
+                                       unsigned int count, int error)
+{
+    test_stream_error = count != 0 ? error : 0;
+    test_stream_failures_remaining = count;
+    test_streams_before_failure = successful_streams;
+    test_stream_attempts = 0;
+    test_stream_cancel_signal = NULL;
+}
+
 void fc_test_fail_scanner_stream_after(int successful_streams, int error)
 {
-    test_stream_error = error;
-    test_streams_before_failure = successful_streams;
+    fc_test_fail_scanner_stream_times(successful_streams, error != 0 ? 1U : 0U, error);
+}
+
+void fc_test_cancel_scanner_stream_after(int successful_streams,
+                                          unsigned int interruptions,
+                                          atomic_int *stop_signal)
+{
+    fc_test_fail_scanner_stream_times(successful_streams, interruptions, EINTR);
+    test_stream_cancel_signal = interruptions != 0 ? stop_signal : NULL;
+}
+
+unsigned int fc_test_scanner_stream_attempts(void)
+{
+    return test_stream_attempts;
 }
 
 void fc_test_fail_scanner_child_open_times(int successful_opens,
@@ -531,10 +556,20 @@ static int open_child_directory_retry(int parent_fd, const char *name,
 static DIR *acquire_directory_stream(int fd)
 {
 #ifdef FC_SCANNER_TESTING
-    if (test_stream_error != 0 && test_streams_before_failure == 0)
+    ++test_stream_attempts;
+    if (test_stream_error != 0 && test_streams_before_failure == 0 &&
+        test_stream_failures_remaining != 0)
     {
         errno = test_stream_error;
-        test_stream_error = 0;
+        if (--test_stream_failures_remaining == 0)
+        {
+            test_stream_error = 0;
+            if (test_stream_cancel_signal)
+            {
+                atomic_store_explicit(test_stream_cancel_signal, 1, memory_order_relaxed);
+                test_stream_cancel_signal = NULL;
+            }
+        }
         return NULL;
     }
 #endif
@@ -544,6 +579,28 @@ static DIR *acquire_directory_stream(int fd)
         --test_streams_before_failure;
 #endif
     return directory;
+}
+
+/* Failed fdopendir leaves the descriptor caller-owned on GNU libc.
+ * Retry only EINTR on that same descriptor. Success transfers ownership;
+ * never retry or close the raw descriptor after a successful transfer. */
+static DIR *acquire_directory_stream_retry(int fd, const atomic_int *stop_signal)
+{
+    enum { MAX_ATTEMPTS = 3 };
+    for (int attempt = 0; attempt < MAX_ATTEMPTS; ++attempt)
+    {
+        if (stop_signal && atomic_load_explicit(stop_signal, memory_order_relaxed) != 0)
+        {
+            errno = ECANCELED;
+            return NULL;
+        }
+        DIR *directory = acquire_directory_stream(fd);
+        if (directory || errno != EINTR)
+            return directory;
+    }
+    if (stop_signal && atomic_load_explicit(stop_signal, memory_order_relaxed) != 0)
+        errno = ECANCELED;
+    return NULL;
 }
 
 int scan_directory(const char *path, event_handler_fn handler,
@@ -585,7 +642,7 @@ int scan_directory(const char *path, event_handler_fn handler,
         return -1;
     }
 
-    DIR *root_directory = acquire_directory_stream(root_fd);
+    DIR *root_directory = acquire_directory_stream_retry(root_fd, stop_signal);
     if (!root_directory)
     {
         int saved_errno = errno;
@@ -759,7 +816,7 @@ int scan_directory(const char *path, event_handler_fn handler,
                 break;
             }
 
-            DIR *child_directory = acquire_directory_stream(child_fd);
+            DIR *child_directory = acquire_directory_stream_retry(child_fd, stop_signal);
             if (!child_directory)
             {
                 int open_errno = errno;
@@ -767,7 +824,7 @@ int scan_directory(const char *path, event_handler_fn handler,
                 free(child_path);
                 errno = open_errno;
                 record_failure(&status, &saved_errno);
-                if (is_resource_exhaustion(open_errno))
+                if (is_resource_exhaustion(open_errno) || open_errno == ECANCELED)
                     break;
                 continue;
             }

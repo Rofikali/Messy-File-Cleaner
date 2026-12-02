@@ -37,11 +37,21 @@ static int scenario_is(const char *name)
 /* Scanner-race scenario only: actual CLI callback, scanner, queue and worker.
  * Inject one malformed map view at the classification boundary; do not
  * mutate the shared configuration map or install a production fault hook. */
-static atomic_int scanner_second_entered;
+static atomic_int scanner_boundary_entered;
 static atomic_int scanner_consumer_waiting;
 static unsigned int scanner_enqueue_calls;
 static unsigned int scanner_classify_calls;
 static int scanner_worker_fd = -1;
+
+static int scanner_saturation(void)
+{
+    return scenario_is("scanner-saturated");
+}
+
+static int scanner_scenario(void)
+{
+    return scenario_is("scanner-late") || scanner_saturation();
+}
 
 static void fixture_require(int condition, const char *message)
 {
@@ -62,17 +72,37 @@ static void wait_scanner_flag(const atomic_int *flag, const char *message)
 
 int __wrap_lf_enqueue(LFQueue *queue, const FileEvent *event)
 {
-    if (!scenario_is("scanner-late"))
+    if (!scanner_scenario())
         return __real_lf_enqueue(queue, event);
     ++scanner_enqueue_calls;
-    fixture_require(scanner_enqueue_calls <= 2U, "unexpected enqueue attempt");
     fixture_require(atomic_load(&ctx.producer_inflight) == 1,
                     "callback did not register producer");
+    if (scanner_saturation())
+    {
+        fixture_require(scanner_enqueue_calls <= QUEUE_SIZE + 1U,
+                        "unexpected saturated enqueue attempt");
+        int result = __real_lf_enqueue(queue, event);
+        if (scanner_enqueue_calls <= QUEUE_SIZE)
+        {
+            fixture_require(result == 1, "actual saturated fixture admission");
+            fprintf(stderr, "fixture: scanner admitted: %s\n", event->path);
+            return result;
+        }
+        fixture_require(result == 0 && atomic_load(&ctx.running) == 1,
+                        "real full-ring enqueue must fail before cancellation");
+        fputs("fixture: scanner full ring observed\n", stderr);
+        atomic_store(&scanner_boundary_entered, 1);
+        wait_scanner_flag(&scanner_consumer_waiting, "cancelled consumer wait");
+        fixture_require(atomic_load(&ctx.running) == 0, "worker cancellation");
+        fputs("fixture: scanner full admission abandoned\n", stderr);
+        return result;
+    }
+    fixture_require(scanner_enqueue_calls <= 2U, "unexpected enqueue attempt");
     if (scanner_enqueue_calls == 2U)
     {
         fixture_require(atomic_load(&ctx.running) == 1, "second admission check");
         fputs("fixture: scanner second admission entered\n", stderr);
-        atomic_store(&scanner_second_entered, 1);
+        atomic_store(&scanner_boundary_entered, 1);
         wait_scanner_flag(&scanner_consumer_waiting, "cancelled consumer wait");
         fixture_require(atomic_load(&ctx.running) == 0, "worker cancellation");
     }
@@ -86,14 +116,15 @@ int __wrap_lf_enqueue(LFQueue *queue, const FileEvent *event)
 ClassifierRouteStatus __wrap_classify_checked(Classifier *c, const char *path,
                                                const char **out)
 {
-    if (!scenario_is("scanner-late"))
+    if (!scanner_scenario())
         return __real_classify_checked(c, path, out);
     ++scanner_classify_calls;
-    fixture_require(scanner_classify_calls <= 2U, "unexpected classification");
+    fixture_require(scanner_classify_calls <= (scanner_saturation() ? QUEUE_SIZE : 2U),
+                    "unexpected classification");
     if (scanner_classify_calls == 1U)
     {
         scanner_worker_fd = ctx.efd[0];
-        wait_scanner_flag(&scanner_second_entered, "second admission boundary");
+        wait_scanner_flag(&scanner_boundary_entered, "scanner admission boundary");
         fixture_require(c != NULL && c->map != NULL, "configuration map");
         Classifier invalid = *c;
         HashMap invalid_map = *c->map;
@@ -110,10 +141,10 @@ ClassifierRouteStatus __wrap_classify_checked(Classifier *c, const char *path,
 
 int __wrap_poll(struct pollfd *fds, nfds_t count, int timeout)
 {
-    if (scenario_is("scanner-late") &&
+    if (scanner_scenario() &&
         atomic_load(&ctx.running) == 0 &&
         atomic_load(&ctx.producer_inflight) == 1 &&
-        atomic_load(&scanner_second_entered) &&
+        atomic_load(&scanner_boundary_entered) &&
         !atomic_load(&scanner_consumer_waiting))
     {
         fputs("fixture: scanner consumer waiting\n", stderr);
@@ -162,10 +193,13 @@ int __wrap_pthread_join(pthread_t thread, void **result)
 
 void __wrap_free_config(Config *cfg)
 {
-    if (scenario_is("scanner-late"))
+    if (scanner_scenario())
     {
-        fixture_require(scanner_enqueue_calls == 2U && scanner_classify_calls == 2U,
-                        "two admissions and classifications");
+        const unsigned int admitted = scanner_saturation() ? QUEUE_SIZE : 2U;
+        const unsigned int seen = admitted + (scanner_saturation() ? 1U : 0U);
+        const int index = (int)(admitted % QUEUE_SIZE);
+        fixture_require(scanner_enqueue_calls == seen && scanner_classify_calls == admitted,
+                        "exact admissions and classifications");
         fixture_require(ctx.num_workers == 0 && ctx.efd[0] == -1 &&
                         atomic_load(&ctx.active_workers) == 0 &&
                         atomic_load(&ctx.producer_inflight) == 0 &&
@@ -173,11 +207,12 @@ void __wrap_free_config(Config *cfg)
                         atomic_load(&ctx.stop_signal) == 0 &&
                         atomic_load(&ctx.worker_error) == 1, "terminal ownership");
         fixture_require(lf_is_empty(&ctx.queues[0]) &&
-                        atomic_load(&ctx.queues[0].head) == 2 &&
-                        atomic_load(&ctx.queues[0].tail) == 2, "exact drain");
-        fixture_require(atomic_load(&ctx.metrics.events_seen) == 2 &&
-                        atomic_load(&ctx.metrics.events_enqueued) == 2 &&
-                        atomic_load(&ctx.metrics.dry_run_moves) == 1 &&
+                        atomic_load(&ctx.queues[0].head) == index &&
+                        atomic_load(&ctx.queues[0].tail) == index, "exact drain");
+        fixture_require(atomic_load(&ctx.metrics.events_seen) == seen &&
+                        atomic_load(&ctx.metrics.events_enqueued) == admitted &&
+                        atomic_load(&ctx.metrics.queue_backpressure_waits) == (scanner_saturation() ? 1UL : 0UL) &&
+                        atomic_load(&ctx.metrics.dry_run_moves) == admitted - 1U &&
                         atomic_load(&ctx.metrics.move_failures) == 1 &&
                         atomic_load(&ctx.metrics.files_moved) == 0, "exact metrics");
         errno = 0;

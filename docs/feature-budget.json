@@ -2,8 +2,8 @@
   "schema_version": 2,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-30",
-  "snapshot_main_sha": "1e90d44adcd6540fec2ddd0c4d0e1666e3692d1c",
-  "active_feature_id": "TEST-WARNING-HYGIENE-01",
+  "snapshot_main_sha": "c2f3f3de54f4cdb6eb40a51703eaa4422f478f7e",
+  "active_feature_id": "BENCH-PREVIEW-EVIDENCE-01",
   "features": [
     {
       "id": "PERF-01",
@@ -1713,11 +1713,23 @@
     {
       "id": "TEST-WARNING-HYGIENE-01",
       "title": "Correct six diagnosed test and reference compiler warnings",
-      "status": "ACTIVE",
+      "status": "DONE",
       "prs": [
         453
       ],
-      "summary": "PR #453 candidate: Three GCC restrict diagnostics and three shadow diagnostics in four test/reference sources; distinct bounded source storage and descriptive names, existing assertions and timing scope preserved; targeted warning-as-error checks, no global suppression. Candidate CI/local build NOT RUN."
+      "summary": "#453 exact head 13/13 required plus three TSan PASS, identical merge tree, no review threads. C17 Debug log zero warning lines and all four affected tests PASS. Scoped six-warning acceptance; separate integrated-main workflows unavailable; no universal zero-warning claim.",
+      "last_merged_pr": 453,
+      "last_merge_sha": "c2f3f3de54f4cdb6eb40a51703eaa4422f478f7e",
+      "tested_head_sha": "eacbb01388eb6e35841c35708111c98f62779d1b"
+    },
+    {
+      "id": "BENCH-PREVIEW-EVIDENCE-01",
+      "title": "Verify completed preview workload before accepting CLI benchmark samples",
+      "status": "ACTIVE",
+      "prs": [
+        454
+      ],
+      "summary": "PR #454 candidate: Existing harness canonical aggregate counts/completion per child, per-warmup fixture verification, bounded stdout read, workspace and inode/no-clobber preflight, synthetic report regression and private repeatable CTest smoke. No scale dispatch or production change. Local build NOT RUN; candidate CI pending."
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

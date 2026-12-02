@@ -119,15 +119,32 @@ def child_cpu_delta_ns(before, after) -> tuple[int, int]:
 
 
 
-def run_with_peak_rss(command: list[str], cwd: Path, diagnostics: bool):
+def validate_preview_report(report: bytes, expected_files: int) -> None:
+    """Require the CLI's canonical aggregate report, not merely exit zero."""
+    if len(report) > 4096:
+        raise RuntimeError("preview stdout exceeded aggregate report limit")
+    expected = (
+        b'{"schema_version":1,"kind":"dry_run_summary","complete":true,'
+        + f'"events_seen":{expected_files},"events_enqueued":{expected_files},'
+          f'"previewed_moves":{expected_files},"move_failures":0}}'.encode("ascii")
+    )
+    lines = report.splitlines()
+    records = [line for line in lines if line.lstrip().startswith(b"{")]
+    if records != [expected] or lines.count(b"Batch complete (preview only)") != 1:
+        raise RuntimeError("preview report missing, incomplete or inconsistent with fixture")
+
+
+def run_with_peak_rss(command: list[str], cwd: Path, diagnostics: bool,
+                      expected_files: int | None = None):
     """Return (exit status, bounded stderr, child resource usage) on Linux/POSIX.
 
     wait4 captures per-process peak RSS. RUSAGE_CHILDREN.ru_maxrss is a
     historical maximum and cannot be differenced to obtain per-run RSS.
     """
-    with tempfile.TemporaryFile() as stderr_file:
+    with tempfile.TemporaryFile() as stderr_file, tempfile.TemporaryFile() as stdout_file:
         with subprocess.Popen(
-            command, cwd=cwd, stdout=subprocess.DEVNULL,
+            command, cwd=cwd,
+            stdout=stdout_file if expected_files is not None else subprocess.DEVNULL,
             stderr=stderr_file if diagnostics else subprocess.DEVNULL,
         ) as process:
             while True:
@@ -143,6 +160,9 @@ def run_with_peak_rss(command: list[str], cwd: Path, diagnostics: bool):
             size = stderr_file.tell()
             stderr_file.seek(max(0, size - 6000))
             detail = stderr_file.read().decode(errors="replace")
+        if process.returncode == 0 and expected_files is not None:
+            stdout_file.seek(0)
+            validate_preview_report(stdout_file.read(4097), expected_files)
         return process.returncode, detail, usage
 
 
@@ -252,6 +272,11 @@ def main() -> int:
     if not config.is_file():
         parser.error(f"config not found: {config}")
 
+    output_base = Path(args.output)
+    csv_path = output_base.with_suffix(".csv")
+    json_path = output_base.with_suffix(".json")
+    ensure_fresh_output_paths(csv_path, json_path)
+
     fingerprints = {
         "binary_sha256": sha256_file(binary),
         "config_sha256": sha256_file(config),
@@ -269,6 +294,10 @@ def main() -> int:
         fixture_root = workspace / "input"
         fixture_root.mkdir()
         filesystem_before = filesystem_context(workspace)
+        required_entries = args.files + (args.files + 99) // 100
+        available_inodes = filesystem_before["available_inodes"]
+        if available_inodes is not None and available_inodes < required_entries:
+            raise RuntimeError("insufficient reported free inodes for requested fixture")
         fixture_start = time.perf_counter_ns()
         build_fixture(fixture_root, args.files)
         fixture_creation_ns = time.perf_counter_ns() - fixture_start
@@ -276,18 +305,23 @@ def main() -> int:
         print(f"Fixture ready: {args.files:,} files in {fixture_directory_count:,} directories; creation {fixture_creation_ns / 1_000_000_000:.1f}s", flush=True)
 
         command = [str(binary), str(fixture_root), "--config", str(config),
-                   "--dry-run", "--once", "--workers", str(args.workers)]
+                   "--dry-run", "--once", "--workers", str(args.workers), "--report-json"]
+
+        def verify_checkpoint() -> None:
+            verify_measurement_checkpoint(fixture_root, args.files, binary, config, fingerprints)
+            if set(workspace.iterdir()) != {fixture_root}:
+                raise RuntimeError("preview created unexpected workspace entries")
+
         for _ in range(2):
-            returncode, detail, _ = run_with_peak_rss(command, workspace, args.diagnostics)
+            returncode, detail, _ = run_with_peak_rss(command, workspace, args.diagnostics, args.files)
             if returncode != 0:
                 raise RuntimeError(f"warm-up run failed with exit code {returncode}\\n{detail}")
-
-        verify_measurement_checkpoint(fixture_root, args.files, binary, config, fingerprints)
+            verify_checkpoint()
 
         for _ in range(args.runs):
             cpu_before = resource.getrusage(resource.RUSAGE_CHILDREN)
             start = time.perf_counter_ns()
-            returncode, detail, usage = run_with_peak_rss(command, workspace, args.diagnostics)
+            returncode, detail, usage = run_with_peak_rss(command, workspace, args.diagnostics, args.files)
             elapsed = time.perf_counter_ns() - start
             cpu_after = resource.getrusage(resource.RUSAGE_CHILDREN)
             user_ns, system_ns = child_cpu_delta_ns(cpu_before, cpu_after)
@@ -299,15 +333,12 @@ def main() -> int:
             peak_rss_kib_samples.append(peak_rss_kib(usage))
             # Outside the measured interval: detect mutation at the run
             # that caused it, rather than only after all repetitions.
-            verify_measurement_checkpoint(fixture_root, args.files, binary, config, fingerprints)
+            verify_checkpoint()
 
         filesystem_after = filesystem_context(workspace)
         verify_input_fingerprints(binary, config, fingerprints)
 
     throughput = [args.files * 1_000_000_000 / value for value in samples_ns]
-    output_base = Path(args.output)
-    csv_path = output_base.with_suffix(".csv")
-    json_path = output_base.with_suffix(".json")
     ensure_fresh_output_paths(csv_path, json_path)
     output_base.parent.mkdir(parents=True, exist_ok=True)
 
@@ -335,7 +366,7 @@ def main() -> int:
         "binary": str(binary),
         "binary_sha256": fingerprints["binary_sha256"],
         "config_sha256": fingerprints["config_sha256"],
-        "input_fingerprint_scope_note": "SHA-256 of executable and configuration before execution, after warm-up, after each measured run and at benchmark completion; detects changes at checkpoints, not concurrent modifications or provenance.",
+        "input_fingerprint_scope_note": "SHA-256 of executable and configuration before execution, after each warm-up, after each measured run and at benchmark completion; detects changes at checkpoints, not concurrent modifications or provenance.",
         "config": str(config),
         "files": args.files,
         "fixture_directories": fixture_directory_count,
@@ -348,7 +379,12 @@ def main() -> int:
         "workers": args.workers,
         "warmup_runs": 2,
         "measurement_clock": "time.perf_counter_ns (monotonic)",
-        "stdout_stderr": "redirected to /dev/null",
+        "stdout_stderr": ("stdout aggregate report captured and validated; "
+                          + ("stderr captured in temporary file" if args.diagnostics else "stderr discarded")),
+        "preview_report_schema_version": 1,
+        "verified_preview_reports": args.runs + 2,
+        "expected_previewed_files_per_run": args.files,
+        "report_validation_scope": "Exact aggregate counts and completion marker for every warmup and measured child; fixture/input fingerprints and no unexpected workspace entries checked after each child. Not exact per-file route evidence.",
         "platform": platform.platform(),
         "machine": platform.machine(),
         "processor": platform.processor(),
@@ -382,8 +418,9 @@ def main() -> int:
         },
         "scope_note": (
             "Measures process startup plus recursive scan/classification in dry-run mode. "
-            "It is not a disk-move benchmark; stdout/stderr are discarded, but per-file "
-            "diagnostic formatting still occurs."
+            "It is not a disk-move benchmark; includes bounded aggregate report read/validation "
+            "and diagnostic formatting; stderr capture policy affects comparability. "
+            "Fixture checks are outside timed intervals."
         ),
     }
     with open_private_output(json_path) as handle:

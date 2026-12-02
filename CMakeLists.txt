@@ -1241,16 +1241,16 @@ int main(void) { return P_PIDFD == P_PID ? 1 : 0; }
       "${CMAKE_CURRENT_SOURCE_DIR}/configs/default.conf" 32)
   set_tests_properties(generated_tree_preview PROPERTIES TIMEOUT 60)
   add_test(NAME cli_benchmark_smoke
-    COMMAND ${Python3_EXECUTABLE}
+    COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tests/system/test_cli_benchmark_smoke.sh"
+            "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/performance/benchmark_cli.py"
-            --binary "$<TARGET_FILE:${PROJECT_NAME}>"
-            --config "${CMAKE_CURRENT_SOURCE_DIR}/configs/default.conf"
-            --files 30
-            --runs 3
-            --workers 2
-            --diagnostics
-            --output "${CMAKE_CURRENT_BINARY_DIR}/benchmark-smoke/cli"
+            "$<TARGET_FILE:${PROJECT_NAME}>"
+            "${CMAKE_CURRENT_SOURCE_DIR}/configs/default.conf"
   )
+  add_test(NAME cli_benchmark_report_unit
+    COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/performance/test_benchmark_rss.py")
+  set_tests_properties(cli_benchmark_report_unit PROPERTIES TIMEOUT 30)
   set_tests_properties(cli_benchmark_smoke PROPERTIES TIMEOUT 60)
 
   # BENCH-SCALE-01: validate the bounded disposable Python enumeration

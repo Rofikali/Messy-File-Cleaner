@@ -23,6 +23,9 @@ typedef int (*event_handler_fn)(const char *path);
  * remains a scan error.
  * Root and opened-child fstat use the same three-attempt limit on the owned fd,
  * without reopening the path or bypassing identity validation.
+ * Root open EINTR is retried at most three total attempts using the same
+ * normalized pathname, checking cancellation before each attempt and after
+ * final EINTR; ancestor path components are not pinned by this policy.
  * Child openat EINTR is retried at most three total attempts against the
  * same parent descriptor/name, with cancellation checks before each attempt
  * and after final EINTR. Successful acquisition still requires identity validation.
@@ -70,6 +73,11 @@ void fc_test_fail_scanner_root_stat_times(unsigned int count, int error);
 void fc_test_cancel_scanner_root_stat_after(unsigned int interruptions,
                                             atomic_int *stop_signal);
 unsigned int fc_test_scanner_root_stat_attempts(void);
+/* Independent root open fixture; caller owns signal until consumed/reset. */
+void fc_test_fail_scanner_root_open_times(unsigned int count, int error);
+void fc_test_cancel_scanner_root_open_after(unsigned int interruptions,
+                                            atomic_int *stop_signal);
+unsigned int fc_test_scanner_root_open_attempts(void);
 /* Inject ENOMEM after N successful frame-array growths; -1 disables. */
 void fc_test_fail_scanner_frame_growth_after(int successful_growths);
 /* Single-threaded child-open fault injection and attempt counter. */

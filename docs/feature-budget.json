@@ -2,8 +2,8 @@
   "schema_version": 2,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-30",
-  "snapshot_main_sha": "c11624f9f4363e7d59d8047f79ae4dbaf88dc2cb",
-  "active_feature_id": "LOGGER-PREVIEW-CONTRACT-01",
+  "snapshot_main_sha": "1e90d44adcd6540fec2ddd0c4d0e1666e3692d1c",
+  "active_feature_id": "TEST-WARNING-HYGIENE-01",
   "features": [
     {
       "id": "PERF-01",
@@ -1701,11 +1701,23 @@
     {
       "id": "LOGGER-PREVIEW-CONTRACT-01",
       "title": "Extract native preview diagnostics with escaped bytes and serialized records",
-      "status": "ACTIVE",
+      "status": "DONE",
       "prs": [
         452
       ],
-      "summary": "PR #452 candidate: Owner requested logger review. Extract worker diagnostic into C module, preserve format and errno, no persistent files/global configuration/new dependencies; exact-byte, 512 concurrent record and stream-error tests; explicit production/test sources and additive TSan coverage. Candidate CI/local build NOT RUN."
+      "summary": "#452 exact head 13/13 required plus worker/watcher/FCJ4 TSan PASS, identical merge tree, no review threads. Worker TSan logger_preview PASS exact escaping, 512 concurrent records and errno preservation. Scoped best-effort logger accepted; separate integrated-main workflows unavailable; no audit, independent host or speed claim.",
+      "last_merged_pr": 452,
+      "last_merge_sha": "1e90d44adcd6540fec2ddd0c4d0e1666e3692d1c",
+      "tested_head_sha": "8fdbb5caa924f918d4346a3c643669ac82ba323b"
+    },
+    {
+      "id": "TEST-WARNING-HYGIENE-01",
+      "title": "Correct six diagnosed test and reference compiler warnings",
+      "status": "ACTIVE",
+      "prs": [
+        453
+      ],
+      "summary": "PR #453 candidate: Three GCC restrict diagnostics and three shadow diagnostics in four test/reference sources; distinct bounded source storage and descriptive names, existing assertions and timing scope preserved; targeted warning-as-error checks, no global suppression. Candidate CI/local build NOT RUN."
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

@@ -209,14 +209,14 @@ int main(void)
     if (dispatch_policy_tests() != 0)
         return 1;
     count_fn selected_functions[4];
-    const unsigned int actual = (has_sse2 ? CPU_ALLOW_SSE2 : 0U) |
+    const unsigned int actual_capabilities = (has_sse2 ? CPU_ALLOW_SSE2 : 0U) |
                                 (has_avx2 ? CPU_ALLOW_AVX2 : 0U);
     for (unsigned int allowed = 0; allowed < 4U; ++allowed)
     {
         enum cpu_backend selected;
         selected_functions[allowed] = cpu_select_count(allowed, &selected);
         if (!selected_functions[allowed] ||
-            selected != cpu_choose_backend(actual, allowed) ||
+            selected != cpu_choose_backend(actual_capabilities, allowed) ||
             selected_functions[allowed](NULL, 0, 0) != 0 ||
             (selected == CPU_BACKEND_PORTABLE && selected_functions[allowed] != scalar_count))
             return 1;

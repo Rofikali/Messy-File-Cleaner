@@ -642,6 +642,12 @@ int main(void) { return P_PIDFD == P_PID ? 1 : 0; }
   target_include_directories(test_queue PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
   target_compile_options(test_queue PRIVATE -Wall -Wextra -Wpedantic -Wformat=2 -Wshadow -UNDEBUG)
   target_link_libraries(test_queue PRIVATE Threads::Threads)
+  target_compile_options(test_queue PRIVATE -Werror=shadow)
+  target_compile_options(cpu-opt-reference PRIVATE -Werror=shadow)
+  target_compile_options(path-arena-benchmark PRIVATE -Werror=shadow)
+  if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
+    target_compile_options(path-arena-benchmark PRIVATE -Werror=restrict)
+  endif()
   add_test(NAME queue_unit COMMAND test_queue)
   set_tests_properties(queue_unit PROPERTIES TIMEOUT 30)
 
@@ -718,6 +724,12 @@ int main(void) { return P_PIDFD == P_PID ? 1 : 0; }
     if(CMAKE_BUILD_TYPE STREQUAL "Debug")
       target_compile_options(test_linux_scanner_cloexec PRIVATE -O0 -g3 -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer)
       target_link_options(test_linux_scanner_cloexec PRIVATE -fsanitize=address,undefined)
+    endif()
+    # Enforce the reviewed warning classes only on the affected test targets.
+    # GCC's -Wrestrict is not a portable Clang warning option.
+    target_compile_options(test_linux_scanner_cloexec PRIVATE -Werror=shadow)
+    if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
+      target_compile_options(test_linux_scanner_cloexec PRIVATE -Werror=restrict)
     endif()
     add_test(NAME linux_scanner_cloexec COMMAND test_linux_scanner_cloexec)
     set_tests_properties(linux_scanner_cloexec PROPERTIES TIMEOUT 15)

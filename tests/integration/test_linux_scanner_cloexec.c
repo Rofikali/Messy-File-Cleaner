@@ -164,7 +164,9 @@ static int deep_descriptor_tests(void)
     created = 1;
     for (size_t i = 1; i < DEEP_LEVELS; ++i)
     {
-        int n = snprintf(dirs[i], sizeof dirs[i], "%s/d", dirs[i - 1]);
+        char parent[FIXTURE_PATH];
+        memcpy(parent, dirs[i - 1], strlen(dirs[i - 1]) + 1);
+        int n = snprintf(dirs[i], sizeof dirs[i], "%s/d", parent);
         if (n < 0 || (size_t)n >= sizeof dirs[i] || mkdir(dirs[i], 0700) != 0)
             goto cleanup;
         ++created;

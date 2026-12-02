@@ -80,6 +80,40 @@ for workers in 1 4; do
   for output in Jpeg Png Html Others journal; do
     [[ ! -e "$work/$output" && ! -L "$work/$output" ]]
   done
+  timeout 60s "$cleaner" "$input" --config "$config" --dry-run --once \
+    --workers "$workers" --report-json --quiet-preview >"q$workers.stdout" 2>"q$workers.stderr"
+  grep -Fxq -- "$expected_json" "q$workers.stdout"
+  grep -Fxq 'Batch complete (preview only)' "q$workers.stdout"
+  grep -Fxq 'files_moved=0' "q$workers.stderr"
+  grep -Fxq "dry_run_moves=$total" "q$workers.stderr"
+  grep -Fxq 'move_failures=0' "q$workers.stderr"
+  if grep -q '^Would move: ' "q$workers.stderr"; then
+    echo 'Quiet preview unexpectedly logged a per-file record' >&2
+    exit 1
+  fi
+  snapshot "$work/after"
+  cmp before.tree after.tree
+  cmp before.hash after.hash
+  for output in Jpeg Png Html Others journal; do
+    [[ ! -e "$work/$output" && ! -L "$work/$output" ]]
+  done
   printf 'workers=%s %s\n' "$workers" "$expected_json"
 done
 printf 'generated_tree_preview=PASS files=%s directories=3 worker_counts=1,4 symlinks_skipped=2 exact_routes=1 preserved=1\n' "$total"
+
+# All disallowed combinations must refuse before touching a nonexistent root/config.
+for args in missing-dry missing-batch missing-report watch; do
+  case "$args" in
+    missing-dry) flags=(--once --report-json) ;;
+    missing-batch) flags=(--dry-run --report-json) ;;
+    missing-report) flags=(--dry-run --once) ;;
+    watch) flags=(--dry-run --watch --report-json) ;;
+  esac
+  rc=0
+  timeout 5s "$cleaner" "$work/missing" --config "$work/no-config" \
+    --quiet-preview "${flags[@]}" >"invalid-$args.stdout" 2>"invalid-$args.stderr" || rc=$?
+  test "$rc" -eq 1
+  grep -Fq 'Usage:' "invalid-$args.stderr"
+  test ! -s "invalid-$args.stdout"
+done
+echo 'quiet_preview=PASS workers=1,4 preserved=1 refused_invalid_modes=4'

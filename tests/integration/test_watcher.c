@@ -845,7 +845,7 @@ static void test_live_watcher_consumer_recovery(void)
              atomic_load(&ctx.metrics.watcher_idle_polls) == 0 &&
              atomic_load(&ctx.watcher_error) == 0; ++wait)
             sleep_milliseconds(1);
-        assert(atomic_load(&ctx.metrics.watcher_error) == 0);
+        assert(atomic_load(&ctx.watcher_error) == 0);
         assert(atomic_load(&ctx.metrics.watcher_idle_polls) > 0);
         assert(watcher_fd_count() == baseline + 2);
         struct stat before[3], after;

@@ -1646,7 +1646,7 @@
         436,
         437
       ],
-      "summary": "#436 exact head 13/13 PASS, identical merge tree, no review threads; integrated main 13/13 PASS. Candidate actual consumer gated saturation resume and cancellation/drain, exact aggregate counts and terminal indices. PR #437 registered; candidate CI pending; local build NOT RUN.",
+      "summary": "#436 exact head 13/13 PASS, identical merge tree, no review threads; integrated main 13/13 PASS. Candidate actual consumer gated saturation resume and cancellation/drain, exact aggregate counts and terminal indices. PR #437 registered; candidate CI pending; local build NOT RUN. #437 prior head failed compile due to incorrect test-only watcher_error member; correct AppContext reference, all metric references audited; fresh CI pending.",
       "last_merged_pr": 436,
       "last_merge_sha": "84330a024f228f96fe44972f190469344f521b68",
       "tested_head_sha": "b950cfd3ddac3e07bd7d1e8c3b2719486cbd7ed5"

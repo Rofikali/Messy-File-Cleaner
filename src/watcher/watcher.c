@@ -33,6 +33,12 @@ void fc_test_pause_watcher_admission(void)
     atomic_store(&test_admission_gate, 1);
 }
 
+void fc_test_pause_watcher_backoff(void)
+{
+    atomic_store(&test_admission_entered, 0);
+    atomic_store(&test_admission_gate, 2);
+}
+
 int fc_test_watcher_admission_paused(void)
 {
     return atomic_load(&test_admission_entered);
@@ -43,9 +49,9 @@ void fc_test_release_watcher_admission(void)
     atomic_store(&test_admission_gate, 0);
 }
 
-static void test_pause_at_admission(void)
+static void test_pause_at_admission(int point)
 {
-    if (atomic_load(&test_admission_gate))
+    if (atomic_load(&test_admission_gate) == point)
     {
         const struct timespec delay = {.tv_sec = 0, .tv_nsec = 1000000};
         atomic_store(&test_admission_entered, 1);
@@ -81,6 +87,9 @@ static int backoff_sleep(AppContext *ctx, const struct timespec *delay)
 static void queue_backoff(AppContext *ctx)
 {
     atomic_fetch_add(&ctx->metrics.queue_backpressure_waits, 1);
+#ifdef FC_WATCHER_TESTING
+    test_pause_at_admission(2);
+#endif
     const struct timespec delay = {.tv_sec = 0, .tv_nsec = 1000000};
     /* One sleep attempt per failed enqueue. Even on EINTR, return to the
      * caller to recheck cancellation and queue capacity before sleeping again. */
@@ -117,7 +126,7 @@ static void enqueue_path(const char *path, AppContext *ctx)
     while (atomic_load(&ctx->running) && atomic_load(&ctx->stop_signal) == 0)
     {
 #ifdef FC_WATCHER_TESTING
-        test_pause_at_admission();
+        test_pause_at_admission(1);
 #endif
         queued = lf_enqueue(&ctx->queues[index], &event);
         if (queued)

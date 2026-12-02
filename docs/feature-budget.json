@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-30",
-  "snapshot_main_sha": "bb1f102a4cf2680371c1eaba61258a6813ff4cdd",
+  "snapshot_main_sha": "aa334fefd375900803bf9dc44a390bfd2f38358e",
   "active_feature_id": "CLASSIFIER-ROUTING-CONTRACT-01",
   "features": [
     {
@@ -1673,10 +1673,10 @@
         441,
         442
       ],
-      "summary": "#441 exact head 13/13 plus worker/watcher TSan PASS; classifier unit, extension benchmark smoke, static/shared boundary PASS; identical tree, no review threads. Integrated main 13/13 PASS. Add checked lookup/routing status with legacy semantics retained, private archive exact 7 definitions, tests; worker adoption deferred. PR #442 registered; candidate CI pending; local build NOT RUN. #442 original Release oracle rejected classifier __stack_chk_fail; exact runtime edge permitted in classifier member, stack hardening and mandatory lookup edges retained; corrected CI pending.",
-      "last_merged_pr": 441,
-      "last_merge_sha": "bb1f102a4cf2680371c1eaba61258a6813ff4cdd",
-      "tested_head_sha": "08a2cc3ffc6016fba086472167d4e2de1358a6b9"
+      "summary": "#442 corrected exact head 13/13 plus worker/watcher TSan PASS; integrated main 13/13 PASS, identical tree, no review threads. Candidate checked worker routing, per-event drain, EIO and five real worker scenarios including recovery; actual PR number pending; local build NOT RUN.",
+      "last_merged_pr": 442,
+      "last_merge_sha": "aa334fefd375900803bf9dc44a390bfd2f38358e",
+      "tested_head_sha": "951479e28aa75d1b3c2a791799bc88a41b65936d"
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

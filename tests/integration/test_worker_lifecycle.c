@@ -12,6 +12,7 @@
 #include <time.h>
 #include <sys/eventfd.h>
 #include <sys/wait.h>
+#include <sys/stat.h>
 #include <stdlib.h>
 
 #include "classifier/classifier.h"
@@ -462,6 +463,119 @@ static void test_active_join_refusal(AppContext *ctx)
     puts("worker_active_join_refusal=PASS retained_live=1 drain=1 close=1");
 }
 
+/* Exercise real worker routing, not a synthetic classifier call.
+ * Configure the map only before start and after join; never mutate a
+ * borrowed map while a consumer is live. A failed route stops intake but
+ * admitted records retain the existing per-event preview drain policy. */
+static void test_worker_checked_routing(AppContext *ctx)
+{
+    char root[] = "/tmp/fc-worker-routing-XXXXXX";
+    assert(mkdtemp(root) != NULL);
+    char paths[3][256];
+    const char *names[] = {"bad.jpg", "good.txt", "plain"};
+    struct stat before[3], after;
+    for (size_t i = 0; i < 3; ++i)
+    {
+        int n = snprintf(paths[i], sizeof(paths[i]), "%s/%s", root, names[i]);
+        assert(n > 0 && (size_t)n < sizeof(paths[i]));
+        int fd = open(paths[i], O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0600);
+        assert(fd >= 0 && write(fd, "keep", 4) == 4 && close(fd) == 0);
+        assert(lstat(paths[i], &before[i]) == 0);
+    }
+
+    Classifier original = ctx->classifier;
+    HashEntry entries[8] = {0};
+    HashMap map;
+    for (int scenario = 0; scenario < 5; ++scenario)
+    {
+        hashmap_init(&map, entries, 8);
+        assert(hashmap_put(&map, ".jpg", "Images/") == 0);
+        assert(hashmap_put(&map, ".txt", "Text/") == 0);
+        /* Locate the real occupied slot, independent of the hash function. */
+        HashEntry *bad = NULL;
+        for (size_t i = 0; i < map.capacity; ++i)
+            if (entries[i].used == 1 && strcmp(entries[i].key, ".jpg") == 0)
+                bad = &entries[i];
+        assert(bad != NULL);
+        HashMap invalid = map;
+        invalid.size = invalid.capacity + 1;
+        switch (scenario)
+        {
+        case 0: memset(bad->value, 'x', sizeof(bad->value)); break;
+        case 1: bad->used = 2; break;
+        case 2: assert(hashmap_put(&map, ".jpg", "") == 0); break;
+        default: break;
+        }
+        classifier_init(&ctx->classifier, scenario == 3 ? &invalid : &map, "Others/");
+        unsigned char snapshot[sizeof(entries)];
+        memcpy(snapshot, entries, sizeof(snapshot));
+        const unsigned long dry = atomic_load(&ctx->metrics.dry_run_moves);
+        const unsigned long failures = atomic_load(&ctx->metrics.move_failures);
+        const unsigned long moved = atomic_load(&ctx->metrics.files_moved);
+        atomic_store(&ctx->running, 1);
+        atomic_store(&ctx->dry_run, 1);
+        lf_init(&ctx->queues[0]);
+        for (size_t i = 0; i < 3; ++i)
+        {
+            FileEvent event = {0};
+            event.type = FILE_FOUND;
+            int n = snprintf(event.path, sizeof(event.path), "%s", paths[i]);
+            assert(n > 0 && (size_t)n < sizeof(event.path));
+            assert(lf_enqueue(&ctx->queues[0], &event) == 1);
+        }
+        fc_test_pause_worker_before_process();
+        assert(start_workers(ctx, 1) == 0);
+        assert(fc_test_wait_for_worker_pause(2000) == 0);
+        int worker_fd = ctx->efd[0];
+        assert(worker_fd >= 0 && atomic_load(&ctx->running) == 1);
+        fc_test_release_worker();
+        /* Observe worker error before controller shutdown, not merely the
+         * running flag that join_workers itself clears. */
+        const unsigned long rejected = scenario == 3 ? 2UL : scenario == 4 ? 0UL : 1UL;
+        for (int wait = 0; wait < 3000; ++wait)
+        {
+            if (atomic_load(&ctx->metrics.move_failures) == failures + rejected &&
+                atomic_load(&ctx->metrics.dry_run_moves) == dry + 3UL - rejected &&
+                atomic_load(&ctx->active_workers) == 0 &&
+                (!rejected || atomic_load(&ctx->running) == 0))
+                break;
+            sleep_milliseconds(1);
+        }
+        assert(atomic_load(&ctx->worker_error) == (rejected != 0));
+        assert(atomic_load(&ctx->running) == (rejected == 0));
+        assert(atomic_load(&ctx->metrics.move_failures) == failures + rejected);
+        assert(atomic_load(&ctx->metrics.dry_run_moves) == dry + 3UL - rejected);
+        errno = 0;
+        int joined = join_workers(ctx);
+        if (rejected)
+            assert(joined == -1 && errno == EIO);
+        else
+            assert(joined == 0);
+        assert(ctx->num_workers == 0 && ctx->efd[0] == -1);
+        assert(atomic_load(&ctx->active_workers) == 0);
+        assert(lf_is_empty(&ctx->queues[0]));
+        assert(atomic_load(&ctx->metrics.files_moved) == moved);
+        errno = 0;
+        assert(fcntl(worker_fd, F_GETFD) == -1 && errno == EBADF);
+        assert(map.size == 2 && memcmp(snapshot, entries, sizeof(snapshot)) == 0);
+        for (size_t i = 0; i < 3; ++i)
+        {
+            char bytes[5] = {0};
+            int fd = open(paths[i], O_RDONLY | O_CLOEXEC);
+            assert(fd >= 0 && read(fd, bytes, sizeof(bytes)) == 4);
+            assert(memcmp(bytes, "keep", 4) == 0 && close(fd) == 0);
+            assert(lstat(paths[i], &after) == 0);
+            assert(before[i].st_dev == after.st_dev && before[i].st_ino == after.st_ino);
+            assert(before[i].st_mode == after.st_mode && before[i].st_size == after.st_size);
+        }
+    }
+    ctx->classifier = original;
+    for (size_t i = 0; i < 3; ++i)
+        assert(unlink(paths[i]) == 0);
+    assert(rmdir(root) == 0);
+    puts("worker_checked_routing=PASS corrupt=2 empty=1 invalid_map=1 recovery=1");
+}
+
 int main(int argc, char **argv)
 {
     const int focused = argc == 2 && strcmp(argv[1], "--join-ownership-only") == 0;
@@ -491,6 +605,7 @@ int main(int argc, char **argv)
     {
         test_join_ownership(&ctx);
         test_active_join_refusal(&ctx);
+        test_worker_checked_routing(&ctx);
         puts("worker_join_concurrency=PASS");
         return EXIT_SUCCESS;
     }
@@ -1028,6 +1143,7 @@ int main(int argc, char **argv)
     test_join_ownership(&ctx);
     test_active_join_refusal(&ctx);
     test_terminal_join_ownership(&ctx);
+    test_worker_checked_routing(&ctx);
     puts("worker lifecycle tests passed");
     return 0;
 }

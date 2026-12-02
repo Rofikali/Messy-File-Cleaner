@@ -442,8 +442,10 @@ static void process_event(AppContext *ctx, const FileEvent *event)
         return;
     }
 
-    const char *folder = classify(&ctx->classifier, event->path);
-    if (!folder || folder[0] == '\0')
+    const char *folder = NULL;
+    ClassifierRouteStatus route = classify_checked(&ctx->classifier, event->path, &folder);
+    if ((route != CLASSIFIER_ROUTE_FOUND && route != CLASSIFIER_ROUTE_FALLBACK) ||
+        !folder || folder[0] == '\0')
     {
         reject_worker_event(ctx);
         return;

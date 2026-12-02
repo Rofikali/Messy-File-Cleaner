@@ -487,7 +487,8 @@ static void *worker(void *arg)
             }
 #ifdef FC_TESTING
             else
-                atomic_store(&test_waiting_for_producer, 1);
+                atomic_fetch_or(&test_waiting_for_producer,
+                                1 << (worker_args - args_storage));
 #endif
         }
         if (dequeued)

@@ -79,7 +79,8 @@ int fc_test_finish_live_worker_wait(unsigned int *poll_attempts,
 void fc_test_pause_worker_before_process(void);
 int fc_test_wait_for_worker_pause(int timeout_ms);
 void fc_test_release_worker(void);
-/* Atomic observation of a cancelled empty consumer with a registered producer. */
+/* Sticky bitmask of cancelled empty consumers observing a registered producer;
+ * bit i identifies worker slot i. Reset by start_workers. */
 int fc_test_worker_waiting_for_producer(void);
 #endif
 

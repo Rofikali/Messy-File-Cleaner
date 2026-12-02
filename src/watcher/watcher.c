@@ -23,6 +23,36 @@
 static unsigned int test_backoff_interruptions;
 static unsigned int test_backoff_attempts;
 static int test_backoff_stop_running;
+/* Exclusive live fixture; the controller releases before joining. */
+static atomic_int test_admission_gate;
+static atomic_int test_admission_entered;
+
+void fc_test_pause_watcher_admission(void)
+{
+    atomic_store(&test_admission_entered, 0);
+    atomic_store(&test_admission_gate, 1);
+}
+
+int fc_test_watcher_admission_paused(void)
+{
+    return atomic_load(&test_admission_entered);
+}
+
+void fc_test_release_watcher_admission(void)
+{
+    atomic_store(&test_admission_gate, 0);
+}
+
+static void test_pause_at_admission(void)
+{
+    if (atomic_load(&test_admission_gate))
+    {
+        const struct timespec delay = {.tv_sec = 0, .tv_nsec = 1000000};
+        atomic_store(&test_admission_entered, 1);
+        while (atomic_load(&test_admission_gate))
+            (void)nanosleep(&delay, NULL);
+    }
+}
 #endif
 
 /* Keep the test injection at the sleep-call boundary, not at the
@@ -86,6 +116,9 @@ static void enqueue_path(const char *path, AppContext *ctx)
     int queued = 0;
     while (atomic_load(&ctx->running) && atomic_load(&ctx->stop_signal) == 0)
     {
+#ifdef FC_WATCHER_TESTING
+        test_pause_at_admission();
+#endif
         queued = lf_enqueue(&ctx->queues[index], &event);
         if (queued)
             break;

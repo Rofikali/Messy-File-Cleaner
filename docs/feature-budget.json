@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-30",
-  "snapshot_main_sha": "d740986023dfe7cebf68415c8dacce73a342fb63",
+  "snapshot_main_sha": "6c97b1fa0cc670d4e7fde55e510f5ae83a1509f9",
   "active_feature_id": "CLASSIFIER-ROUTING-CONTRACT-01",
   "features": [
     {
@@ -1674,12 +1674,13 @@
         442,
         443,
         444,
-        445
+        445,
+        446
       ],
-      "summary": "#444 merged: exact head 13/13 plus watcher TSan PASS, identical tree, no review threads; integrated-main not independently verified. PR #445 candidate SC single-producer registration, cancellation recheck and real worker late/abandoned-admission regression; actual scanner/watcher boundary and multiple queues not yet covered. Candidate CI and local build NOT RUN.",
-      "last_merged_pr": 444,
-      "last_merge_sha": "d740986023dfe7cebf68415c8dacce73a342fb63",
-      "tested_head_sha": "253a01f67a96aea44ac28e75e8a3684f661d9aa3"
+      "summary": "#445 exact head 13/13 plus worker/watcher TSan PASS, identical merge tree, no review threads. #446 first exact head failed 12/15 jobs; inspected logs show late preview followed by incorrect watcher_error==0 assertion. Correct test to exact ECANCELED for worker-originated in-buffer cancellation; no production behavior or gate changes. Corrected CI and local build NOT RUN; full-ring abandonment and scanner next after acceptance.",
+      "last_merged_pr": 445,
+      "last_merge_sha": "6c97b1fa0cc670d4e7fde55e510f5ae83a1509f9",
+      "tested_head_sha": "63ca29acd729db44e3151cf2516f105b6bdbdad9"
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

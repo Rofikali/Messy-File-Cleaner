@@ -1134,7 +1134,8 @@ int main(void) { return P_PIDFD == P_PID ? 1 : 0; }
     target_link_libraries(test_cli_terminal_join PRIVATE Threads::Threads m)
     target_compile_options(test_cli_terminal_join PRIVATE -Wall -Wextra -Wpedantic -Wformat=2 -Wshadow)
     target_link_options(test_cli_terminal_join PRIVATE
-      -Wl,--wrap=pthread_create -Wl,--wrap=pthread_join -Wl,--wrap=free_config)
+      -Wl,--wrap=pthread_create -Wl,--wrap=pthread_join -Wl,--wrap=free_config
+      -Wl,--wrap=lf_enqueue -Wl,--wrap=classify_checked -Wl,--wrap=poll)
     add_test(NAME cli_terminal_join
       COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tests/system/test_cli_terminal_join.sh"
         "$<TARGET_FILE:test_cli_terminal_join>" "$<TARGET_FILE:${PROJECT_NAME}>"

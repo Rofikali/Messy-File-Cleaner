@@ -142,6 +142,23 @@ static void test_config_classifier_consistency(const char *path)
     assert_route(&c, "a.png", CLASSIFIER_ROUTE_FOUND, "Pictures/");
     assert_route(&c, "a.txt", CLASSIFIER_ROUTE_FOUND, "Text/");
     puts("config_classifier_consistency=PASS full_update=1 rollback=3 recovery=1");
+    /* A separate map documents current grammar, not a new normalization
+     * policy. Config accepts compound extension keys, but the classifier
+     * deliberately matches only the final suffix. No implicit compound
+     * extension support or migration is introduced. */
+    HashEntry compound_entries[8];
+    Config compound;
+    hashmap_init(&compound.ext_map, compound_entries, 8);
+    init_config(&compound);
+    Classifier compound_classifier;
+    classifier_init(&compound_classifier, &compound.ext_map, fallback);
+    write_config_text(path, "ext.tar.gz=Compound/\next.gz=Final/\n");
+    assert(load_config(path, &compound) == 0);
+    assert(strcmp(hashmap_get(&compound.ext_map, ".tar.gz"), "Compound/") == 0);
+    assert_route(&compound_classifier, "archive.tar.gz", CLASSIFIER_ROUTE_FOUND, "Final/");
+    assert_route(&compound_classifier, "archive.gz", CLASSIFIER_ROUTE_FOUND, "Final/");
+    assert_route(&compound_classifier, "archive.tar", CLASSIFIER_ROUTE_FALLBACK, fallback);
+    puts("config_classifier_final_suffix=PASS compound_mapping_not_selected=1");
 }
 
 int main(void)

@@ -1200,6 +1200,11 @@ int main(void) { return P_PIDFD == P_PID ? 1 : 0; }
             "$<TARGET_FILE:create-files>"
   )
   set_tests_properties(fixture_generator_safety PROPERTIES TIMEOUT 60)
+  add_test(NAME generated_tree_preview
+    COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tests/system/test_generated_tree_preview.sh"
+      "$<TARGET_FILE:create-files>" "$<TARGET_FILE:${PROJECT_NAME}>"
+      "${CMAKE_CURRENT_SOURCE_DIR}/configs/default.conf" 32)
+  set_tests_properties(generated_tree_preview PROPERTIES TIMEOUT 60)
   add_test(NAME cli_benchmark_smoke
     COMMAND ${Python3_EXECUTABLE}
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/performance/benchmark_cli.py"

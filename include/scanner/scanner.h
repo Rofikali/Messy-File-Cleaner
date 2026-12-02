@@ -23,6 +23,9 @@ typedef int (*event_handler_fn)(const char *path);
  * remains a scan error.
  * Root and opened-child fstat use the same three-attempt limit on the owned fd,
  * without reopening the path or bypassing identity validation.
+ * Child openat EINTR is retried at most three total attempts against the
+ * same parent descriptor/name, with cancellation checks before each attempt
+ * and after final EINTR. Successful acquisition still requires identity validation.
  * The first traversal/callback/cancellation failure is retained in errno;
  * a later cancellation or callback failure still stops traversal.
  * Path construction or frame growth failure, or directory acquisition or
@@ -72,6 +75,12 @@ void fc_test_fail_scanner_frame_growth_after(int successful_growths);
 /* Single-threaded child-open fault injection and attempt counter. */
 void fc_test_fail_scanner_child_open_after(int successful_opens, int error);
 unsigned int fc_test_scanner_child_open_attempts(void);
+void fc_test_fail_scanner_child_open_times(int successful_opens,
+                                          unsigned int count, int error);
+/* Caller owns signal until consumed or reset; exclusive test fixture. */
+void fc_test_cancel_scanner_child_open_after(int successful_opens,
+                                             unsigned int interruptions,
+                                             atomic_int *stop_signal);
 /* Inject a directory-stream failure before fdopendir takes ownership. */
 void fc_test_fail_scanner_stream_after(int successful_streams, int error);
 #endif

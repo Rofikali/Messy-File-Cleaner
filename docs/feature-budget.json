@@ -2,8 +2,8 @@
   "schema_version": 2,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-30",
-  "snapshot_main_sha": "bd39f1dcd6c49c245b3ce7659935b306e477c374",
-  "active_feature_id": "SCANNER-EOF-CANCEL-01",
+  "snapshot_main_sha": "3a953d3e1920a4ad12a0ae5187d9d317d52353c6",
+  "active_feature_id": "SCANNER-CHILD-OPEN-EINTR-01",
   "features": [
     {
       "id": "PERF-01",
@@ -1785,11 +1785,23 @@
     {
       "id": "SCANNER-EOF-CANCEL-01",
       "title": "Observe scanner cancellation at successful directory EOF",
-      "status": "ACTIVE",
+      "status": "DONE",
       "prs": [
         459
       ],
-      "summary": "PR #459 candidate: check stop after successful real readdir EOF, preserve first error and unwind; four deterministic fixture cases, callback counts, fd restoration, file identity/mode/size/content and recovery. Candidate CI/local full build NOT RUN."
+      "summary": "#459 exact head 13/13 required PASS, identical tree, no review threads; C17 Release scanner_security PASS. Conditional TSan not returned, independent integrated-main CI unavailable. Scoped EOF regression accepted.",
+      "last_merged_pr": 459,
+      "last_merge_sha": "3a953d3e1920a4ad12a0ae5187d9d317d52353c6",
+      "tested_head_sha": "1af6919850d902372c05f1f521ba11916c434f69"
+    },
+    {
+      "id": "SCANNER-CHILD-OPEN-EINTR-01",
+      "title": "Bound interrupted child directory acquisition",
+      "status": "ACTIVE",
+      "prs": [
+        460
+      ],
+      "summary": "PR #460 candidate: three-attempt child openat EINTR retry with cancellation, unchanged flags and post-open identity validation; exact-attempt/callback/fd/recovery and preservation tests, non-EINTR policy unchanged. Candidate CI/local full build NOT RUN."
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

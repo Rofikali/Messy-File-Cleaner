@@ -2,8 +2,8 @@
   "schema_version": 2,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-30",
-  "snapshot_main_sha": "0afc9104cd2944e6bb005fb5b32c36e31022f96d",
-  "active_feature_id": "LOGGER-QUIET-PREVIEW-01",
+  "snapshot_main_sha": "c11d47631351d5e2ea48547cca0d113454596ede",
+  "active_feature_id": "LOGGER-PAIRED-MEASUREMENT-01",
   "features": [
     {
       "id": "PERF-01",
@@ -1737,11 +1737,21 @@
     {
       "id": "LOGGER-QUIET-PREVIEW-01",
       "title": "Evaluate per-file diagnostic cost through opt-in quiet batch preview",
-      "status": "ACTIVE",
+      "status": "DONE",
       "prs": [
         455
       ],
-      "summary": "PR #455 candidate: Explicit dry-run once report-json quiet option, immutable context policy, skip success records only, preserve errors/counts/default verbose and containment. Benchmark metadata and default/quiet positive/negative controls. Candidate CI/local build NOT RUN; speed effect NOT MEASURED."
+      "summary": "#455 exact head 13/13 required plus worker/watcher TSan PASS, identical merge tree, no review threads, C17 Release generated tree/CLI failure/benchmark smoke/report unit PASS. Scoped quiet policy accepted; separate integrated-main workflows unavailable; FCJ4 not triggered; speed not measured.",
+      "last_merged_pr": 455,
+      "last_merge_sha": "c11d47631351d5e2ea48547cca0d113454596ede",
+      "tested_head_sha": "e506cf4527f7082680eed5ed83df0550dfe21326"
+    },
+    {
+      "id": "LOGGER-PAIRED-MEASUREMENT-01",
+      "title": "Measure diagnostic overhead on a shared fixture with alternating paired runs",
+      "status": "ACTIVE",
+      "prs": [],
+      "summary": "Opt-in paired benchmark using existing validated helpers; shared disposable fixture, normal/quiet warmup and AB/BA order, per-child wait4 CPU/RSS, exact aggregate checks and paired summaries, 30-file real smoke and false-success/no-clobber oracle. Candidate CI/local build NOT RUN; large matched results NOT MEASURED."
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

@@ -1256,7 +1256,10 @@ static void test_watcher_inflight_admission(void)
         fc_test_release_watcher_admission();
         assert(pthread_join(watcher, NULL) == 0);
         assert(atomic_load(&ctx.producer_inflight) == 0);
-        assert(atomic_load(&ctx.watcher_error) == 0);
+        /* The real watcher detects worker-originated cancellation while
+         * processing its current buffer. Without a stop signal, its existing
+         * contract returns ECANCELED rather than a clean idle-loop exit. */
+        assert(atomic_load(&ctx.watcher_error) == ECANCELED);
         assert(atomic_load(&ctx.stop_signal) == 0);
         assert(watcher_fd_count() == baseline + 2);
         errno = 0;

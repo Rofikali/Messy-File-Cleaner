@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-30",
-  "snapshot_main_sha": "aa334fefd375900803bf9dc44a390bfd2f38358e",
+  "snapshot_main_sha": "d7fd91ab84f65a56b4741110e3cb11d4c366b5cb",
   "active_feature_id": "CLASSIFIER-ROUTING-CONTRACT-01",
   "features": [
     {
@@ -1672,12 +1672,13 @@
       "prs": [
         441,
         442,
-        443
+        443,
+        444
       ],
-      "summary": "#442 corrected exact head 13/13 plus worker/watcher TSan PASS; integrated main 13/13 PASS, identical tree, no review threads. Candidate checked worker routing, per-event drain, EIO and five real worker scenarios including recovery; PR #443 registered; candidate CI pending; local build NOT RUN.",
-      "last_merged_pr": 442,
-      "last_merge_sha": "aa334fefd375900803bf9dc44a390bfd2f38358e",
-      "tested_head_sha": "951479e28aa75d1b3c2a791799bc88a41b65936d"
+      "summary": "#443 exact head 13/13 plus worker/watcher TSan PASS; five real worker routing scenarios, identical tree, no review threads. Integrated main 13/13 PASS. Candidate real watcher/worker error-originated stop, admitted drain and recovery; no in-flight enqueue race claim; PR #444 registered; candidate CI pending; local build NOT RUN.",
+      "last_merged_pr": 443,
+      "last_merge_sha": "d7fd91ab84f65a56b4741110e3cb11d4c366b5cb",
+      "tested_head_sha": "72e9f3ccfe8cb4c0db49b4d4958357981d80a5e7"
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

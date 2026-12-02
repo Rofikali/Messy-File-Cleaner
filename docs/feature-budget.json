@@ -2,8 +2,8 @@
   "schema_version": 2,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-30",
-  "snapshot_main_sha": "f933a7cc7cb70a2c64ce95f412cb320ed0d942fa",
-  "active_feature_id": "WORKER-JOIN-OWNERSHIP-01",
+  "snapshot_main_sha": "7e4d8aec7a2d2cbcc62d192401923beeb3052423",
+  "active_feature_id": "WATCHER-BACKOFF-CANCEL-01",
   "features": [
     {
       "id": "PERF-01",
@@ -1623,7 +1623,7 @@
     {
       "id": "WORKER-JOIN-OWNERSHIP-01",
       "title": "Preserve worker resource ownership until confirmed join",
-      "status": "ACTIVE",
+      "status": "DONE",
       "prs": [
         429,
         430,
@@ -1632,10 +1632,17 @@
         433,
         434
       ],
-      "summary": "#432 exact head and integrated main 13/13, zero changed paths, worker and CLI tests PASS, #433 closed unmerged. Focused gated active-worker join refusal and additive worker-specific TSan lane; candidate CI pending, no real pthread error or whole-program race-freedom claim. Actual PR #434 registered.",
-      "last_merged_pr": 432,
-      "last_merge_sha": "f933a7cc7cb70a2c64ce95f412cb320ed0d942fa",
-      "tested_head_sha": "08803a67398308ecfd4ce781ae37c1d86a0bf684"
+      "summary": "Scoped DONE: #434 exact head 13/13 plus focused worker TSan PASS; integrated main 13/13 PASS; zero changed paths, no review threads; #433 closed unmerged. Live retained worker and controlled retry exact drain/close PASS. Actual pthread errors, independent host and whole-engine race freedom unverified.",
+      "last_merged_pr": 434,
+      "last_merge_sha": "7e4d8aec7a2d2cbcc62d192401923beeb3052423",
+      "tested_head_sha": "5f57ffe355d8f8136ddf76f1292a9bf82fb64f8a"
+    },
+    {
+      "id": "WATCHER-BACKOFF-CANCEL-01",
+      "title": "Recheck watcher cancellation and capacity after interrupted queue backoff",
+      "status": "ACTIVE",
+      "prs": [],
+      "summary": "Candidate: one sleep attempt per failed enqueue, four synthetic full-ring cancellation cases, exact FIFO, prior error and metrics. Actual PR number to register; CI pending, local full build NOT RUN."
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

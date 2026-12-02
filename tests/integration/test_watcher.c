@@ -622,6 +622,86 @@ static void test_watcher_read_retry_lifecycle(void)
     puts("watcher_read_retry_lifecycle=PASS; six real registration cycles, synthetic EINTR");
 }
 
+/* Full real SPSC ring, exclusive fixture (no worker or watcher thread).
+ * Verify cancellation after interrupted backoff, not wall-clock latency. */
+static void test_watcher_backoff_cancellation(void)
+{
+    const struct {
+        unsigned int interruptions;
+        int stop_running, prior_error, expected_error;
+    } cases[] = {
+        {1, 0, 0, ECANCELED},
+        {3, 0, 0, ECANCELED},
+        {3, 1, 0, ECANCELED},
+        {3, 1, EIO, EIO}
+    };
+    char batch[2 * (sizeof(struct inotify_event) + 16)] = {0};
+    const struct inotify_event header = {.wd = 1, .mask = IN_CREATE, .len = 16};
+    const size_t record_size = sizeof(header) + 16;
+    memcpy(batch, &header, sizeof(header));
+    memcpy(batch + sizeof(header), "pending.txt", sizeof("pending.txt"));
+    memcpy(batch + record_size, &header, sizeof(header));
+    memcpy(batch + record_size + sizeof(header), "later.txt", sizeof("later.txt"));
+
+    assert(ctx.num_workers == 0);
+    ctx.num_workers = 1;
+    for (size_t k = 0; k < sizeof(cases) / sizeof(cases[0]); ++k)
+    {
+        lf_init(&ctx.queues[0]);
+        for (int i = 0; i < QUEUE_SIZE - 1; ++i)
+        {
+            FileEvent event = {.type = FILE_CREATED};
+            int n = snprintf(event.path, sizeof(event.path), "fixture-%d", i);
+            assert(n > 0 && (size_t)n < sizeof(event.path));
+            assert(lf_enqueue(&ctx.queues[0], &event) == 1);
+        }
+        const int head = atomic_load(&ctx.queues[0].head);
+        const int tail = atomic_load(&ctx.queues[0].tail);
+        const unsigned long seen = atomic_load(&ctx.metrics.events_seen);
+        const unsigned long watched = atomic_load(&ctx.metrics.watcher_events);
+        const unsigned long queued = atomic_load(&ctx.metrics.events_enqueued);
+        const unsigned long waits = atomic_load(&ctx.metrics.queue_backpressure_waits);
+        const unsigned long dry = atomic_load(&ctx.metrics.dry_run_moves);
+        const unsigned long moved = atomic_load(&ctx.metrics.files_moved);
+        atomic_store(&ctx.running, 1);
+        atomic_store(&ctx.stop_signal, 0);
+        atomic_store(&ctx.watcher_error, cases[k].prior_error);
+        unsigned int attempts = 0;
+        errno = 0;
+        assert(fc_test_watcher_backoff_buffer(batch, sizeof(batch), "/unused",
+                                              &ctx, cases[k].interruptions,
+                                              cases[k].stop_running, &attempts) == -1);
+        assert(errno == cases[k].expected_error);
+        assert(attempts == cases[k].interruptions);
+        assert(atomic_load(&ctx.running) == !cases[k].stop_running);
+        assert(atomic_load(&ctx.stop_signal) == !cases[k].stop_running);
+        assert(atomic_load(&ctx.watcher_error) == cases[k].prior_error);
+        assert(atomic_load(&ctx.worker_error) == 0);
+        assert(atomic_load(&ctx.metrics.events_seen) == seen + 1);
+        assert(atomic_load(&ctx.metrics.watcher_events) == watched + 1);
+        assert(atomic_load(&ctx.metrics.events_enqueued) == queued);
+        assert(atomic_load(&ctx.metrics.queue_backpressure_waits) == waits + attempts);
+        assert(atomic_load(&ctx.metrics.dry_run_moves) == dry);
+        assert(atomic_load(&ctx.metrics.files_moved) == moved);
+        assert(atomic_load(&ctx.queues[0].head) == head);
+        assert(atomic_load(&ctx.queues[0].tail) == tail);
+        for (int i = 0; i < QUEUE_SIZE - 1; ++i)
+        {
+            FileEvent event;
+            char expected[32];
+            assert(snprintf(expected, sizeof(expected), "fixture-%d", i) > 0);
+            assert(lf_dequeue(&ctx.queues[0], &event) == 1);
+            assert(event.type == FILE_CREATED && strcmp(event.path, expected) == 0);
+        }
+        assert(lf_is_empty(&ctx.queues[0]));
+    }
+    ctx.num_workers = 0;
+    atomic_store(&ctx.running, 0);
+    atomic_store(&ctx.stop_signal, 0);
+    atomic_store(&ctx.watcher_error, 0);
+    puts("watcher_backoff_cancellation=PASS cases=4 full_ring_fifo_preserved");
+}
+
 int main(void)
 {
     test_bounded_watcher_read();
@@ -744,6 +824,7 @@ int main(void)
     test_real_event_batch();
     test_watcher_lifecycle();
     test_watcher_read_retry_lifecycle();
+    test_watcher_backoff_cancellation();
 
     puts("watcher integration tests passed");
     return 0;

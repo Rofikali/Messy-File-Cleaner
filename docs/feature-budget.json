@@ -1738,8 +1738,10 @@
       "id": "LOGGER-QUIET-PREVIEW-01",
       "title": "Evaluate per-file diagnostic cost through opt-in quiet batch preview",
       "status": "ACTIVE",
-      "prs": [],
-      "summary": "Explicit dry-run once report-json quiet option, immutable context policy, skip success records only, preserve errors/counts/default verbose and containment. Benchmark metadata and default/quiet positive/negative controls. Candidate CI/local build NOT RUN; speed effect NOT MEASURED."
+      "prs": [
+        455
+      ],
+      "summary": "PR #455 candidate: Explicit dry-run once report-json quiet option, immutable context policy, skip success records only, preserve errors/counts/default verbose and containment. Benchmark metadata and default/quiet positive/negative controls. Candidate CI/local build NOT RUN; speed effect NOT MEASURED."
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

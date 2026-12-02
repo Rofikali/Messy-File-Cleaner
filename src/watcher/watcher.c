@@ -25,9 +25,11 @@ static unsigned int test_backoff_attempts;
 static int test_backoff_stop_running;
 #endif
 
-static void queue_backoff(AppContext *ctx)
+/* Keep the test injection at the sleep-call boundary, not at the
+ * queue-backoff control-flow boundary. Production always calls nanosleep. */
+static int backoff_sleep(AppContext *ctx, const struct timespec *delay)
 {
-    atomic_fetch_add(&ctx->metrics.queue_backpressure_waits, 1);
+    (void)ctx;
 #ifdef FC_WATCHER_TESTING
     if (test_backoff_interruptions != 0)
     {
@@ -40,13 +42,19 @@ static void queue_backoff(AppContext *ctx)
                 atomic_store(&ctx->stop_signal, 1);
         }
         errno = EINTR;
-        return;
+        return -1;
     }
 #endif
+    return nanosleep(delay, NULL);
+}
+
+static void queue_backoff(AppContext *ctx)
+{
+    atomic_fetch_add(&ctx->metrics.queue_backpressure_waits, 1);
     const struct timespec delay = {.tv_sec = 0, .tv_nsec = 1000000};
     /* One sleep attempt per failed enqueue. Even on EINTR, return to the
      * caller to recheck cancellation and queue capacity before sleeping again. */
-    (void)nanosleep(&delay, NULL);
+    (void)backoff_sleep(ctx, &delay);
 }
 
 static void enqueue_path(const char *path, AppContext *ctx)

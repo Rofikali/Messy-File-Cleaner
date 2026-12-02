@@ -1,6 +1,10 @@
 /* Linux test executable only. No real invalid pthread identifier is used. */
 #define _POSIX_C_SOURCE 200809L
 #include <errno.h>
+#include <fcntl.h>
+#include <poll.h>
+#include <stdatomic.h>
+#include <time.h>
 #include <pthread.h>
 #include <signal.h>
 #include <stdio.h>
@@ -8,11 +12,18 @@
 #include <string.h>
 
 #include "config/config.h"
+#include "core/context.h"
+
+extern AppContext ctx;
 
 int __real_pthread_create(pthread_t *, const pthread_attr_t *,
                           void *(*)(void *), void *);
 int __real_pthread_join(pthread_t, void **);
 void __real_free_config(Config *);
+int __real_lf_enqueue(LFQueue *, const FileEvent *);
+ClassifierRouteStatus __real_classify_checked(Classifier *, const char *,
+                                               const char **);
+int __real_poll(struct pollfd *, nfds_t, int);
 
 static unsigned int create_calls;
 static unsigned int join_calls;
@@ -21,6 +32,94 @@ static int scenario_is(const char *name)
 {
     const char *scenario = getenv("FC_CLI_JOIN_FIXTURE");
     return scenario != NULL && strcmp(scenario, name) == 0;
+}
+
+/* Scanner-race scenario only: actual CLI callback, scanner, queue and worker.
+ * Inject one malformed map view at the classification boundary; do not
+ * mutate the shared configuration map or install a production fault hook. */
+static atomic_int scanner_second_entered;
+static atomic_int scanner_consumer_waiting;
+static unsigned int scanner_enqueue_calls;
+static unsigned int scanner_classify_calls;
+static int scanner_worker_fd = -1;
+
+static void fixture_require(int condition, const char *message)
+{
+    if (!condition)
+    {
+        fprintf(stderr, "fixture: scanner check failed: %s\n", message);
+        _Exit(2);
+    }
+}
+
+static void wait_scanner_flag(const atomic_int *flag, const char *message)
+{
+    const struct timespec delay = {.tv_sec = 0, .tv_nsec = 1000000};
+    for (int i = 0; i < 3000 && !atomic_load(flag); ++i)
+        (void)nanosleep(&delay, NULL);
+    fixture_require(atomic_load(flag) != 0, message);
+}
+
+int __wrap_lf_enqueue(LFQueue *queue, const FileEvent *event)
+{
+    if (!scenario_is("scanner-late"))
+        return __real_lf_enqueue(queue, event);
+    ++scanner_enqueue_calls;
+    fixture_require(scanner_enqueue_calls <= 2U, "unexpected enqueue attempt");
+    fixture_require(atomic_load(&ctx.producer_inflight) == 1,
+                    "callback did not register producer");
+    if (scanner_enqueue_calls == 2U)
+    {
+        fixture_require(atomic_load(&ctx.running) == 1, "second admission check");
+        fputs("fixture: scanner second admission entered\n", stderr);
+        atomic_store(&scanner_second_entered, 1);
+        wait_scanner_flag(&scanner_consumer_waiting, "cancelled consumer wait");
+        fixture_require(atomic_load(&ctx.running) == 0, "worker cancellation");
+    }
+    int result = __real_lf_enqueue(queue, event);
+    fixture_require(result == 1, "actual SPSC publication");
+    if (scanner_enqueue_calls == 2U)
+        fputs("fixture: scanner late event published\n", stderr);
+    return result;
+}
+
+ClassifierRouteStatus __wrap_classify_checked(Classifier *c, const char *path,
+                                               const char **out)
+{
+    if (!scenario_is("scanner-late"))
+        return __real_classify_checked(c, path, out);
+    ++scanner_classify_calls;
+    fixture_require(scanner_classify_calls <= 2U, "unexpected classification");
+    if (scanner_classify_calls == 1U)
+    {
+        scanner_worker_fd = ctx.efd[0];
+        wait_scanner_flag(&scanner_second_entered, "second admission boundary");
+        fixture_require(c != NULL && c->map != NULL, "configuration map");
+        Classifier invalid = *c;
+        HashMap invalid_map = *c->map;
+        invalid_map.size = invalid_map.capacity + 1;
+        invalid.map = &invalid_map;
+        ClassifierRouteStatus result = __real_classify_checked(&invalid, path, out);
+        fixture_require(result == CLASSIFIER_ROUTE_MAP_ERROR && *out == NULL,
+                        "malformed map view must fail closed");
+        fputs("fixture: scanner route rejected\n", stderr);
+        return result;
+    }
+    return __real_classify_checked(c, path, out);
+}
+
+int __wrap_poll(struct pollfd *fds, nfds_t count, int timeout)
+{
+    if (scenario_is("scanner-late") &&
+        atomic_load(&ctx.running) == 0 &&
+        atomic_load(&ctx.producer_inflight) == 1 &&
+        atomic_load(&scanner_second_entered) &&
+        !atomic_load(&scanner_consumer_waiting))
+    {
+        fputs("fixture: scanner consumer waiting\n", stderr);
+        atomic_store(&scanner_consumer_waiting, 1);
+    }
+    return __real_poll(fds, count, timeout);
 }
 
 int __wrap_pthread_create(pthread_t *thread, const pthread_attr_t *attr,
@@ -63,6 +162,30 @@ int __wrap_pthread_join(pthread_t thread, void **result)
 
 void __wrap_free_config(Config *cfg)
 {
+    if (scenario_is("scanner-late"))
+    {
+        fixture_require(scanner_enqueue_calls == 2U && scanner_classify_calls == 2U,
+                        "two admissions and classifications");
+        fixture_require(ctx.num_workers == 0 && ctx.efd[0] == -1 &&
+                        atomic_load(&ctx.active_workers) == 0 &&
+                        atomic_load(&ctx.producer_inflight) == 0 &&
+                        atomic_load(&ctx.running) == 0 &&
+                        atomic_load(&ctx.stop_signal) == 0 &&
+                        atomic_load(&ctx.worker_error) == 1, "terminal ownership");
+        fixture_require(lf_is_empty(&ctx.queues[0]) &&
+                        atomic_load(&ctx.queues[0].head) == 2 &&
+                        atomic_load(&ctx.queues[0].tail) == 2, "exact drain");
+        fixture_require(atomic_load(&ctx.metrics.events_seen) == 2 &&
+                        atomic_load(&ctx.metrics.events_enqueued) == 2 &&
+                        atomic_load(&ctx.metrics.dry_run_moves) == 1 &&
+                        atomic_load(&ctx.metrics.move_failures) == 1 &&
+                        atomic_load(&ctx.metrics.files_moved) == 0, "exact metrics");
+        errno = 0;
+        fixture_require(scanner_worker_fd >= 0 &&
+                        fcntl(scanner_worker_fd, F_GETFD) == -1 && errno == EBADF,
+                        "closed worker descriptor");
+        fputs("fixture: scanner ownership verified\n", stderr);
+    }
     fputs("fixture: free_config\n", stderr);
     __real_free_config(cfg);
 }

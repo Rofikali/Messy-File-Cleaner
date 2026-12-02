@@ -22,6 +22,8 @@ int start_watcher(const char *path, AppContext *ctx);
 /* Exclusive live fixture: pause after intake check, before queue publication.
  * Arm only for the next desired event; release before joining the watcher. */
 void fc_test_pause_watcher_admission(void);
+/* Same gate/observation/release API, but pause after a real full-ring failure. */
+void fc_test_pause_watcher_backoff(void);
 int fc_test_watcher_admission_paused(void);
 void fc_test_release_watcher_admission(void);
 /* Exclusive test helper: synthetic EINTR around actual descriptor reads. */

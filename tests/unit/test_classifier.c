@@ -107,6 +107,13 @@ static void test_classifier_protected_path(void)
         memcpy(path, cases[i].path, bytes);
         assert(mprotect(region, page, PROT_READ) == 0);
         assert(classify(&c, path) == cases[i].expected);
+        const char *checked = "sentinel";
+        ClassifierRouteStatus expected_status = cases[i].expected == NULL
+            ? CLASSIFIER_ROUTE_INVALID_INPUT
+            : cases[i].expected == fallback
+                ? CLASSIFIER_ROUTE_FALLBACK : CLASSIFIER_ROUTE_FOUND;
+        assert(classify_checked(&c, path, &checked) == expected_status);
+        assert(checked == cases[i].expected);
         assert(memcmp(path, cases[i].path, bytes) == 0);
         assert(map.size == 2 && memcmp(snapshot, entries, sizeof(snapshot)) == 0);
     }
@@ -118,11 +125,15 @@ static void test_classifier_protected_path(void)
     assert(mprotect(region, page, PROT_READ) == 0);
     const char *result = classify(&c, region);
     assert(result == images);
+    const char *checked = NULL;
+    assert(classify_checked(&c, region, &checked) == CLASSIFIER_ROUTE_FOUND);
+    assert(checked == images);
     assert(munmap(region, extent) == 0);
+    assert(strcmp(checked, "Images/") == 0);
     assert(strcmp(result, "Images/") == 0);
     assert(strcmp(maximum, "Maximum/") == 0);
     assert(map.size == 2 && memcmp(snapshot, entries, sizeof(snapshot)) == 0);
-    puts("classifier_protected_path=PASS cases=13 borrowed_result_identity");
+    puts("classifier_protected_path=PASS cases=13 legacy_and_checked borrowed_result_identity");
 }
 
 static void test_classifier_checked_route(void)

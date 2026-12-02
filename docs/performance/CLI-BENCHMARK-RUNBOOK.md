@@ -1,5 +1,7 @@
 # CLI performance benchmark
 
+**2026-12-02 — scoped warning acceptance and verified preview benchmark candidate:** [#453](https://github.com/Rofikali/Messy-File-Cleaner/pull/453) merged at `c2f3f3de54f4cdb6eb40a51703eaa4422f478f7e`, exact head `eacbb01388eb6e35841c35708111c98f62779d1b`, 13/13 required plus three TSan PASS, identical merge tree, no review threads; separate integrated-main workflows unavailable. [C17 Debug](https://github.com/Rofikali/Messy-File-Cleaner/actions/runs/46857111405/job/143376414234) inspected log contains zero `warning:` lines, all four affected tests PASS; accept six diagnosed warning corrections, not all toolchains warning-free. Start BENCH-PREVIEW-EVIDENCE-01: existing CLI harness supports 1..1000000 files, but zero exit alone could accept incomplete work. Add canonical schema-1 aggregate JSON and completion-marker validation per warmup and sample, exact seen/enqueued/previewed counts, zero failures, bounded 4096-byte stdout read (not an output-write quota), reject missing/duplicate/oversized/false success; retain child wait4 RSS and CPU deltas. Check fixture and input fingerprints after each warmup and measured child, reject extra workspace entries, preflight known free inode count and no-clobber report paths before fixture generation; no capacity guarantee or arbitrary binary containment. Capture aggregate stdout and explicitly describe diagnostic stderr policy; elapsed includes report read/validation, so compare only identical harness revisions and diagnostic settings. Existing Python tooling only; production engine remains C. Test synthetic malformed/zero-work child reports and real CLI 30-file smoke, with disposable evidence output per CTest invocation to avoid stale report collisions. Preserve raw samples, independent exact-route system test, no destructive mode. No new dependencies, workflow dispatch, spending, release or scheduler. Local full build NOT RUN; candidate CI pending; 100k/1M measurements NOT RUN. Roll back candidate if existing measurement integrity or CI regresses.
+
 **REL-01 preview acceptance correction (2026-11-29):** #373 merged at `a0c8a52edcda9cec168f130457201d6247eb1e09`; PR head `2c403849db734ed9c30bbcde5e9e9a560a51c067`, 14/14 PR jobs PASS including FCJ4 TSan, zero changed files head-to-merge. Integrated main baseline 13/13 PASS, additional performance run [46261097917](https://github.com/Rofikali/Messy-File-Cleaner/actions/runs/46261097917) failed at legacy real-move benchmark (exit 1) after all four dry-run worker measurements completed. Preview policy correctly refuses destructive operation; do not re-enable it or hide failures. REL-01 acceptance correction replaces obsolete real-move workflow invocation/dispatch parameters with explicit refusal/preservation oracle on disposable files and an explicit NOT_RUN_DISABLED marker; dry-run benchmark and existing metrics-only upload retained. Historical real-move script retained but not invoked. No sixth CI/performance feature PR; this is the current native preview acceptance incompatibility, not a new benchmark optimization or a budget reset. Native archive preparation next after exact CI. Publication BLOCKED; no tag, license, actual release, destructive activation, product source change, new dependency or spend. Live ruleset still six; all 13 baseline and applicable conditional jobs mandatory. Local full suite NOT RUN; candidate CI pending.
 
 ## Purpose
@@ -37,7 +39,9 @@ This produces benchmark-results/cli-dry-run.csv and benchmark-results/cli-dry-ru
 Do not add handwritten assembly based on intuition. First use profiling to identify a repeatable CPU-bound hotspot. Any optimized implementation must have a portable C fallback, correctness tests, ABI-safe calling conventions, and a measurable end-to-end improvement without weakening filesystem safety or durability.
 
 
-## Real-move benchmark (disposable only)
+## Historical real-move benchmark (NOT_RUN_DISABLED)
+
+The preview-only policy prohibits executing the historical move harness. The following commands are historical reference, not current instructions; do not execute until separately authorized and accepted.
 
 The separate tests/performance/benchmark_moves.py harness measures actual batch moves and journal durability. Each repetition gets a fresh temporary workspace; fixture generation is outside the timed interval. The harness verifies that the source tree is empty, all expected files exist in category output directories, and the journal is nonempty before accepting a sample.
 
@@ -65,7 +69,7 @@ Keep local `benchmark-results/` files ignored and avoid committing raw profiles 
 
 The Performance benchmark artifacts workflow runs on benchmark-related pushes to main and can also be started manually from GitHub Actions. Manual inputs let you set scan fixture size/repetitions and real-move fixture size/repetitions/payload bytes.
 
-The workflow builds a portable C17 Release binary on ubuntu-latest, runs both harnesses, records runner/commit metadata, and uploads CSV/JSON plus environment details as a 30-day artifact. These numbers are a CI-runner baseline, not a substitute for measurements on the target workstation/VPS. Use identical workflow inputs and compare runs from the same runner image when possible.
+The current workflow builds a portable C17 Release binary, runs preview benchmarks, verifies destructive refusal and uploads CSV/JSON plus environment details as a 30-day artifact. These numbers are a CI-runner baseline, not a substitute for measurements on the target workstation/VPS. Use identical workflow inputs and compare runs from the same runner image when possible.
 
 
 ## Worker-count scaling
@@ -99,3 +103,16 @@ python3 tests/performance/benchmark_scanner.py --binary build/native-bench/scann
 ~~~
 
 For local comparisons record exact source SHA, build flags and host separately. The manual-only **Native scanner benchmark** workflow (`.github/workflows/native-scanner-benchmark.yml`) offers 1,000/5,000/10,000 files and 3/5/10 measured repetitions, a 15-minute job timeout, read-only contents permission, portable C17 Release hardening matching the main target, and 30-day successful JSON/provenance artifacts. It captures Git SHA, run ID/attempt, workload, CPU, kernel, RAM, filesystem type, descriptor limit, compiler path, CMake cache flags and binary hash. The target-specific Release options are documented in CMakeLists.txt. The harness adds binary fingerprint and filesystem capacity. It is opt-in only: review Actions quota and cost before dispatch. No automatic large run, real moves or system-wide limit changes. The 30-file CTest smoke checks harness integrity only. The report validator checks expected workload, sample count, finite nonnegative CPU/RSS values, positive elapsed time, binary SHA-256 and recomputed median/min/max/throughput before upload. A separate synthetic unit suite tests rejection of malformed evidence. The workflow records the compiler version. To validate saved evidence locally, add `--verify-report PATH` to the same benchmark command with matching file/run parameters and binary. This checks semantic consistency, not authenticity or independent execution. No million-file execution, host acceptance or performance target is claimed. The existing manual million-file CLI workflow remains unchanged.
+
+## Verified large preview samples (candidate)
+
+After this candidate merges, use the existing Codespace, check clean main, `git pull --ff-only origin main`, and build portable C17 Release. Check `df -h /tmp` and `df -i /tmp` before selecting workload. First run 5000, then 100000, with 3 measured repetitions and worker counts 1 and 4 separately; use fresh output bases each time. The 1000000-file tier remains opt-in after review of actual free blocks/inodes and quota. Two warmups per invocation, no cache flush, no destructive operations. Fixture creation and verification cost extra wall time. No measured scale result until actual execution; no new billing authorization.
+
+~~~bash
+cmake -S . -B build/codespaces-preview -G Ninja -DCMAKE_BUILD_TYPE=Release -DFC_C_STANDARD=17 -DBUILD_TESTING=ON
+cmake --build build/codespaces-preview --target file-cleaner --parallel 2
+df -h /tmp; df -i /tmp
+python3 tests/performance/benchmark_cli.py --binary build/codespaces-preview/file-cleaner --config configs/default.conf --files 100000 --runs 3 --workers 1 --output "benchmark-results/$(git rev-parse --short HEAD)-100k-w1-$(date -u +%Y%m%dT%H%M%SZ)"
+~~~
+
+Repeat with workers 4 and a distinct output base only if capacity permits. Compare median batch throughput, CPU and per-child peak RSS; three repetitions are preliminary, not robust tail latency evidence. Save commit, environment and raw CSV/JSON. Use the existing Python harness for measurement tooling, not as a production dependency. Stop Codespaces after use. This candidate has not been independently compiled or scale-tested.

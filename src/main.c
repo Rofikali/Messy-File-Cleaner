@@ -465,6 +465,8 @@ int enqueue_event(const char *path)
     if (index < 0)
         return -1;
 
+    /* Batch scanner is the sole producer; register before reading running. */
+    atomic_store(&ctx.producer_inflight, 1);
     int queued = 0;
     while (atomic_load(&ctx.running) && atomic_load(&ctx.stop_signal) == 0)
     {
@@ -476,6 +478,7 @@ int enqueue_event(const char *path)
 
     if (!queued)
     {
+        atomic_store(&ctx.producer_inflight, 0);
         errno = ECANCELED;
         return -1;
     }
@@ -487,10 +490,12 @@ int enqueue_event(const char *path)
         fprintf(stderr, "Worker notification failed: %s\n", strerror(saved_errno));
         atomic_store(&ctx.worker_error, 1);
         atomic_store(&ctx.running, 0);
+        atomic_store(&ctx.producer_inflight, 0);
         errno = saved_errno;
         return -1;
     }
 
+    atomic_store(&ctx.producer_inflight, 0);
     return 0;
 }
 

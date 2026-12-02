@@ -18,6 +18,9 @@ for member in classifier.c.o hashmap.c.o; do
             if ($1 == "hashmap_get") { edge = 1; next }
             if ($1 == "hashmap_lookup") { checked_edge = 1; next }
             if ($1 == "strrchr") next
+            # Checked routing passes the address of a local result to lookup.
+            # Strong stack protection can emit this exact runtime failure edge.
+            if ($1 == "__stack_chk_fail") next
             bad = 1; next
         }
         member == "hashmap.c.o" {

@@ -1673,7 +1673,7 @@
         441,
         442
       ],
-      "summary": "#441 exact head 13/13 plus worker/watcher TSan PASS; classifier unit, extension benchmark smoke, static/shared boundary PASS; identical tree, no review threads. Integrated main 13/13 PASS. Add checked lookup/routing status with legacy semantics retained, private archive exact 7 definitions, tests; worker adoption deferred. PR #442 registered; candidate CI pending; local build NOT RUN.",
+      "summary": "#441 exact head 13/13 plus worker/watcher TSan PASS; classifier unit, extension benchmark smoke, static/shared boundary PASS; identical tree, no review threads. Integrated main 13/13 PASS. Add checked lookup/routing status with legacy semantics retained, private archive exact 7 definitions, tests; worker adoption deferred. PR #442 registered; candidate CI pending; local build NOT RUN. #442 original Release oracle rejected classifier __stack_chk_fail; exact runtime edge permitted in classifier member, stack hardening and mandatory lookup edges retained; corrected CI pending.",
       "last_merged_pr": 441,
       "last_merge_sha": "bb1f102a4cf2680371c1eaba61258a6813ff4cdd",
       "tested_head_sha": "08a2cc3ffc6016fba086472167d4e2de1358a6b9"

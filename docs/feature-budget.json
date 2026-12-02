@@ -1657,9 +1657,10 @@
       "title": "Bound hash-map input reads and preserve aliased insertion sources",
       "status": "ACTIVE",
       "prs": [
-        439
+        439,
+        440
       ],
-      "summary": "#439 corrected exact head 13/13 plus worker/watcher TSan PASS, identical merge tree, no review threads; C17 Release hash-map unit, four benchmark smokes and static/shared boundary PASS. Integrated main initially pending. Protected-page rejection/max/short/empty/ownership regression candidate; actual PR number pending; local build NOT RUN.",
+      "summary": "#439 corrected exact head 13/13 plus worker/watcher TSan PASS, identical merge tree, no review threads; C17 Release hash-map unit, four benchmark smokes and static/shared boundary PASS. Integrated main 13/13 PASS. Protected-page rejection/max/short/empty/ownership regression candidate; PR #440 registered; CI pending; local build NOT RUN.",
       "last_merged_pr": 439,
       "last_merge_sha": "94996f4bcf36b13bef7f02f89c4a13956aa75964",
       "tested_head_sha": "8174e6d2b6740eb62b4f8dfe9e7fe516234b200b"

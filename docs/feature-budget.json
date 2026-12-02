@@ -1647,7 +1647,7 @@
         437,
         438
       ],
-      "summary": "#438 exact head 13/13 plus focused watcher TSan PASS; exact FIFO, four synthetic, two real no-consumer and two real consumer scenarios; zero changed paths, no review threads. Integrated main initially pending. Actual signal storm, independent host, hard latency and whole-engine race freedom unverified.",
+      "summary": "#438 exact head 13/13 plus focused watcher TSan PASS; exact FIFO, four synthetic, two real no-consumer and two real consumer scenarios; zero changed paths, no review threads. Integrated main 13/13 PASS. Actual signal storm, independent host, hard latency and whole-engine race freedom unverified.",
       "last_merged_pr": 438,
       "last_merge_sha": "29c8a1cf76eab2f570263d827a2205f295fd85b1",
       "tested_head_sha": "d7a0cf9aa0ccf69e2d57a3a9f7d34c54891b9531"
@@ -1656,8 +1656,10 @@
       "id": "HASHMAP-INPUT-BOUNDARY-01",
       "title": "Bound hash-map input reads and preserve aliased insertion sources",
       "status": "ACTIVE",
-      "prs": [],
-      "summary": "Candidate bounded field-width scans and two-source snapshots before unused slot writes; exact-width rejection, max-valid inputs, four aliases and recovery. Actual PR number pending; local build NOT RUN; CI pending."
+      "prs": [
+        439
+      ],
+      "summary": "Candidate bounded field-width scans and two-source snapshots before unused slot writes; exact-width rejection, max-valid inputs, four aliases and recovery. PR #439 registered; local build NOT RUN; CI pending."
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

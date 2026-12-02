@@ -1301,6 +1301,168 @@ static void test_watcher_inflight_admission(void)
     puts("watcher_inflight_admission=PASS same_queue=1 other_queue=1 workers=2");
 }
 
+/* A genuine full-ring enqueue fails before the test gate holds the watcher.
+ * Worker-originated cancellation drains admitted work while the pending
+ * event remains registered; releasing backoff must abandon that event. */
+static void test_watcher_inflight_abandonment(void)
+{
+    char root[] = "/tmp/fc-watch-abandon-XXXXXX";
+    assert(mkdtemp(root) != NULL);
+    char paths[2][256];
+    const char *names[] = {"first", "pending"};
+    for (int i = 0; i < 2; ++i)
+    {
+        int n = snprintf(paths[i], sizeof(paths[i]), "%s/%s", root, names[i]);
+        assert(n > 0 && (size_t)n < sizeof(paths[i]));
+    }
+    Classifier original = ctx.classifier;
+    HashEntry entries_local[8] = {0};
+    HashMap map;
+    hashmap_init(&map, entries_local, 8);
+    assert(hashmap_put(&map, ".jpg", "Images/") == 0);
+    HashEntry *bad = NULL;
+    for (size_t i = 0; i < map.capacity; ++i)
+        if (entries_local[i].used == 1 && strcmp(entries_local[i].key, ".jpg") == 0)
+            bad = &entries_local[i];
+    assert(bad != NULL);
+    memset(bad->value, 'x', sizeof(bad->value));
+    unsigned char snapshot[sizeof(entries_local)];
+    memcpy(snapshot, entries_local, sizeof(snapshot));
+    classifier_init(&ctx.classifier, &map, "Others/");
+
+    const size_t initial_fds = watcher_fd_count();
+    FILE *trace = tmpfile();
+    assert(trace != NULL);
+    int saved_stderr = dup(STDERR_FILENO);
+    assert(saved_stderr >= 0 && fflush(stderr) == 0);
+    assert(dup2(fileno(trace), STDERR_FILENO) == STDERR_FILENO);
+    const size_t baseline = watcher_fd_count();
+    assert(baseline == initial_fds + 2);
+    lf_init(&ctx.queues[0]);
+    for (int i = 0; i < QUEUE_SIZE - 1; ++i)
+    {
+        FileEvent event = {.type = FILE_CREATED};
+        int n = i == 0 ? snprintf(event.path, sizeof(event.path), "bad.jpg") :
+                snprintf(event.path, sizeof(event.path), "fixture-%d", i);
+        assert(n > 0 && (size_t)n < sizeof(event.path));
+        assert(lf_enqueue(&ctx.queues[0], &event) == 1);
+    }
+    const unsigned long seen = atomic_load(&ctx.metrics.events_seen);
+    const unsigned long watched = atomic_load(&ctx.metrics.watcher_events);
+    const unsigned long queued = atomic_load(&ctx.metrics.events_enqueued);
+    const unsigned long waits = atomic_load(&ctx.metrics.queue_backpressure_waits);
+    const unsigned long dry = atomic_load(&ctx.metrics.dry_run_moves);
+    const unsigned long failures = atomic_load(&ctx.metrics.move_failures);
+    const unsigned long moved = atomic_load(&ctx.metrics.files_moved);
+    atomic_store(&ctx.running, 1);
+    atomic_store(&ctx.stop_signal, 0);
+    atomic_store(&ctx.watcher_error, 0);
+    atomic_store(&ctx.metrics.watcher_idle_polls, 0);
+    assert(atomic_load(&ctx.dry_run) == 1);
+    fc_test_pause_worker_before_process();
+    assert(start_workers(&ctx, 1) == 0);
+    assert(fc_test_wait_for_worker_pause(3000) == 0);
+    int worker_fd = ctx.efd[0];
+    pthread_t watcher;
+    assert(pthread_create(&watcher, NULL, watcher_entry, root) == 0);
+    for (int wait = 0; wait < 3000 &&
+         atomic_load(&ctx.metrics.watcher_idle_polls) == 0; ++wait)
+        sleep_milliseconds(1);
+    assert(atomic_load(&ctx.metrics.watcher_idle_polls) > 0);
+    assert(watcher_fd_count() == baseline + 2);
+
+    struct stat before[2], after;
+    int fd = open(paths[0], O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0600);
+    assert(fd >= 0 && write(fd, "keep", 4) == 4 && close(fd) == 0);
+    assert(lstat(paths[0], &before[0]) == 0);
+    for (int wait = 0; wait < 3000 &&
+         (atomic_load(&ctx.metrics.events_enqueued) != queued + 1 ||
+          atomic_load(&ctx.producer_inflight)); ++wait)
+        sleep_milliseconds(1);
+    assert(atomic_load(&ctx.metrics.events_enqueued) == queued + 1);
+    assert(atomic_load(&ctx.producer_inflight) == 0);
+    fc_test_pause_watcher_backoff();
+    fd = open(paths[1], O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0600);
+    assert(fd >= 0 && write(fd, "keep", 4) == 4 && close(fd) == 0);
+    assert(lstat(paths[1], &before[1]) == 0);
+    for (int wait = 0; wait < 3000 &&
+         !fc_test_watcher_admission_paused(); ++wait)
+        sleep_milliseconds(1);
+    assert(fc_test_watcher_admission_paused());
+    assert(atomic_load(&ctx.metrics.queue_backpressure_waits) == waits + 1);
+    assert(atomic_load(&ctx.metrics.events_enqueued) == queued + 1);
+    assert(atomic_load(&ctx.producer_inflight) == 1);
+    assert(atomic_load(&ctx.running) == 1);
+    assert(atomic_load(&ctx.active_workers) == 1);
+    fc_test_release_worker();
+    for (int wait = 0; wait < 5000 &&
+         !fc_test_worker_waiting_for_producer(); ++wait)
+        sleep_milliseconds(1);
+    assert(fc_test_worker_waiting_for_producer() == 1);
+    assert(atomic_load(&ctx.running) == 0);
+    assert(atomic_load(&ctx.worker_error) == 1);
+    assert(atomic_load(&ctx.producer_inflight) == 1);
+    assert(atomic_load(&ctx.active_workers) == 0);
+    assert(atomic_load(&ctx.metrics.dry_run_moves) == dry + QUEUE_SIZE - 1UL);
+    assert(atomic_load(&ctx.metrics.move_failures) == failures + 1);
+    fc_test_release_watcher_admission();
+    assert(pthread_join(watcher, NULL) == 0);
+    assert(atomic_load(&ctx.watcher_error) == ECANCELED);
+    assert(atomic_load(&ctx.stop_signal) == 0);
+    assert(atomic_load(&ctx.producer_inflight) == 0);
+    assert(watcher_fd_count() == baseline + 1);
+    errno = 0;
+    int joined = join_workers(&ctx);
+    int join_errno = errno;
+    assert(fflush(stderr) == 0);
+    assert(dup2(saved_stderr, STDERR_FILENO) == STDERR_FILENO);
+    assert(close(saved_stderr) == 0);
+    assert(joined == -1 && join_errno == EIO);
+    assert(ctx.num_workers == 0 && ctx.efd[0] == -1);
+    assert(atomic_load(&ctx.active_workers) == 0);
+    assert(lf_is_empty(&ctx.queues[0]));
+    assert(atomic_load(&ctx.queues[0].head) == 0);
+    assert(atomic_load(&ctx.queues[0].tail) == 0);
+    assert(atomic_load(&ctx.metrics.events_seen) == seen + 2);
+    assert(atomic_load(&ctx.metrics.watcher_events) == watched + 2);
+    assert(atomic_load(&ctx.metrics.events_enqueued) == queued + 1);
+    assert(atomic_load(&ctx.metrics.queue_backpressure_waits) == waits + 1);
+    assert(atomic_load(&ctx.metrics.dry_run_moves) == dry + QUEUE_SIZE - 1UL);
+    assert(atomic_load(&ctx.metrics.move_failures) == failures + 1);
+    assert(atomic_load(&ctx.metrics.files_moved) == moved);
+    assert(map.size == 1 && memcmp(snapshot, entries_local, sizeof(snapshot)) == 0);
+    errno = 0;
+    assert(fcntl(worker_fd, F_GETFD) == -1 && errno == EBADF);
+    assert(fseek(trace, 0, SEEK_SET) == 0);
+    char line[512];
+    assert(fgets(line, sizeof(line), trace) != NULL);
+    assert(strcmp(line, "Worker rejected invalid event or classification\n") == 0);
+    for (int i = 1; i < QUEUE_SIZE - 1; ++i)
+    {
+        char path[32];
+        int n = snprintf(path, sizeof(path), "fixture-%d", i);
+        assert(n > 0 && (size_t)n < sizeof(path));
+        expect_watcher_preview_line(trace, path);
+    }
+    expect_watcher_preview_line(trace, paths[0]);
+    assert(fgetc(trace) == EOF && !ferror(trace));
+    assert(fclose(trace) == 0 && watcher_fd_count() == initial_fds);
+    for (int i = 0; i < 2; ++i)
+    {
+        char bytes[5] = {0};
+        fd = open(paths[i], O_RDONLY | O_CLOEXEC);
+        assert(fd >= 0 && read(fd, bytes, sizeof(bytes)) == 4);
+        assert(memcmp(bytes, "keep", 4) == 0 && close(fd) == 0);
+        assert(lstat(paths[i], &after) == 0);
+        assert(before[i].st_dev == after.st_dev && before[i].st_ino == after.st_ino);
+        assert(before[i].st_mode == after.st_mode && before[i].st_size == after.st_size);
+        assert(unlink(paths[i]) == 0);
+    }
+    ctx.classifier = original;
+    assert(rmdir(root) == 0 && watcher_fd_count() == initial_fds);
+    puts("watcher_inflight_abandonment=PASS full_ring=1 admitted=1024 rejected=1 previewed=1023 abandoned=1");
+}
+
 int main(int argc, char **argv)
 {
     const int focused = argc == 2 && strcmp(argv[1], "--backpressure-only") == 0;
@@ -1336,6 +1498,7 @@ int main(int argc, char **argv)
         test_live_watcher_consumer_recovery();
         test_watcher_worker_route_cancellation();
         test_watcher_inflight_admission();
+        test_watcher_inflight_abandonment();
         puts("watcher_backpressure_concurrency=PASS");
         return EXIT_SUCCESS;
     }
@@ -1444,6 +1607,7 @@ int main(int argc, char **argv)
     test_live_watcher_consumer_recovery();
     test_watcher_worker_route_cancellation();
     test_watcher_inflight_admission();
+    test_watcher_inflight_abandonment();
 
     puts("watcher integration tests passed");
     return 0;

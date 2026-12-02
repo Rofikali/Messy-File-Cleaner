@@ -1673,9 +1673,10 @@
         441,
         442,
         443,
-        444
+        444,
+        445
       ],
-      "summary": "#444 merged: exact head 13/13 plus watcher TSan PASS, identical tree, no review threads; integrated-main not independently verified. Candidate SC single-producer registration, cancellation recheck and real worker late/abandoned-admission regression; actual scanner/watcher boundary and multiple queues not yet covered. Candidate CI and local build NOT RUN.",
+      "summary": "#444 merged: exact head 13/13 plus watcher TSan PASS, identical tree, no review threads; integrated-main not independently verified. PR #445 candidate SC single-producer registration, cancellation recheck and real worker late/abandoned-admission regression; actual scanner/watcher boundary and multiple queues not yet covered. Candidate CI and local build NOT RUN.",
       "last_merged_pr": 444,
       "last_merge_sha": "d740986023dfe7cebf68415c8dacce73a342fb63",
       "tested_head_sha": "253a01f67a96aea44ac28e75e8a3684f661d9aa3"

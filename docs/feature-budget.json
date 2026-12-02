@@ -2,8 +2,8 @@
   "schema_version": 2,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-30",
-  "snapshot_main_sha": "8047f6bb83036ea06f95cbea45135cccc6dbc67c",
-  "active_feature_id": "FIXTURE-GENERATOR-JOIN-01",
+  "snapshot_main_sha": "c11624f9f4363e7d59d8047f79ae4dbaf88dc2cb",
+  "active_feature_id": "LOGGER-PREVIEW-CONTRACT-01",
   "features": [
     {
       "id": "PERF-01",
@@ -1689,11 +1689,23 @@
     {
       "id": "FIXTURE-GENERATOR-JOIN-01",
       "title": "Preserve fixture generator resource ownership on unconfirmed thread join",
-      "status": "ACTIVE",
+      "status": "DONE",
       "prs": [
         451
       ],
-      "summary": "PR #451 candidate: Standalone generator fail-closed _Exit on unconfirmed join; preserve first error during partial startup; Linux linker fixture positive/partial startup/live join error, no post-failure cleanup/retry and ordinary target symbol isolation. Owner requested repository __pycache__/ ignore. Candidate CI/local test NOT RUN."
+      "summary": "#451 exact head 13/13 required plus worker/watcher/FCJ4 TSan PASS, identical merge tree, no review threads; C17 Release fixture_generator_join_ownership PASS. Scoped generator unconfirmed join and partial startup acceptance, Python cache ignore merged. Separate integrated-main workflows unavailable; no arbitrary path or independent host claim.",
+      "last_merged_pr": 451,
+      "last_merge_sha": "c11624f9f4363e7d59d8047f79ae4dbaf88dc2cb",
+      "tested_head_sha": "5bdb9715bd648ab63e32afeff7712555c55cb887"
+    },
+    {
+      "id": "LOGGER-PREVIEW-CONTRACT-01",
+      "title": "Extract native preview diagnostics with escaped bytes and serialized records",
+      "status": "ACTIVE",
+      "prs": [
+        452
+      ],
+      "summary": "PR #452 candidate: Owner requested logger review. Extract worker diagnostic into C module, preserve format and errno, no persistent files/global configuration/new dependencies; exact-byte, 512 concurrent record and stream-error tests; explicit production/test sources and additive TSan coverage. Candidate CI/local build NOT RUN."
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

@@ -14,6 +14,7 @@
 
 #include "core/thread_pool.h"
 #include "classifier/classifier.h"
+#include "logging/logger.h"
 
 static WorkerArgs args_storage[MAX_WORKERS];
 static pthread_t threads_storage[MAX_WORKERS];
@@ -387,39 +388,6 @@ int fc_test_worker_wait_retry(int fd, unsigned int poll_interruptions,
 }
 #endif
 
-/* Display untrusted path bytes as printable ASCII without changing the path.
- * Escape backslash too, so a literal escape-like filename is distinguishable.
- * Caller holds the stderr stream lock for the complete diagnostic record. */
-static void print_path_for_diagnostic(const char *path)
-{
-    static const char hex[] = "0123456789ABCDEF";
-    for (const unsigned char *p = (const unsigned char *)path; *p; ++p)
-    {
-        if (*p >= 0x20 && *p <= 0x7e && *p != '\\')
-            (void)fputc(*p, stderr);
-        else
-        {
-            (void)fputs("\\x", stderr);
-            (void)fputc(hex[*p >> 4], stderr);
-            (void)fputc(hex[*p & 0x0f], stderr);
-        }
-    }
-}
-
-static void print_worker_diagnostic(const char *label, const char *source,
-                                    const char *destination, int failed, int error)
-{
-    flockfile(stderr);
-    (void)fputs(label, stderr);
-    print_path_for_diagnostic(source);
-    (void)fputs(" -> ", stderr);
-    print_path_for_diagnostic(destination);
-    if (failed)
-        (void)fprintf(stderr, " (errno=%d)", error);
-    (void)fputc('\n', stderr);
-    funlockfile(stderr);
-}
-
 static void reject_worker_event(AppContext *ctx)
 {
     fputs("Worker rejected invalid event or classification\n", stderr);
@@ -457,7 +425,7 @@ static void process_event(AppContext *ctx, const FileEvent *event)
         return;
     }
 
-    print_worker_diagnostic("Would move: ", event->path, folder, 0, 0);
+    fc_log_preview(stderr, event->path, folder);
     atomic_fetch_add(&ctx->metrics.dry_run_moves, 1);
 }
 

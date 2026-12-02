@@ -6,6 +6,9 @@ on:
       - "CMakeLists.txt"
       - "src/core/**"
       - "include/core/**"
+      - "src/logging/**"
+      - "include/logging/**"
+      - "tests/unit/test_logger.c"
       - "src/classifier/**"
       - "include/classifier/**"
       - "src/utils/**"
@@ -41,9 +44,14 @@ jobs:
             -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=thread"
 
       - name: Build only worker lifecycle target
-        run: cmake --build build/worker-join-tsan --target test_worker_lifecycle --parallel 2
+        run: cmake --build build/worker-join-tsan --target test_worker_lifecycle test_logger --parallel 2
 
       - name: Run focused join ownership scenarios without fork
         env:
           TSAN_OPTIONS: halt_on_error=1:second_deadlock_stack=1
         run: timeout 30s build/worker-join-tsan/test_worker_lifecycle --join-ownership-only
+
+      - name: Run concurrent logger regression
+        env:
+          TSAN_OPTIONS: halt_on_error=1:second_deadlock_stack=1
+        run: timeout 10s build/worker-join-tsan/test_logger

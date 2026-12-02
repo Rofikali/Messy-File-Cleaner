@@ -7,6 +7,7 @@
 #include <unistd.h>
 
 #include "config/config.h"
+#include "classifier/classifier.h"
 #include "utils/hashmap.h"
 
 static void write_config(const char *path, const char *destination)
@@ -60,6 +61,87 @@ static void assert_safe_diagnostic(const char *path, const char *input,
     assert(count == strlen(expected));
     assert(memcmp(bytes, expected, count) == 0);
     assert(fclose(capture) == 0);
+}
+
+/* A classifier borrows the stable map object. No readers or workers are
+ * live during load; reacquire borrowed results after a successful update.
+ * Exercise committed routing, byte-identical rollback, full-map update,
+ * and insertion failure without adding a concurrent reload contract. */
+static void assert_route(Classifier *c, const char *path,
+                         ClassifierRouteStatus status, const char *expected)
+{
+    const char *result = NULL;
+    assert(classify_checked(c, path, &result) == status);
+    assert(result != NULL && strcmp(result, expected) == 0);
+    assert(classify(c, path) == result);
+}
+
+static void write_config_text(const char *path, const char *content)
+{
+    FILE *file = fopen(path, "w");
+    assert(file != NULL);
+    assert(fputs(content, file) >= 0);
+    assert(fclose(file) == 0);
+}
+
+static void test_config_classifier_consistency(const char *path)
+{
+    HashEntry entries[4];
+    Config cfg;
+    hashmap_init(&cfg.ext_map, entries, 4);
+    init_config(&cfg);
+    Classifier c;
+    static const char fallback[] = "Others/";
+    classifier_init(&c, &cfg.ext_map, fallback);
+    write_config_text(path, "batch_size=77\nworker_threads=3\next.jpg=Images/\next..png=Pictures/\next.JPG=Upper/\next.txt=Text/\n");
+    assert(load_config(path, &cfg) == 0);
+    assert(cfg.batch_size == 77 && cfg.worker_threads == 3);
+    assert(cfg.ext_map.entries == entries && cfg.ext_map.capacity == 4 && cfg.ext_map.size == 4);
+    assert(c.map == &cfg.ext_map && c.default_folder == fallback);
+    assert_route(&c, "/parent.with.dot/a.jpg", CLASSIFIER_ROUTE_FOUND, "Images/");
+    assert_route(&c, "a.JPG", CLASSIFIER_ROUTE_FOUND, "Upper/");
+    assert_route(&c, "a.png", CLASSIFIER_ROUTE_FOUND, "Pictures/");
+    assert_route(&c, "a.txt", CLASSIFIER_ROUTE_FOUND, "Text/");
+    assert_route(&c, "a.jpeg", CLASSIFIER_ROUTE_FALLBACK, fallback);
+    assert_route(&c, "/parent.with.dot/noext", CLASSIFIER_ROUTE_FALLBACK, fallback);
+
+    /* A full table still allows a committed replacement of an existing key. */
+    write_config_text(path, "batch_size=88\next..jpg=Updated/\n");
+    assert(load_config(path, &cfg) == 0);
+    assert(cfg.batch_size == 88 && cfg.worker_threads == 3 && cfg.ext_map.size == 4);
+    assert(cfg.ext_map.entries == entries);
+    assert_route(&c, "a.jpg", CLASSIFIER_ROUTE_FOUND, "Updated/");
+    const char *before = NULL;
+    assert(classify_checked(&c, "a.jpg", &before) == CLASSIFIER_ROUTE_FOUND);
+    unsigned char snapshot[sizeof(entries)];
+    memcpy(snapshot, entries, sizeof(snapshot));
+
+    const char *failures[] = {
+        "batch_size=99\next.jpg=Discarded/\nmode=invalid\n",
+        "batch_size=99\next.jpg=Discarded/\next.gif=Overflow/\n",
+        "batch_size=99\next.jpg=Discarded/\next.png=../outside\n"
+    };
+    for (size_t i = 0; i < sizeof(failures) / sizeof(failures[0]); ++i)
+    {
+        write_config_text(path, failures[i]);
+        assert(load_config(path, &cfg) != 0);
+        assert(cfg.batch_size == 88 && cfg.worker_threads == 3);
+        assert(cfg.ext_map.entries == entries && cfg.ext_map.capacity == 4 && cfg.ext_map.size == 4);
+        assert(memcmp(snapshot, entries, sizeof(snapshot)) == 0);
+        const char *after = NULL;
+        assert(classify_checked(&c, "a.jpg", &after) == CLASSIFIER_ROUTE_FOUND);
+        assert(after == before && strcmp(after, "Updated/") == 0);
+        assert_route(&c, "a.png", CLASSIFIER_ROUTE_FOUND, "Pictures/");
+        assert_route(&c, "a.gif", CLASSIFIER_ROUTE_FALLBACK, fallback);
+    }
+    write_config_text(path, "batch_size=100\next.jpg=Recovered/\n");
+    assert(load_config(path, &cfg) == 0 && cfg.batch_size == 100);
+    assert(cfg.ext_map.entries == entries && cfg.ext_map.size == 4);
+    assert_route(&c, "a.jpg", CLASSIFIER_ROUTE_FOUND, "Recovered/");
+    assert_route(&c, "a.JPG", CLASSIFIER_ROUTE_FOUND, "Upper/");
+    assert_route(&c, "a.png", CLASSIFIER_ROUTE_FOUND, "Pictures/");
+    assert_route(&c, "a.txt", CLASSIFIER_ROUTE_FOUND, "Text/");
+    puts("config_classifier_consistency=PASS full_update=1 rollback=3 recovery=1");
 }
 
 int main(void)
@@ -457,6 +539,7 @@ int main(void)
     }
 #endif
 
+    test_config_classifier_consistency(path);
     assert(unlink(path) == 0);
     puts("config destination security tests passed");
     return 0;

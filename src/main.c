@@ -42,8 +42,10 @@ typedef struct
 static void handle_signal(int signo)
 {
     (void)signo;
-    atomic_store_explicit(&ctx.stop_signal, signo, memory_order_relaxed);
-    atomic_store_explicit(&ctx.running, 0, memory_order_relaxed);
+    /* Keep cancellation in the same SC order as admission registration.
+     * atomic_int is statically required to be lock-free above. */
+    atomic_store(&ctx.stop_signal, signo);
+    atomic_store(&ctx.running, 0);
 }
 
 static int install_signal_handlers(void)

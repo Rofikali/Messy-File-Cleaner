@@ -618,6 +618,7 @@ int main(void) { return P_PIDFD == P_PID ? 1 : 0; }
   add_executable(test_config_destination
     tests/integration/test_config_destination.c
     src/config/config.c
+    src/classifier/classifier.c
     src/utils/hashmap.c
   )
   target_include_directories(test_config_destination PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")

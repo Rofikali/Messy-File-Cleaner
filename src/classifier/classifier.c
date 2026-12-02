@@ -37,3 +37,33 @@ const char *classify(Classifier *c, const char *filename)
 
     return c->default_folder;
 }
+
+ClassifierRouteStatus classify_checked(Classifier *c, const char *filename,
+                                       const char **out)
+{
+    if (!out)
+        return CLASSIFIER_ROUTE_INVALID_INPUT;
+    *out = NULL;
+    if (!c || !filename || !*filename)
+        return CLASSIFIER_ROUTE_INVALID_INPUT;
+
+    const char *ext = extract_ext(filename);
+    if (ext)
+    {
+        const char *folder = NULL;
+        HashMapLookupStatus status = hashmap_lookup(c->map, ext, &folder);
+        if (status == HASHMAP_LOOKUP_FOUND)
+        {
+            if (!folder || !*folder)
+                return CLASSIFIER_ROUTE_INVALID_DESTINATION;
+            *out = folder;
+            return CLASSIFIER_ROUTE_FOUND;
+        }
+        if (status != HASHMAP_LOOKUP_MISS && status != HASHMAP_LOOKUP_INVALID_KEY)
+            return CLASSIFIER_ROUTE_MAP_ERROR;
+    }
+    if (!c->default_folder || !*c->default_folder)
+        return CLASSIFIER_ROUTE_INVALID_DESTINATION;
+    *out = c->default_folder;
+    return CLASSIFIER_ROUTE_FALLBACK;
+}

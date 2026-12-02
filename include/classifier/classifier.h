@@ -28,4 +28,20 @@ void classifier_init(Classifier *c, HashMap *map, const char *def);
 // This is routing only: it does not validate a filesystem path or destination.
 const char *classify(Classifier *c, const char *filename);
 
+/* Internal opt-in routing status; legacy classify behavior is unchanged.
+ * FOUND/FALLBACK have nonempty borrowed results. On other outcomes *out
+ * is NULL. out must be writable and disjoint from inputs/map/context.
+ * No-extension and overwidth extensions can use fallback; a map error
+ * encountered during lookup cannot. This is not whole-map validation. */
+typedef enum
+{
+    CLASSIFIER_ROUTE_FOUND,
+    CLASSIFIER_ROUTE_FALLBACK,
+    CLASSIFIER_ROUTE_INVALID_INPUT,
+    CLASSIFIER_ROUTE_MAP_ERROR,
+    CLASSIFIER_ROUTE_INVALID_DESTINATION
+} ClassifierRouteStatus;
+ClassifierRouteStatus classify_checked(Classifier *c, const char *filename,
+                                       const char **out);
+
 #endif

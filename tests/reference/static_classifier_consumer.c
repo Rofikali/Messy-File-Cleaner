@@ -23,6 +23,13 @@ int main(void)
     classifier_init(&left, &left_map, "left-other");
     classifier_init(&right, &right_map, "right-other");
 
+    const char *checked = NULL;
+    if (classify_checked(&left, "a.jpg", &checked) != CLASSIFIER_ROUTE_FOUND ||
+        !equal(checked, "photos") ||
+        classify_checked(&right, "a.missing", &checked) != CLASSIFIER_ROUTE_FALLBACK ||
+        !equal(checked, "right-other"))
+        return 1;
+
     /* Two caller-owned contexts must remain independent. */
     if (!equal(classify(&left, "fixture/a.jpg"), "photos") ||
         !equal(classify(&right, "fixture/a.jpg"), "images") ||

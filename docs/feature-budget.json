@@ -1629,9 +1629,10 @@
         430,
         431,
         432,
-        433
+        433,
+        434
       ],
-      "summary": "#432 exact head and integrated main 13/13, zero changed paths, worker and CLI tests PASS, #433 closed unmerged. Focused gated active-worker join refusal and additive worker-specific TSan lane; candidate CI pending, no real pthread error or whole-program race-freedom claim.",
+      "summary": "#432 exact head and integrated main 13/13, zero changed paths, worker and CLI tests PASS, #433 closed unmerged. Focused gated active-worker join refusal and additive worker-specific TSan lane; candidate CI pending, no real pthread error or whole-program race-freedom claim. Actual PR #434 registered.",
       "last_merged_pr": 432,
       "last_merge_sha": "f933a7cc7cb70a2c64ce95f412cb320ed0d942fa",
       "tested_head_sha": "08803a67398308ecfd4ce781ae37c1d86a0bf684"

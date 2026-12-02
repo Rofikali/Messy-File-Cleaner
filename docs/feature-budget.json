@@ -2,8 +2,8 @@
   "schema_version": 2,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-30",
-  "snapshot_main_sha": "c2f3f3de54f4cdb6eb40a51703eaa4422f478f7e",
-  "active_feature_id": "BENCH-PREVIEW-EVIDENCE-01",
+  "snapshot_main_sha": "0afc9104cd2944e6bb005fb5b32c36e31022f96d",
+  "active_feature_id": "LOGGER-QUIET-PREVIEW-01",
   "features": [
     {
       "id": "PERF-01",
@@ -1725,11 +1725,21 @@
     {
       "id": "BENCH-PREVIEW-EVIDENCE-01",
       "title": "Verify completed preview workload before accepting CLI benchmark samples",
-      "status": "ACTIVE",
+      "status": "DONE",
       "prs": [
         454
       ],
-      "summary": "PR #454 candidate: Existing harness canonical aggregate counts/completion per child, per-warmup fixture verification, bounded stdout read, workspace and inode/no-clobber preflight, synthetic report regression and private repeatable CTest smoke. No scale dispatch or production change. Local build NOT RUN; candidate CI pending."
+      "summary": "#454 exact head 13/13 required plus 3 TSan PASS, identical tree, no review threads. CLI benchmark smoke/report unit PASS. Owner exact merged main 100k, 1/2/4 workers, 15 reports with matching fingerprints; 1.5M including warmups; median throughput 13924.1/12158/12750. Scoped evidence acceptance; raw files not independently inspected, separate integrated-main workflows unavailable, no 1M single fixture or causal claim.",
+      "last_merged_pr": 454,
+      "last_merge_sha": "0afc9104cd2944e6bb005fb5b32c36e31022f96d",
+      "tested_head_sha": "ae00482dfd01ace1f913289690b85be958551b65"
+    },
+    {
+      "id": "LOGGER-QUIET-PREVIEW-01",
+      "title": "Evaluate per-file diagnostic cost through opt-in quiet batch preview",
+      "status": "ACTIVE",
+      "prs": [],
+      "summary": "Explicit dry-run once report-json quiet option, immutable context policy, skip success records only, preserve errors/counts/default verbose and containment. Benchmark metadata and default/quiet positive/negative controls. Candidate CI/local build NOT RUN; speed effect NOT MEASURED."
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

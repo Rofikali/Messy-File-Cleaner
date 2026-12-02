@@ -81,6 +81,8 @@ static void enqueue_path(const char *path, AppContext *ctx)
         return;
     }
 
+    /* Daemon watcher is the sole producer; register before reading running. */
+    atomic_store(&ctx->producer_inflight, 1);
     int queued = 0;
     while (atomic_load(&ctx->running) && atomic_load(&ctx->stop_signal) == 0)
     {
@@ -91,7 +93,10 @@ static void enqueue_path(const char *path, AppContext *ctx)
     }
 
     if (!queued)
+    {
+        atomic_store(&ctx->producer_inflight, 0);
         return;
+    }
 
     atomic_fetch_add(&ctx->metrics.events_enqueued, 1);
     if (notify_worker(ctx, index) != 0)
@@ -101,6 +106,7 @@ static void enqueue_path(const char *path, AppContext *ctx)
         atomic_store(&ctx->worker_error, 1);
         atomic_store(&ctx->running, 0);
     }
+    atomic_store(&ctx->producer_inflight, 0);
 }
 
 int dispatch(AppContext *ctx, const char *path)

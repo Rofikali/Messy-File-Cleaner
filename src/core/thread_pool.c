@@ -49,6 +49,12 @@ static pthread_mutex_t test_gate_mutex = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t test_gate_cond = PTHREAD_COND_INITIALIZER;
 static int test_gate_enabled;
 static int test_gate_entered;
+static atomic_int test_waiting_for_producer;
+
+int fc_test_worker_waiting_for_producer(void)
+{
+    return atomic_load(&test_waiting_for_producer);
+}
 
 void fc_test_fail_eventfd_after(int successful_calls)
 {
@@ -467,7 +473,24 @@ static void *worker(void *arg)
     for (;;)
     {
         FileEvent event;
-        if (lf_dequeue(queue, &event))
+        int dequeued = lf_dequeue(queue, &event);
+        if (!dequeued && !atomic_load(&ctx->running))
+        {
+            if (!atomic_load(&ctx->producer_inflight))
+            {
+                /* The initial empty observation can precede a last publication.
+                 * After observing cancellation and no registered producer,
+                 * acquire the queue again before allowing consumer exit. */
+                dequeued = lf_dequeue(queue, &event);
+                if (!dequeued)
+                    break;
+            }
+#ifdef FC_TESTING
+            else
+                atomic_store(&test_waiting_for_producer, 1);
+#endif
+        }
+        if (dequeued)
         {
             atomic_fetch_add(&ctx->active_workers, 1);
 #ifdef FC_TESTING
@@ -478,9 +501,8 @@ static void *worker(void *arg)
             continue;
         }
 
-        if (!atomic_load(&ctx->running))
-            break;
-
+        /* A cancelled consumer with a producer in flight uses the existing
+         * bounded poll interval, including when publication is abandoned. */
         int wait_result;
 #ifdef FC_TESTING
         if (test_first_wait)
@@ -623,6 +645,10 @@ int start_workers(AppContext *ctx, int num_threads)
     memset(join_pending, 0, sizeof(join_pending));
     memset(join_terminal_error, 0, sizeof(join_terminal_error));
     atomic_store(&ctx->active_workers, 0);
+    atomic_store(&ctx->producer_inflight, 0);
+#ifdef FC_TESTING
+    atomic_store(&test_waiting_for_producer, 0);
+#endif
     atomic_store(&ctx->worker_error, 0);
     ctx->num_workers = 0;
     for (int i = 0; i < MAX_WORKERS; i++)

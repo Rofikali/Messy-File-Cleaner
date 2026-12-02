@@ -42,8 +42,10 @@ typedef struct
 static void handle_signal(int signo)
 {
     (void)signo;
-    atomic_store_explicit(&ctx.stop_signal, signo, memory_order_relaxed);
-    atomic_store_explicit(&ctx.running, 0, memory_order_relaxed);
+    /* Keep cancellation in the same SC order as admission registration.
+     * atomic_int is statically required to be lock-free above. */
+    atomic_store(&ctx.stop_signal, signo);
+    atomic_store(&ctx.running, 0);
 }
 
 static int install_signal_handlers(void)
@@ -465,6 +467,8 @@ int enqueue_event(const char *path)
     if (index < 0)
         return -1;
 
+    /* Batch scanner is the sole producer; register before reading running. */
+    atomic_store(&ctx.producer_inflight, 1);
     int queued = 0;
     while (atomic_load(&ctx.running) && atomic_load(&ctx.stop_signal) == 0)
     {
@@ -476,6 +480,7 @@ int enqueue_event(const char *path)
 
     if (!queued)
     {
+        atomic_store(&ctx.producer_inflight, 0);
         errno = ECANCELED;
         return -1;
     }
@@ -487,10 +492,12 @@ int enqueue_event(const char *path)
         fprintf(stderr, "Worker notification failed: %s\n", strerror(saved_errno));
         atomic_store(&ctx.worker_error, 1);
         atomic_store(&ctx.running, 0);
+        atomic_store(&ctx.producer_inflight, 0);
         errno = saved_errno;
         return -1;
     }
 
+    atomic_store(&ctx.producer_inflight, 0);
     return 0;
 }
 

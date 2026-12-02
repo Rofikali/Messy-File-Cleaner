@@ -528,14 +528,40 @@ static void test_worker_checked_routing(AppContext *ctx)
         assert(fc_test_wait_for_worker_pause(2000) == 0);
         int worker_fd = ctx->efd[0];
         assert(worker_fd >= 0 && atomic_load(&ctx->running) == 1);
+        /* Simulate the sole producer having passed its admission check while
+         * the malformed first event is still held by the real worker. */
+        if (scenario <= 1)
+            atomic_store(&ctx->producer_inflight, 1);
         fc_test_release_worker();
+        if (scenario <= 1)
+        {
+            for (int wait = 0; wait < 3000 &&
+                 !fc_test_worker_waiting_for_producer(); ++wait)
+                sleep_milliseconds(1);
+            assert(fc_test_worker_waiting_for_producer());
+            assert(atomic_load(&ctx->running) == 0);
+            assert(atomic_load(&ctx->metrics.dry_run_moves) == dry + 2);
+            assert(atomic_load(&ctx->metrics.move_failures) == failures + 1);
+            assert(atomic_load(&ctx->active_workers) == 0);
+            if (scenario == 0)
+            {
+                FileEvent late = {0};
+                late.type = FILE_FOUND;
+                int n = snprintf(late.path, sizeof(late.path), "%s", paths[1]);
+                assert(n > 0 && (size_t)n < sizeof(late.path));
+                assert(lf_enqueue(&ctx->queues[0], &late) == 1);
+            }
+            /* No notification: poll must drain late work or observe abandonment. */
+            atomic_store(&ctx->producer_inflight, 0);
+        }
         /* Observe worker error before controller shutdown, not merely the
          * running flag that join_workers itself clears. */
         const unsigned long rejected = scenario == 3 ? 2UL : scenario == 4 ? 0UL : 1UL;
+        const unsigned long admitted = scenario == 0 ? 4UL : 3UL;
         for (int wait = 0; wait < 3000; ++wait)
         {
             if (atomic_load(&ctx->metrics.move_failures) == failures + rejected &&
-                atomic_load(&ctx->metrics.dry_run_moves) == dry + 3UL - rejected &&
+                atomic_load(&ctx->metrics.dry_run_moves) == dry + admitted - rejected &&
                 atomic_load(&ctx->active_workers) == 0 &&
                 (!rejected || atomic_load(&ctx->running) == 0))
                 break;
@@ -544,7 +570,7 @@ static void test_worker_checked_routing(AppContext *ctx)
         assert(atomic_load(&ctx->worker_error) == (rejected != 0));
         assert(atomic_load(&ctx->running) == (rejected == 0));
         assert(atomic_load(&ctx->metrics.move_failures) == failures + rejected);
-        assert(atomic_load(&ctx->metrics.dry_run_moves) == dry + 3UL - rejected);
+        assert(atomic_load(&ctx->metrics.dry_run_moves) == dry + admitted - rejected);
         errno = 0;
         int joined = join_workers(ctx);
         if (rejected)
@@ -554,6 +580,9 @@ static void test_worker_checked_routing(AppContext *ctx)
         assert(ctx->num_workers == 0 && ctx->efd[0] == -1);
         assert(atomic_load(&ctx->active_workers) == 0);
         assert(lf_is_empty(&ctx->queues[0]));
+        assert(atomic_load(&ctx->producer_inflight) == 0);
+        assert(atomic_load(&ctx->queues[0].head) == (int)admitted);
+        assert(atomic_load(&ctx->queues[0].tail) == (int)admitted);
         assert(atomic_load(&ctx->metrics.files_moved) == moved);
         errno = 0;
         assert(fcntl(worker_fd, F_GETFD) == -1 && errno == EBADF);
@@ -573,7 +602,7 @@ static void test_worker_checked_routing(AppContext *ctx)
     for (size_t i = 0; i < 3; ++i)
         assert(unlink(paths[i]) == 0);
     assert(rmdir(root) == 0);
-    puts("worker_checked_routing=PASS corrupt=2 empty=1 invalid_map=1 recovery=1");
+    puts("worker_checked_routing=PASS corrupt=2 empty=1 invalid_map=1 recovery=1 late_admission=1 abandoned_admission=1");
 }
 
 int main(int argc, char **argv)

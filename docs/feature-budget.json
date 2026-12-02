@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-30",
-  "snapshot_main_sha": "d7fd91ab84f65a56b4741110e3cb11d4c366b5cb",
+  "snapshot_main_sha": "d740986023dfe7cebf68415c8dacce73a342fb63",
   "active_feature_id": "CLASSIFIER-ROUTING-CONTRACT-01",
   "features": [
     {
@@ -1673,12 +1673,13 @@
         441,
         442,
         443,
-        444
+        444,
+        445
       ],
-      "summary": "#443 exact head 13/13 plus worker/watcher TSan PASS; five real worker routing scenarios, identical tree, no review threads. Integrated main 13/13 PASS. Candidate real watcher/worker error-originated stop, admitted drain and recovery; no in-flight enqueue race claim; PR #444 registered; candidate CI pending; local build NOT RUN.",
-      "last_merged_pr": 443,
-      "last_merge_sha": "d7fd91ab84f65a56b4741110e3cb11d4c366b5cb",
-      "tested_head_sha": "72e9f3ccfe8cb4c0db49b4d4958357981d80a5e7"
+      "summary": "#444 merged: exact head 13/13 plus watcher TSan PASS, identical tree, no review threads; integrated-main not independently verified. PR #445 candidate SC single-producer registration, cancellation recheck and real worker late/abandoned-admission regression; actual scanner/watcher boundary and multiple queues not yet covered. Candidate CI and local build NOT RUN.",
+      "last_merged_pr": 444,
+      "last_merge_sha": "d740986023dfe7cebf68415c8dacce73a342fb63",
+      "tested_head_sha": "253a01f67a96aea44ac28e75e8a3684f661d9aa3"
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

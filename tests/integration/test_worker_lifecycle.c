@@ -425,10 +425,53 @@ static void test_terminal_join_ownership(AppContext *ctx)
     puts("worker_terminal_join=PASS shutdown=1 partial_start=1 no_retry=6");
 }
 
-int main(void)
+/* A real worker is held in flight across a synthetic pre-join refusal.
+ * The controller is the sole lifecycle caller; the gate is synchronized. */
+static void test_active_join_refusal(AppContext *ctx)
 {
-    test_bounded_wait_retry();
-    test_bounded_notify_retry();
+    atomic_store(&ctx->running, 1);
+    lf_init(&ctx->queues[0]);
+    unsigned long before = atomic_load(&ctx->metrics.dry_run_moves);
+    FileEvent event = {0};
+    event.type = FILE_FOUND;
+    assert(snprintf(event.path, sizeof(event.path),
+                    "/tmp/fc-active-join-refusal") > 0);
+    fc_test_pause_worker_before_process();
+    assert(lf_enqueue(&ctx->queues[0], &event) == 1);
+    assert(start_workers(ctx, 1) == 0);
+    assert(fc_test_wait_for_worker_pause(2000) == 0);
+    assert(atomic_load(&ctx->active_workers) == 1);
+    int fd = ctx->efd[0];
+
+    fc_test_fail_pthread_join_after(0);
+    assert(join_workers(ctx) == -1 && errno == EBUSY);
+    assert(atomic_load(&ctx->running) == 0);
+    assert(atomic_load(&ctx->active_workers) == 1);
+    assert(ctx->num_workers == 1 && ctx->efd[0] == fd);
+    assert(fcntl(fd, F_GETFD) >= 0);
+    assert(start_workers(ctx, 1) == -1 && errno == EBUSY);
+    assert(atomic_load(&ctx->metrics.dry_run_moves) == before);
+
+    fc_test_release_worker();
+    assert(join_workers(ctx) == 0);
+    assert(ctx->num_workers == 0 && ctx->efd[0] == -1);
+    assert(atomic_load(&ctx->active_workers) == 0);
+    assert(atomic_load(&ctx->metrics.dry_run_moves) == before + 1);
+    assert(lf_is_empty(&ctx->queues[0]));
+    assert(fcntl(fd, F_GETFD) == -1 && errno == EBADF);
+    puts("worker_active_join_refusal=PASS retained_live=1 drain=1 close=1");
+}
+
+int main(int argc, char **argv)
+{
+    const int focused = argc == 2 && strcmp(argv[1], "--join-ownership-only") == 0;
+    if (argc != 1 && !focused)
+        return EXIT_FAILURE;
+    if (!focused)
+    {
+        test_bounded_wait_retry();
+        test_bounded_notify_retry();
+    }
     /* AppContext embeds large per-worker queues; keep it out of the small test stack. */
     static AppContext ctx;
     static HashEntry entries[64];
@@ -443,6 +486,14 @@ int main(void)
     atomic_init(&ctx.metrics.dry_run_moves, 0);
     atomic_init(&ctx.metrics.files_moved, 0);
     atomic_init(&ctx.metrics.move_failures, 0);
+
+    if (focused)
+    {
+        test_join_ownership(&ctx);
+        test_active_join_refusal(&ctx);
+        puts("worker_join_concurrency=PASS");
+        return EXIT_SUCCESS;
+    }
 
     /* Invalid metadata must fail before indexing arrays or stopping the pool.
      * No worker or descriptor is live in these negative cases. */
@@ -975,6 +1026,7 @@ int main(void)
     test_notify_retry_lifecycle(&ctx);
     test_wait_retry_lifecycle(&ctx);
     test_join_ownership(&ctx);
+    test_active_join_refusal(&ctx);
     test_terminal_join_ownership(&ctx);
     puts("worker lifecycle tests passed");
     return 0;

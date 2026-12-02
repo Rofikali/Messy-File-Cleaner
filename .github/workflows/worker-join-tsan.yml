@@ -1,0 +1,49 @@
+name: Worker join ownership ThreadSanitizer
+
+on:
+  pull_request:
+    paths:
+      - "CMakeLists.txt"
+      - "src/core/**"
+      - "include/core/**"
+      - "src/classifier/**"
+      - "include/classifier/**"
+      - "src/utils/**"
+      - "include/utils/**"
+      - "src/mover/**"
+      - "include/mover/**"
+      - "src/journal/**"
+      - "include/journal/**"
+      - "include/config/**"
+      - "tests/integration/test_worker_lifecycle.c"
+      - ".github/workflows/worker-join-tsan.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  worker-join-tsan:
+    name: Worker join ownership (TSan)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Configure isolated ThreadSanitizer build
+        run: |
+          cmake -S . -B build/worker-join-tsan \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DFC_C_STANDARD=17 \
+            -DBUILD_TESTING=ON \
+            -DCMAKE_C_FLAGS="-O1 -g -fsanitize=thread -fno-omit-frame-pointer" \
+            -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=thread"
+
+      - name: Build only worker lifecycle target
+        run: cmake --build build/worker-join-tsan --target test_worker_lifecycle --parallel 2
+
+      - name: Run focused join ownership scenarios without fork
+        env:
+          TSAN_OPTIONS: halt_on_error=1:second_deadlock_stack=1
+        run: timeout 30s build/worker-join-tsan/test_worker_lifecycle --join-ownership-only

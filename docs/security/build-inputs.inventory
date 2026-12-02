@@ -31,5 +31,7 @@
 .github/workflows/ubuntu-24.04-validation.yml | runs-on: ubuntu-24.04
 .github/workflows/ubuntu-24.04-validation.yml | uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 .github/workflows/ubuntu-24.04-validation.yml | uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+.github/workflows/worker-join-tsan.yml | runs-on: ubuntu-24.04
+.github/workflows/worker-join-tsan.yml | uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 Dockerfile | FROM ubuntu:24.04 AS build
 Dockerfile | FROM ubuntu:24.04 AS runtime

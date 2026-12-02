@@ -1659,7 +1659,7 @@
       "prs": [
         439
       ],
-      "summary": "Candidate bounded field-width scans and two-source snapshots before unused slot writes; exact-width rejection, max-valid inputs, four aliases and recovery. PR #439 registered; local build NOT RUN; CI pending."
+      "summary": "Candidate bounded field-width scans and two-source snapshots before unused slot writes; exact-width rejection, max-valid inputs, four aliases and recovery. PR #439 registered; local build NOT RUN; CI pending. Original head Release archive oracle rejected __stack_chk_fail; allow only exact hash-map compiler stack-canary failure symbol, no disabled hardening; corrected CI pending."
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

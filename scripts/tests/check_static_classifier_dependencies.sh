@@ -22,6 +22,9 @@ for member in classifier.c.o hashmap.c.o; do
         member == "hashmap.c.o" {
             # Bounded occupied-slot NUL validation uses libc memchr.
             if ($1 ~ /^(strlen|strcmp|memcpy|memmove|memset|memchr)$/) next
+            # Fixed insertion snapshots may trigger the compiler stack canary.
+            # Permit only its exact failure symbol, not arbitrary runtime edges.
+            if ($1 == "__stack_chk_fail") next
             bad = 1; next
         }
         END {

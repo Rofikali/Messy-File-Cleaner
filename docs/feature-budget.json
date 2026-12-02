@@ -1660,7 +1660,7 @@
         439,
         440
       ],
-      "summary": "#440 exact head 13/13 PASS, protected-page input boundary and independent-copy tests, C17 Release hashmap_unit/static dependency PASS, identical tree, no review threads. Integrated main initially pending. No arbitrary-pointer safety, independent host or performance claim.",
+      "summary": "#440 exact head 13/13 PASS, protected-page input boundary and independent-copy tests, C17 Release hashmap_unit/static dependency PASS, identical tree, no review threads. Integrated main 13/13 PASS. No arbitrary-pointer safety, independent host or performance claim.",
       "last_merged_pr": 440,
       "last_merge_sha": "fa286b8f9177fb8a890967db31c845c7c8a08b40",
       "tested_head_sha": "96a2eb0a9d60bf3e475979e34901f4e6cab2cb1c"
@@ -1669,8 +1669,10 @@
       "id": "CLASSIFIER-ROUTING-CONTRACT-01",
       "title": "Make classifier routing and borrowed-result contract explicit",
       "status": "ACTIVE",
-      "prs": [],
-      "summary": "Candidate documentation and tests for fallback identity, empty/null outcomes, rejected map lookup, protected valid strings, post-unmap borrowed result ownership. Actual PR number pending; local build NOT RUN; CI pending."
+      "prs": [
+        441
+      ],
+      "summary": "Candidate documentation and tests for fallback identity, empty/null outcomes, rejected map lookup, protected valid strings, post-unmap borrowed result ownership. PR #441 registered; local build NOT RUN; CI pending."
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

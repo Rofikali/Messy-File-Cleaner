@@ -1678,9 +1678,10 @@
         446,
         447,
         448,
-        449
+        449,
+        450
       ],
-      "summary": "#449 exact head 13/13 plus worker/watcher/FCJ4 TSan PASS, identical tree, no review threads; separate integrated-main workflows unavailable. Owner #448 Codespaces C17 Release 3003/3003 previews, zero moves/failures, SHA-256/tree preserved; C17 Debug 112 passed/1 skipped/5 disabled, zero failures. #449 script absent in older checkout; rerun after pull. Candidate checked protected-path status and borrowed-result tests; candidate CI/local build NOT RUN. Scoped closure then generator join ownership and warning review; no independent host claim.",
+      "summary": "#449 exact head 13/13 plus worker/watcher/FCJ4 TSan PASS, identical tree, no review threads; separate integrated-main workflows unavailable. Owner #448 Codespaces C17 Release 3003/3003 previews, zero moves/failures, SHA-256/tree preserved; C17 Debug 112 passed/1 skipped/5 disabled, zero failures. #449 script absent in older checkout; rerun after pull. PR #450 candidate checked protected-path status and borrowed-result tests; candidate CI/local build NOT RUN. Scoped closure then generator join ownership and warning review; no independent host claim.",
       "last_merged_pr": 449,
       "last_merge_sha": "7593a2b2d88fb58439dc825c41ee27bb10d61bcb",
       "tested_head_sha": "fd94050a6865aa3ae249270b44ae8add8fced895"

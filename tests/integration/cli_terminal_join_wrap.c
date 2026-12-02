@@ -37,6 +37,7 @@ static int scenario_is(const char *name)
 /* Scanner-race scenario only: actual CLI callback, scanner, queue and worker.
  * Inject one malformed map view at the classification boundary; do not
  * mutate the shared configuration map or install a production fault hook. */
+static atomic_int scanner_first_classifying;
 static atomic_int scanner_boundary_entered;
 static atomic_int scanner_consumer_waiting;
 static unsigned int scanner_enqueue_calls;
@@ -81,6 +82,10 @@ int __wrap_lf_enqueue(LFQueue *queue, const FileEvent *event)
     {
         fixture_require(scanner_enqueue_calls <= QUEUE_SIZE + 1U,
                         "unexpected saturated enqueue attempt");
+        /* Establish one dequeued event before relying on the ring capacity.
+         * The first callback already returned and notified the real worker. */
+        if (scanner_enqueue_calls == 2U)
+            wait_scanner_flag(&scanner_first_classifying, "first event dequeued");
         int result = __real_lf_enqueue(queue, event);
         if (scanner_enqueue_calls <= QUEUE_SIZE)
         {
@@ -124,6 +129,7 @@ ClassifierRouteStatus __wrap_classify_checked(Classifier *c, const char *path,
     if (scanner_classify_calls == 1U)
     {
         scanner_worker_fd = ctx.efd[0];
+        atomic_store(&scanner_first_classifying, 1);
         wait_scanner_flag(&scanner_boundary_entered, "scanner admission boundary");
         fixture_require(c != NULL && c->map != NULL, "configuration map");
         Classifier invalid = *c;

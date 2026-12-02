@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-30",
-  "snapshot_main_sha": "da00232d2c4c28fe42105780e3287e16e02f5025",
+  "snapshot_main_sha": "7593a2b2d88fb58439dc825c41ee27bb10d61bcb",
   "active_feature_id": "CLASSIFIER-ROUTING-CONTRACT-01",
   "features": [
     {
@@ -1680,10 +1680,10 @@
         448,
         449
       ],
-      "summary": "#448 exact head 13/13 plus watcher/worker/FCJ4 TSan PASS, identical merge tree, no review threads; integrated-main not independently verified. PR #449 candidate existing C generator nested-tree exact routing/preservation at 1 and 4 workers; bounded CTest and Windows-client Codespaces runbook; characterize compound-key final suffix without grammar changes. Local build, candidate CI and manual Codespaces run NOT RUN; generator join-failure review separate.",
-      "last_merged_pr": 448,
-      "last_merge_sha": "da00232d2c4c28fe42105780e3287e16e02f5025",
-      "tested_head_sha": "c60b005941458129d13e411981a43b49cf69a44d"
+      "summary": "#449 exact head 13/13 plus worker/watcher/FCJ4 TSan PASS, identical tree, no review threads; separate integrated-main workflows unavailable. Owner #448 Codespaces C17 Release 3003/3003 previews, zero moves/failures, SHA-256/tree preserved; C17 Debug 112 passed/1 skipped/5 disabled, zero failures. #449 script absent in older checkout; rerun after pull. Candidate checked protected-path status and borrowed-result tests; candidate CI/local build NOT RUN. Scoped closure then generator join ownership and warning review; no independent host claim.",
+      "last_merged_pr": 449,
+      "last_merge_sha": "7593a2b2d88fb58439dc825c41ee27bb10d61bcb",
+      "tested_head_sha": "fd94050a6865aa3ae249270b44ae8add8fced895"
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

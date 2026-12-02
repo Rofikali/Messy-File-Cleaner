@@ -70,10 +70,42 @@ for scenario in startup batch watcher daemon-worker; do
   test ! -e journal
 done
 
+# Real batch scanner race: both source files have mapped extensions, so
+# readdir order is immaterial. The first classification receives a malformed
+# private map view, while the second actual callback is held in lf_enqueue.
+mkdir "$work/scanner"
+cp expected scanner/one.jpg
+cp expected scanner/two.png
+stat -c '%d:%i:%a:%s' scanner/one.jpg scanner/two.png >scanner.before
+rc=0
+FC_CLI_JOIN_FIXTURE=scanner-late "$fixture" "$work/scanner" --config "$config" \
+  --workers 1 --dry-run --once --report-json >scanner.stdout 2>scanner.stderr || rc=$?
+test "$rc" -eq 1
+markers="$(grep -Ex 'fixture: scanner (second admission entered|route rejected|consumer waiting|late event published|ownership verified)' scanner.stderr)"
+test "$markers" = "$(printf '%s\n' 'fixture: scanner second admission entered' 'fixture: scanner route rejected' 'fixture: scanner consumer waiting' 'fixture: scanner late event published' 'fixture: scanner ownership verified')"
+grep -Fq '"complete":false,"events_seen":2,"events_enqueued":2,"previewed_moves":1,"move_failures":1' scanner.stdout
+grep -Fxq 'fixture: free_config' scanner.stderr
+test "$(grep -Fxc 'Worker rejected invalid event or classification' scanner.stderr)" -eq 1
+test "$(grep -c '^Would move: ' scanner.stderr)" -eq 1
+grep -Fq 'Worker shutdown failed:' scanner.stderr
+if grep -Fq 'Batch complete' scanner.stdout; then
+  echo 'Unexpected successful scanner report' >&2
+  exit 1
+fi
+cmp expected scanner/one.jpg
+cmp expected scanner/two.png
+stat -c '%d:%i:%a:%s' scanner/one.jpg scanner/two.png >scanner.after
+cmp scanner.before scanner.after
+test "$(find scanner -mindepth 1 | wc -l)" -eq 2
+test ! -e Jpeg
+test ! -e Png
+test ! -e journal
+echo 'cli_scanner_late_admission=PASS admitted=2 rejected=1 previewed=1'
+
 # The installed-candidate target must not contain the fixture wrappers.
 "$nm" --defined-only "$production" >production.symbols
 grep -Eq '[[:space:]]main$' production.symbols
-if grep -Eq '[[:space:]]__wrap_(pthread_create|pthread_join|free_config)$' production.symbols; then
+if grep -Eq '[[:space:]]__wrap_(pthread_create|pthread_join|free_config|lf_enqueue|classify_checked|poll)$' production.symbols; then
   echo 'Fixture wrapper leaked into production target' >&2
   exit 1
 fi

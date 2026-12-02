@@ -178,8 +178,12 @@ static int nested_sample(int use_arena, int run)
                          depth, (int)(depth % 24 + 1), depth);
         if (n < 0 || n >= COMPONENT_CAP)
             return -1;
+        /* Separate input storage makes snprintf's restrict contract explicit.
+         * This oracle is constructed before the timed benchmark. */
+        char parent[EXPECTED_CAP];
+        memcpy(parent, expected[depth], strlen(expected[depth]) + 1);
         n = snprintf(expected[depth + 1], EXPECTED_CAP, "%s/%s",
-                     expected[depth], components[depth]);
+                     parent, components[depth]);
         if (n < 0 || n >= EXPECTED_CAP)
             return -1;
         for (size_t j = 0; j < SIBLINGS; ++j)
@@ -330,8 +334,10 @@ static int unwind_case(int use_arena, size_t stop, int failure)
     memcpy(expected[0], "/fixture", sizeof "/fixture");
     for (size_t i = 0; i < UNWIND_DEPTH; ++i)
     {
+        char parent[sizeof expected[0]];
+        memcpy(parent, expected[i], strlen(expected[i]) + 1);
         int n = snprintf(expected[i + 1], sizeof expected[i + 1],
-                         "%s/d", expected[i]);
+                         "%s/d", parent);
         if (n < 0 || (size_t)n >= sizeof expected[i + 1])
             return -1;
     }

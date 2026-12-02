@@ -1750,8 +1750,10 @@
       "id": "LOGGER-PAIRED-MEASUREMENT-01",
       "title": "Measure diagnostic overhead on a shared fixture with alternating paired runs",
       "status": "ACTIVE",
-      "prs": [],
-      "summary": "Opt-in paired benchmark using existing validated helpers; shared disposable fixture, normal/quiet warmup and AB/BA order, per-child wait4 CPU/RSS, exact aggregate checks and paired summaries, 30-file real smoke and false-success/no-clobber oracle. Candidate CI/local build NOT RUN; large matched results NOT MEASURED."
+      "prs": [
+        456
+      ],
+      "summary": "PR #456 candidate: Opt-in paired benchmark using existing validated helpers; shared disposable fixture, normal/quiet warmup and AB/BA order, per-child wait4 CPU/RSS, exact aggregate checks and paired summaries, 30-file real smoke and false-success/no-clobber oracle. Candidate CI/local build NOT RUN; large matched results NOT MEASURED."
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

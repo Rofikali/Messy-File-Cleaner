@@ -33,6 +33,7 @@ set(FC_SOURCES
   src/core/lf_queue.c
   src/core/queue.c
   src/core/thread_pool.c
+  src/logging/logger.c
   src/scanner/scanner.c
   src/utils/fs_utils.c
   src/utils/hashmap.c
@@ -1110,9 +1111,17 @@ int main(void) { return P_PIDFD == P_PID ? 1 : 0; }
     set_tests_properties(upstream_capability_controls PROPERTIES TIMEOUT 30 RUN_SERIAL TRUE)
   endif()
 
+  add_executable(test_logger tests/unit/test_logger.c src/logging/logger.c)
+  target_include_directories(test_logger PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
+  target_link_libraries(test_logger PRIVATE Threads::Threads)
+  target_compile_options(test_logger PRIVATE -Wall -Wextra -Wpedantic -Wformat=2 -Wshadow -UNDEBUG)
+  add_test(NAME logger_preview COMMAND test_logger)
+  set_tests_properties(logger_preview PROPERTIES TIMEOUT 10)
+
   add_executable(test_worker_lifecycle
     tests/integration/test_worker_lifecycle.c
     src/core/thread_pool.c
+    src/logging/logger.c
     src/core/lf_queue.c
     src/classifier/classifier.c
     src/utils/hashmap.c
@@ -1148,6 +1157,7 @@ int main(void) { return P_PIDFD == P_PID ? 1 : 0; }
     tests/integration/test_watcher.c
     src/watcher/watcher.c
     src/core/thread_pool.c
+    src/logging/logger.c
     src/core/lf_queue.c
     src/classifier/classifier.c
     src/utils/hashmap.c

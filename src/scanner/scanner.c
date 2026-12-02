@@ -40,6 +40,14 @@ static unsigned int test_stat_attempts;
 static atomic_int *test_stat_cancel_signal;
 static size_t test_read_failure_depth;
 static int test_read_error;
+static size_t test_eof_cancel_depth;
+static atomic_int *test_eof_cancel_signal;
+
+void fc_test_cancel_scanner_at_eof(size_t depth, atomic_int *signal)
+{
+    test_eof_cancel_depth = depth;
+    test_eof_cancel_signal = signal;
+}
 
 void fc_test_fail_scanner_read_at_depth(size_t depth, int error)
 {
@@ -516,6 +524,23 @@ int scan_directory(const char *path, event_handler_fn handler,
         if (!entry)
         {
             int read_errno = errno;
+#ifdef FC_SCANNER_TESTING
+            if (read_errno == 0 && test_eof_cancel_signal &&
+                frame_count == test_eof_cancel_depth)
+            {
+                atomic_store_explicit(test_eof_cancel_signal, 1, memory_order_relaxed);
+                test_eof_cancel_signal = NULL;
+            }
+#endif
+            /* A successful end-of-directory can be the final traversal
+             * operation. Observe cancellation before declaring completion. */
+            if (read_errno == 0 && stop_signal &&
+                atomic_load_explicit(stop_signal, memory_order_relaxed) != 0)
+            {
+                errno = ECANCELED;
+                record_failure(&status, &saved_errno);
+                break;
+            }
             if (read_errno != 0)
                 record_failure(&status, &saved_errno);
             if (is_resource_exhaustion(read_errno))

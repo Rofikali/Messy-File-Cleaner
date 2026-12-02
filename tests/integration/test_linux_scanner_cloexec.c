@@ -15,12 +15,52 @@
 enum { DEEP_LEVELS = 20, FIXTURE_PATH = 256 };
 static struct stat identities[DEEP_LEVELS];
 static size_t identity_count = 2;
-static const char *identity_paths[DEEP_LEVELS];
-static const char *expected_path;
+/* Owned test-fixture paths, never borrowed from a returning stack frame. */
+static char identity_paths[DEEP_LEVELS][FIXTURE_PATH];
+static char expected_path[FIXTURE_PATH];
 static unsigned int callbacks, exec_checks;
 static int callback_error;
 static atomic_int cancel_scan;
 static int cancel_after_probe;
+
+static int copy_fixture_path(char dest[FIXTURE_PATH], const char *source)
+{
+    const size_t n = strlen(source);
+    if (n == 0 || n >= FIXTURE_PATH)
+        return -1;
+    memcpy(dest, source, n + 1);
+    return 0;
+}
+
+static void clear_callback_paths(void)
+{
+    memset(identity_paths, 0, sizeof identity_paths);
+    memset(expected_path, 0, sizeof expected_path);
+}
+
+/* Verify independent storage and transactional refusal at the exact bound. */
+static int fixture_path_copy_test(void)
+{
+    char source[FIXTURE_PATH + 1];
+    char dest[FIXTURE_PATH] = {0};
+    memset(source, 'a', sizeof source);
+    source[FIXTURE_PATH - 1] = '\0';
+    if (copy_fixture_path(dest, source) != 0 ||
+        strlen(dest) != FIXTURE_PATH - 1)
+        return -1;
+    source[0] = 'b';
+    if (dest[0] != 'a')
+        return -1;
+    source[FIXTURE_PATH - 1] = 'a';
+    source[FIXTURE_PATH] = '\0';
+    if (copy_fixture_path(dest, source) != -1 ||
+        copy_fixture_path(dest, "") != -1)
+        return -1;
+    for (size_t i = 0; i < FIXTURE_PATH - 1; ++i)
+        if (dest[i] != 'a')
+            return -1;
+    return dest[FIXTURE_PATH - 1] == '\0' ? 0 : -1;
+}
 
 static int same_inode(const struct stat *a, const struct stat *b)
 {
@@ -101,7 +141,7 @@ static int exec_probe(unsigned int mode)
         (char *)"scanner-exec-probe", (char *)"--exec-probe", mode_arg
     };
     for (size_t i = 0; i < identity_count; ++i)
-        args[i + 3] = (char *)identity_paths[i];
+        args[i + 3] = identity_paths[i];
     args[identity_count + 3] = NULL;
     pid_t pid = fork();
     if (pid < 0)
@@ -131,7 +171,8 @@ static int exec_probe(unsigned int mode)
 
 static int inspect_callback(const char *path)
 {
-    if (strcmp(path, expected_path) != 0 || inventory(1, 1, 1) != 0 ||
+    if (expected_path[0] == '\0' || strcmp(path, expected_path) != 0 ||
+        inventory(1, 1, 1) != 0 ||
         exec_probe(PROBE_CLEAN) != 0 || exec_probe(PROBE_ROOT) != 0 ||
         (identity_count > 2 &&
          (exec_probe(PROBE_DEEPEST) != 0 || exec_probe(PROBE_REJECT_LEAK) != 0)) ||
@@ -189,8 +230,8 @@ static int deep_descriptor_tests(void)
     identity_count = DEEP_LEVELS;
     for (size_t i = 0; i < identity_count; ++i)
     {
-        identity_paths[i] = dirs[i];
-        if (stat(dirs[i], &identities[i]) != 0)
+        if (copy_fixture_path(identity_paths[i], dirs[i]) != 0 ||
+            stat(dirs[i], &identities[i]) != 0)
             goto cleanup;
         for (size_t j = 0; j < i; ++j)
             if (same_inode(&identities[i], &identities[j]))
@@ -198,7 +239,8 @@ static int deep_descriptor_tests(void)
     }
     if (inventory(0, 0, 1) != 0)
         goto cleanup;
-    expected_path = file;
+    if (copy_fixture_path(expected_path, file) != 0)
+        goto cleanup;
     exec_checks = 0;
     callback_error = 0;
     for (unsigned int round = 0; round < 3U; ++round)
@@ -222,6 +264,7 @@ static int deep_descriptor_tests(void)
         goto cleanup;
     result = 0;
 cleanup:
+    clear_callback_paths();
     if (fd >= 0 && close(fd) != 0)
         result = 1;
     if (file_created && unlink(file) != 0)
@@ -256,7 +299,7 @@ int main(int argc, char **argv)
          * intentional leak was observed above; require rejection here. */
         return inventory(0, 0, 0) != 0 ? LEAK_DETECTED_EXIT : 1;
     }
-    if (argc != 1)
+    if (argc != 1 || fixture_path_copy_test() != 0)
         return 1;
     char root[] = "/tmp/fc-cloexec-XXXXXX";
     if (!mkdtemp(root))
@@ -284,9 +327,10 @@ int main(int argc, char **argv)
     if (stat(root, &identities[0]) != 0 || stat(child, &identities[1]) != 0 ||
         inventory(0, 0, 1) != 0)
         goto cleanup;
-    expected_path = file;
-    identity_paths[0] = root;
-    identity_paths[1] = child;
+    if (copy_fixture_path(expected_path, file) != 0 ||
+        copy_fixture_path(identity_paths[0], root) != 0 ||
+        copy_fixture_path(identity_paths[1], child) != 0)
+        goto cleanup;
     for (unsigned int round = 0; round < 3U; ++round)
     {
         callbacks = 0;
@@ -327,6 +371,7 @@ int main(int argc, char **argv)
         goto cleanup;
     result = 0;
 cleanup:
+    clear_callback_paths();
     if (fd >= 0 && close(fd) != 0)
         result = 1;
     if (file_created && unlink(file) != 0)

@@ -2,8 +2,8 @@
   "schema_version": 2,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-30",
-  "snapshot_main_sha": "c11d47631351d5e2ea48547cca0d113454596ede",
-  "active_feature_id": "LOGGER-PAIRED-MEASUREMENT-01",
+  "snapshot_main_sha": "0978cacbbf785dcafcd16341976fdd2028d4ea38",
+  "active_feature_id": "SCANNER-TEST-PATH-LIFETIME-01",
   "features": [
     {
       "id": "PERF-01",
@@ -1749,11 +1749,23 @@
     {
       "id": "LOGGER-PAIRED-MEASUREMENT-01",
       "title": "Measure diagnostic overhead on a shared fixture with alternating paired runs",
-      "status": "ACTIVE",
+      "status": "DONE",
       "prs": [
         456
       ],
-      "summary": "PR #456 candidate: Opt-in paired benchmark using existing validated helpers; shared disposable fixture, normal/quiet warmup and AB/BA order, per-child wait4 CPU/RSS, exact aggregate checks and paired summaries, 30-file real smoke and false-success/no-clobber oracle. Candidate CI/local build NOT RUN; large matched results NOT MEASURED."
+      "summary": "#456 exact head 13/13 required plus three TSan PASS, identical merge tree, no review threads; C17 Release cli_preview_pairs_smoke and scanner CLOEXEC PASS. Scoped harness acceptance only; large matched measurement NOT MEASURED; independent integrated-main workflows not verified.",
+      "last_merged_pr": 456,
+      "last_merge_sha": "0978cacbbf785dcafcd16341976fdd2028d4ea38",
+      "tested_head_sha": "faa20bd42c39e409f9639726967955244b9024f6"
+    },
+    {
+      "id": "SCANNER-TEST-PATH-LIFETIME-01",
+      "title": "Own bounded scanner CLOEXEC test callback fixture paths",
+      "status": "ACTIVE",
+      "prs": [
+        457
+      ],
+      "summary": "PR #457 candidate: own fixture path buffers, check exact fit and refusal, clear on cleanup, retain scanner descriptor/exec/cancellation assertions, GCC >=12 target-scoped dangling-pointer error. No production scanner change. Candidate CI/local build NOT RUN."
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

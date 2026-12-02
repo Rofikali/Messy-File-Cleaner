@@ -1677,7 +1677,7 @@
         445,
         446
       ],
-      "summary": "#445 exact head 13/13 plus worker/watcher TSan PASS, identical tree, no review threads; integrated-main not independently verified. PR #446 candidate actual inotify admission after worker routing failure with two workers, same/different queues and exact drain/ownership tests. Candidate CI/local build NOT RUN; full-ring abandonment and actual scanner callback boundary remain.",
+      "summary": "#445 exact head 13/13 plus worker/watcher TSan PASS, identical merge tree, no review threads. #446 first exact head failed 12/15 jobs; inspected logs show late preview followed by incorrect watcher_error==0 assertion. Correct test to exact ECANCELED for worker-originated in-buffer cancellation; no production behavior or gate changes. Corrected CI and local build NOT RUN; full-ring abandonment and scanner next after acceptance.",
       "last_merged_pr": 445,
       "last_merge_sha": "6c97b1fa0cc670d4e7fde55e510f5ae83a1509f9",
       "tested_head_sha": "63ca29acd729db44e3151cf2516f105b6bdbdad9"

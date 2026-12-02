@@ -1644,9 +1644,10 @@
       "prs": [
         435,
         436,
-        437
+        437,
+        438
       ],
-      "summary": "#437 corrected exact head 13/13 plus worker and FCJ4 TSan PASS, identical merge tree, no review threads; integrated main initially pending. Candidate exact preview FIFO identity and focused watcher TSan; actual PR number pending; local build NOT RUN.",
+      "summary": "#437 corrected exact head 13/13 plus worker and FCJ4 TSan PASS, identical merge tree, no review threads; integrated main 13/13 plus benchmark PASS. Candidate exact preview FIFO identity and focused watcher TSan; PR #438 registered; candidate CI pending; local build NOT RUN.",
       "last_merged_pr": 437,
       "last_merge_sha": "2042a2872fb3e9ff79f76ab195e299a19bb2bb40",
       "tested_head_sha": "65db797e997415c5e099c4952d4578b5f07bdabb"

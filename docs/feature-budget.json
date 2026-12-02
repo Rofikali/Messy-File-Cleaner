@@ -1702,8 +1702,10 @@
       "id": "LOGGER-PREVIEW-CONTRACT-01",
       "title": "Extract native preview diagnostics with escaped bytes and serialized records",
       "status": "ACTIVE",
-      "prs": [],
-      "summary": "Owner requested logger review. Extract worker diagnostic into C module, preserve format and errno, no persistent files/global configuration/new dependencies; exact-byte, 512 concurrent record and stream-error tests; explicit production/test sources and additive TSan coverage. Candidate CI/local build NOT RUN."
+      "prs": [
+        452
+      ],
+      "summary": "PR #452 candidate: Owner requested logger review. Extract worker diagnostic into C module, preserve format and errno, no persistent files/global configuration/new dependencies; exact-byte, 512 concurrent record and stream-error tests; explicit production/test sources and additive TSan coverage. Candidate CI/local build NOT RUN."
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

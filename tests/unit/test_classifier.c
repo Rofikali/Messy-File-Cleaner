@@ -1,8 +1,129 @@
+#define _GNU_SOURCE
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
+#include <sys/mman.h>
+#include <unistd.h>
+#include "utils/checked_size.h"
 
 #include "classifier/classifier.h"
+
+/* The legacy routing API intentionally uses the same fallback for a miss
+ * and rejected map metadata/slot. Do not silently reinterpret that as an
+ * error status; workers independently reject NULL/empty destinations. */
+static void test_classifier_result_contract(void)
+{
+    HashEntry entry[1] = {0};
+    HashMap map;
+    Classifier c;
+    char fallback[] = "Fallback/";
+    hashmap_init(&map, entry, 1);
+    assert(hashmap_put(&map, ".jpg", "Images/") == 0);
+    classifier_init(&c, &map, fallback);
+    const char *borrowed = hashmap_get(&map, ".jpg");
+    assert(borrowed != NULL);
+    assert(classify(&c, "a.jpg") == borrowed);
+    assert(classify(&c, "a.unknown") == fallback);
+    assert(classify(&c, "dir.jpg/") == fallback);
+    assert(classify(&c, "dir.jpg/.jpg") == fallback);
+    assert(classify(&c, "a.123456789012345") == fallback);
+    assert(classify(&c, "") == NULL);
+
+    assert(hashmap_put(&map, ".jpg", "") == 0);
+    assert(classify(&c, "a.jpg") == borrowed && *borrowed == '\0');
+    assert(hashmap_put(&map, ".jpg", "Updated/") == 0);
+    assert(classify(&c, "a.jpg") == borrowed);
+    assert(strcmp(borrowed, "Updated/") == 0);
+    assert(map.size == 1);
+
+    HashMap invalid = map;
+    invalid.size = invalid.capacity + 1;
+    classifier_init(&c, &invalid, fallback);
+    assert(classify(&c, "a.jpg") == fallback);
+    classifier_init(&c, NULL, fallback);
+    assert(classify(&c, "a.jpg") == fallback);
+
+    classifier_init(&c, &map, fallback);
+    const HashEntry saved = entry[0];
+    memset(entry[0].value, 'x', sizeof(entry[0].value));
+    unsigned char snapshot[sizeof(entry)];
+    memcpy(snapshot, entry, sizeof(snapshot));
+    assert(classify(&c, "a.jpg") == fallback);
+    assert(map.size == 1 && memcmp(snapshot, entry, sizeof(snapshot)) == 0);
+    entry[0] = saved;
+    assert(classify(&c, "a.jpg") == borrowed);
+
+    classifier_init(&c, &map, NULL);
+    assert(classify(&c, "a.jpg") == borrowed);
+    assert(classify(&c, "missing") == NULL);
+    assert(classify(&c, "a.missing") == NULL);
+    classifier_init(&c, NULL, NULL);
+    assert(classify(&c, "a.jpg") == NULL);
+    puts("classifier_result_contract=PASS fallback_identity_empty_null_corruption");
+}
+
+/* A valid string may end at the final readable byte. Keep the source page
+ * read-only during routing; the result cannot borrow any part of that page. */
+static void test_classifier_protected_path(void)
+{
+    long page_size = sysconf(_SC_PAGESIZE);
+    assert(page_size > 0);
+    size_t page = (size_t)page_size, extent = 0;
+    assert(page >= 32 && fc_size_mul(page, 2, &extent));
+    char *region = mmap(NULL, extent, PROT_READ | PROT_WRITE,
+                        MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    assert(region != MAP_FAILED);
+    assert(mprotect(region + page, page, PROT_NONE) == 0);
+    HashEntry entries[4] = {0};
+    HashMap map;
+    Classifier c;
+    char fallback[] = "Fallback/";
+    hashmap_init(&map, entries, 4);
+    assert(hashmap_put(&map, ".jpg", "Images/") == 0);
+    assert(hashmap_put(&map, ".12345678901234", "Maximum/") == 0);
+    classifier_init(&c, &map, fallback);
+    const char *images = hashmap_get(&map, ".jpg");
+    const char *maximum = hashmap_get(&map, ".12345678901234");
+    assert(images != NULL && maximum != NULL);
+    const struct {
+        const char *path;
+        const char *expected;
+    } cases[] = {
+        {"", NULL}, {"/", fallback}, {".jpg", fallback},
+        {"a.jpg", images}, {"dir.jpg/plain", fallback},
+        {"dir/.hidden.jpg", images}, {"dir/a.jpg/", fallback},
+        {"a.", fallback}, {"a.12345678901234", maximum},
+        {"a.123456789012345", fallback},
+        {"dir//a.jpg", images}, {"a.JPG", fallback}
+    };
+    unsigned char snapshot[sizeof(entries)];
+    memcpy(snapshot, entries, sizeof(snapshot));
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i)
+    {
+        const size_t bytes = strlen(cases[i].path) + 1;
+        assert(bytes <= page);
+        char *path = region + page - bytes;
+        assert(mprotect(region, page, PROT_READ | PROT_WRITE) == 0);
+        memcpy(path, cases[i].path, bytes);
+        assert(mprotect(region, page, PROT_READ) == 0);
+        assert(classify(&c, path) == cases[i].expected);
+        assert(memcmp(path, cases[i].path, bytes) == 0);
+        assert(map.size == 2 && memcmp(snapshot, entries, sizeof(snapshot)) == 0);
+    }
+    /* Long valid paths remain supported; no arbitrary native event-size cap
+     * is imposed on this separate string-routing contract. */
+    assert(mprotect(region, page, PROT_READ | PROT_WRITE) == 0);
+    memset(region, 'a', page);
+    memcpy(region + page - sizeof("/a.jpg"), "/a.jpg", sizeof("/a.jpg"));
+    assert(mprotect(region, page, PROT_READ) == 0);
+    const char *result = classify(&c, region);
+    assert(result == images);
+    assert(munmap(region, extent) == 0);
+    assert(strcmp(result, "Images/") == 0);
+    assert(strcmp(maximum, "Maximum/") == 0);
+    assert(map.size == 2 && memcmp(snapshot, entries, sizeof(snapshot)) == 0);
+    puts("classifier_protected_path=PASS cases=13 borrowed_result_identity");
+}
 
 int main(void)
 {
@@ -35,6 +156,8 @@ int main(void)
     assert(strcmp(classify(&c, "dir/"), "Others/") == 0);
     assert(strcmp(classify(&c, "photo.JPG"), "Others/") == 0);
     assert(map.size == 5);
+    test_classifier_result_contract();
+    test_classifier_protected_path();
     puts("classifier tests passed");
     return 0;
 }

@@ -18,12 +18,43 @@
 #define EVENT_BUF_LEN (1024U * (sizeof(struct inotify_event) + 16U))
 #define WATCH_MASK (IN_CREATE | IN_MOVED_TO | IN_DELETE_SELF | IN_MOVE_SELF | IN_UNMOUNT)
 
+#ifdef FC_WATCHER_TESTING
+/* Exclusive synthetic backoff fixture, configured and consumed in one thread. */
+static unsigned int test_backoff_interruptions;
+static unsigned int test_backoff_attempts;
+static int test_backoff_stop_running;
+#endif
+
+/* Keep the test injection at the sleep-call boundary, not at the
+ * queue-backoff control-flow boundary. Production always calls nanosleep. */
+static int backoff_sleep(AppContext *ctx, const struct timespec *delay)
+{
+    (void)ctx;
+#ifdef FC_WATCHER_TESTING
+    if (test_backoff_interruptions != 0)
+    {
+        ++test_backoff_attempts;
+        if (--test_backoff_interruptions == 0)
+        {
+            if (test_backoff_stop_running)
+                atomic_store(&ctx->running, 0);
+            else
+                atomic_store(&ctx->stop_signal, 1);
+        }
+        errno = EINTR;
+        return -1;
+    }
+#endif
+    return nanosleep(delay, NULL);
+}
+
 static void queue_backoff(AppContext *ctx)
 {
     atomic_fetch_add(&ctx->metrics.queue_backpressure_waits, 1);
     const struct timespec delay = {.tv_sec = 0, .tv_nsec = 1000000};
-    while (nanosleep(&delay, NULL) != 0 && errno == EINTR)
-        ;
+    /* One sleep attempt per failed enqueue. Even on EINTR, return to the
+     * caller to recheck cancellation and queue capacity before sleeping again. */
+    (void)backoff_sleep(ctx, &delay);
 }
 
 static void enqueue_path(const char *path, AppContext *ctx)
@@ -174,6 +205,23 @@ int fc_test_process_watcher_buffer(const char *buffer, size_t length,
                                    const char *root, AppContext *ctx)
 {
     return process_event_buffer(buffer, length, root, ctx);
+}
+
+int fc_test_watcher_backoff_buffer(const char *buffer, size_t length,
+                                   const char *root, AppContext *ctx,
+                                   unsigned int interruptions,
+                                   int stop_running, unsigned int *attempts)
+{
+    test_backoff_interruptions = interruptions;
+    test_backoff_attempts = 0;
+    test_backoff_stop_running = stop_running;
+    int result = process_event_buffer(buffer, length, root, ctx);
+    int saved_errno = errno;
+    *attempts = test_backoff_attempts;
+    test_backoff_interruptions = 0;
+    test_backoff_stop_running = 0;
+    errno = saved_errno;
+    return result;
 }
 #endif
 

@@ -12,7 +12,9 @@ int dispatch(AppContext *ctx, const char *path);
  * Read EINTR retries are bounded to three total attempts, with stop checks
  * before each attempt. Exhaustion without cancellation is a watcher error.
  * A stop signal is checked between buffered records and before path construction;
- * cancellation is cooperative, not a guarantee against an in-flight enqueue. */
+ * cancellation is cooperative, not a guarantee against an in-flight enqueue.
+ * Full-queue backoff makes one sleep attempt before rechecking cancellation
+ * and capacity, including after EINTR; waits count failed enqueue episodes. */
 int start_watcher(const char *path, AppContext *ctx);
 
 #ifdef FC_WATCHER_TESTING
@@ -28,6 +30,12 @@ int fc_test_start_watcher_read_retry(const char *path, AppContext *ctx,
                                      unsigned int interruptions,
                                      unsigned int cancel_at,
                                      unsigned int *attempts);
+/* Exclusive test fixture: synthetic interrupted backoffs on full queue;
+ * set stop_signal (or clear running) on the last injected interruption. */
+int fc_test_watcher_backoff_buffer(const char *buffer, size_t length,
+                                   const char *root, AppContext *ctx,
+                                   unsigned int interruptions,
+                                   int stop_running, unsigned int *attempts);
 /* Test-only entry point; not part of the production ABI. */
 int fc_test_process_watcher_buffer(const char *buffer, size_t length,
                                    const char *root, AppContext *ctx);

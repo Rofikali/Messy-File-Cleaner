@@ -29,6 +29,9 @@ typedef int (*event_handler_fn)(const char *path);
  * Child openat EINTR is retried at most three total attempts against the
  * same parent descriptor/name, with cancellation checks before each attempt
  * and after final EINTR. Successful acquisition still requires identity validation.
+ * On Linux/GNU libc, fdopendir EINTR is retried at most three attempts on
+ * the same caller-owned descriptor, with cancellation before each attempt
+ * and after final EINTR. Success transfers ownership exactly once.
  * The first traversal/callback/cancellation failure is retained in errno;
  * a later cancellation or callback failure still stops traversal.
  * Path construction or frame growth failure, or directory acquisition or
@@ -91,6 +94,13 @@ void fc_test_cancel_scanner_child_open_after(int successful_opens,
                                              atomic_int *stop_signal);
 /* Inject a directory-stream failure before fdopendir takes ownership. */
 void fc_test_fail_scanner_stream_after(int successful_streams, int error);
+void fc_test_fail_scanner_stream_times(int successful_streams,
+                                       unsigned int count, int error);
+/* Caller owns signal until consumed or reset; exclusive test fixture. */
+void fc_test_cancel_scanner_stream_after(int successful_streams,
+                                          unsigned int interruptions,
+                                          atomic_int *stop_signal);
+unsigned int fc_test_scanner_stream_attempts(void);
 #endif
 
 #endif

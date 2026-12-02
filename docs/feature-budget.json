@@ -1714,8 +1714,10 @@
       "id": "TEST-WARNING-HYGIENE-01",
       "title": "Correct six diagnosed test and reference compiler warnings",
       "status": "ACTIVE",
-      "prs": [],
-      "summary": "Three GCC restrict diagnostics and three shadow diagnostics in four test/reference sources; distinct bounded source storage and descriptive names, existing assertions and timing scope preserved; targeted warning-as-error checks, no global suppression. Candidate CI/local build NOT RUN."
+      "prs": [
+        453
+      ],
+      "summary": "PR #453 candidate: Three GCC restrict diagnostics and three shadow diagnostics in four test/reference sources; distinct bounded source storage and descriptive names, existing assertions and timing scope preserved; targeted warning-as-error checks, no global suppression. Candidate CI/local build NOT RUN."
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

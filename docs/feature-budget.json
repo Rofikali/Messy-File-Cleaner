@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-30",
-  "snapshot_main_sha": "29c8a1cf76eab2f570263d827a2205f295fd85b1",
+  "snapshot_main_sha": "94996f4bcf36b13bef7f02f89c4a13956aa75964",
   "active_feature_id": "HASHMAP-INPUT-BOUNDARY-01",
   "features": [
     {
@@ -1659,7 +1659,10 @@
       "prs": [
         439
       ],
-      "summary": "Candidate bounded field-width scans and two-source snapshots before unused slot writes; exact-width rejection, max-valid inputs, four aliases and recovery. PR #439 registered; local build NOT RUN; CI pending. Original head Release archive oracle rejected __stack_chk_fail; allow only exact hash-map compiler stack-canary failure symbol, no disabled hardening; corrected CI pending."
+      "summary": "#439 corrected exact head 13/13 plus worker/watcher TSan PASS, identical merge tree, no review threads; C17 Release hash-map unit, four benchmark smokes and static/shared boundary PASS. Integrated main initially pending. Protected-page rejection/max/short/empty/ownership regression candidate; actual PR number pending; local build NOT RUN.",
+      "last_merged_pr": 439,
+      "last_merge_sha": "94996f4bcf36b13bef7f02f89c4a13956aa75964",
+      "tested_head_sha": "8174e6d2b6740eb62b4f8dfe9e7fe516234b200b"
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

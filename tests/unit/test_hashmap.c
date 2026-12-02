@@ -1,7 +1,10 @@
+#define _GNU_SOURCE
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
+#include <sys/mman.h>
+#include <unistd.h>
 
 #include "utils/hashmap.h"
 #include "utils/checked_size.h"
@@ -228,6 +231,83 @@ static void test_hashmap_bounded_inputs(void)
     puts("hashmap_bounded_inputs=PASS exact_width_rejected max_valid_accepted");
 }
 
+/* Linux guard pages turn an out-of-contract read into a test failure,
+ * independent of whether the allocator or ASan would notice the read.
+ * Both inputs end exactly at separate inaccessible page boundaries. */
+static void test_hashmap_guard_page_inputs(void)
+{
+    long page_size = sysconf(_SC_PAGESIZE);
+    assert(page_size > 0);
+    size_t page = (size_t)page_size, length = 0;
+    assert(page >= MAX_KEY_LEN && page >= MAX_VAL_LEN);
+    assert(fc_size_mul(page, 4, &length));
+    char *region = mmap(NULL, length, PROT_READ | PROT_WRITE,
+                        MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    assert(region != MAP_FAILED);
+    assert(mprotect(region + page, page, PROT_NONE) == 0);
+    assert(mprotect(region + 3 * page, page, PROT_NONE) == 0);
+    char *key = region + page - MAX_KEY_LEN;
+    char *value = region + 3 * page - MAX_VAL_LEN;
+    memset(key, 'k', MAX_KEY_LEN);
+    memset(value, 'v', MAX_VAL_LEN);
+    assert(mprotect(region, page, PROT_READ) == 0);
+    assert(mprotect(region + 2 * page, page, PROT_READ) == 0);
+
+    HashMap map;
+    HashEntry entries[8] = {0};
+    hashmap_init(&map, entries, 8);
+    assert(hashmap_put(&map, ".keep", "Keep/") == 0);
+    unsigned char snapshot[sizeof(entries)];
+    memcpy(snapshot, entries, sizeof(snapshot));
+    assert(hashmap_get(&map, key) == NULL);
+    assert(hashmap_put(&map, key, "X/") == -1);
+    assert(hashmap_put(&map, ".new", value) == -1);
+    assert(hashmap_put(&map, ".keep", value) == -1);
+    assert(hashmap_put(&map, key, value) == -1);
+    assert(map.size == 1 && memcmp(snapshot, entries, sizeof(snapshot)) == 0);
+    assert(strcmp(hashmap_get(&map, ".keep"), "Keep/") == 0);
+
+    /* Move the terminators into the final readable byte; maximal strings
+     * must now work, including a borrowed lookup and an update. */
+    assert(mprotect(region, page, PROT_READ | PROT_WRITE) == 0);
+    assert(mprotect(region + 2 * page, page, PROT_READ | PROT_WRITE) == 0);
+    key[MAX_KEY_LEN - 1] = '\0';
+    value[MAX_VAL_LEN - 1] = '\0';
+    assert(mprotect(region, page, PROT_READ) == 0);
+    assert(mprotect(region + 2 * page, page, PROT_READ) == 0);
+    assert(hashmap_put(&map, key, value) == 0);
+    assert(strcmp(hashmap_get(&map, key), value) == 0);
+    assert(hashmap_put(&map, key, value + 1) == 0);
+    assert(map.size == 2 && strcmp(hashmap_get(&map, key), value + 1) == 0);
+
+    /* A short string may provide fewer than the field width of readable
+     * bytes. Its NUL, not the maximum width, must terminate scanning. */
+    const char *short_key = key + MAX_KEY_LEN - 2;
+    const char *empty_key = key + MAX_KEY_LEN - 1;
+    const char *short_value = value + MAX_VAL_LEN - 2;
+    const char *empty_value = value + MAX_VAL_LEN - 1;
+    assert(hashmap_put(&map, short_key, short_value) == 0);
+    assert(strcmp(hashmap_get(&map, short_key), "v") == 0);
+    assert(hashmap_put(&map, short_key, empty_value) == 0);
+    assert(strcmp(hashmap_get(&map, short_key), "") == 0);
+    memcpy(snapshot, entries, sizeof(snapshot));
+    assert(hashmap_get(&map, empty_key) == NULL);
+    assert(hashmap_put(&map, empty_key, short_value) == -1);
+    assert(map.size == 3 && memcmp(snapshot, entries, sizeof(snapshot)) == 0);
+
+    /* No map result may retain a pointer into either caller input page. */
+    assert(munmap(region, length) == 0);
+    char expected_key[MAX_KEY_LEN], expected_value[MAX_VAL_LEN];
+    memset(expected_key, 'k', sizeof(expected_key) - 1);
+    expected_key[sizeof(expected_key) - 1] = '\0';
+    memset(expected_value, 'v', sizeof(expected_value) - 2);
+    expected_value[sizeof(expected_value) - 2] = '\0';
+    assert(strcmp(hashmap_get(&map, expected_key), expected_value) == 0);
+    assert(strcmp(hashmap_get(&map, "k"), "") == 0);
+    assert(strcmp(hashmap_get(&map, ".keep"), "Keep/") == 0);
+    puts("hashmap_guard_page_inputs=PASS rejection_max_short_empty_ownership");
+}
+
 /* Single-slot placement makes aliasing deterministic and tests simultaneous
  * source preservation, not just overlapping memcpy on one field. */
 static void test_hashmap_insert_aliases(void)
@@ -374,6 +454,7 @@ int main(void)
     test_malformed_occupied_slot();
     test_malformed_collision_chain();
     test_hashmap_bounded_inputs();
+    test_hashmap_guard_page_inputs();
     test_hashmap_insert_aliases();
     puts("hashmap tests passed");
     return 0;

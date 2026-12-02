@@ -359,6 +359,49 @@ static void test_hashmap_insert_aliases(void)
     puts("hashmap_insert_aliases=PASS cases=4");
 }
 
+static void test_hashmap_lookup_status(void)
+{
+    HashEntry entry[1] = {0};
+    HashMap map;
+    hashmap_init(&map, entry, 1);
+    const char *result = "sentinel";
+    assert(hashmap_lookup(&map, ".a", &result) == HASHMAP_LOOKUP_MISS);
+    assert(result == NULL);
+    assert(hashmap_put(&map, ".a", "") == 0);
+    assert(hashmap_lookup(&map, ".a", &result) == HASHMAP_LOOKUP_FOUND);
+    assert(result == entry[0].value && *result == '\0');
+    assert(hashmap_lookup(&map, ".missing", &result) == HASHMAP_LOOKUP_MISS);
+    assert(result == NULL);
+    char key[MAX_KEY_LEN];
+    memset(key, 'x', sizeof(key));
+    result = "sentinel";
+    assert(hashmap_lookup(&map, key, &result) == HASHMAP_LOOKUP_INVALID_KEY);
+    assert(result == NULL);
+    assert(hashmap_lookup(&map, NULL, &result) == HASHMAP_LOOKUP_INVALID_KEY);
+    assert(result == NULL);
+    assert(hashmap_lookup(&map, "", &result) == HASHMAP_LOOKUP_INVALID_KEY);
+    assert(result == NULL);
+    assert(hashmap_lookup(&map, ".a", NULL) == HASHMAP_LOOKUP_INVALID_OUTPUT);
+    HashMap invalid = map;
+    invalid.size = invalid.capacity + 1;
+    assert(hashmap_lookup(&invalid, ".a", &result) == HASHMAP_LOOKUP_INVALID_MAP);
+    assert(result == NULL);
+    assert(hashmap_lookup(NULL, ".a", &result) == HASHMAP_LOOKUP_INVALID_MAP);
+    assert(result == NULL);
+    HashEntry saved = entry[0];
+    memset(entry[0].value, 'x', sizeof(entry[0].value));
+    unsigned char snapshot[sizeof(entry)];
+    memcpy(snapshot, entry, sizeof(snapshot));
+    assert(hashmap_lookup(&map, ".a", &result) == HASHMAP_LOOKUP_CORRUPT_ENTRY);
+    assert(result == NULL && hashmap_get(&map, ".a") == NULL);
+    assert(map.size == 1 && memcmp(snapshot, entry, sizeof(snapshot)) == 0);
+    entry[0] = saved;
+    assert(hashmap_put(&map, ".a", "Recovered/") == 0);
+    assert(hashmap_lookup(&map, ".a", &result) == HASHMAP_LOOKUP_FOUND);
+    assert(result == hashmap_get(&map, ".a") && strcmp(result, "Recovered/") == 0);
+    puts("hashmap_lookup_status=PASS");
+}
+
 int main(void)
 {
     HashMap map;
@@ -456,6 +499,7 @@ int main(void)
     test_hashmap_bounded_inputs();
     test_hashmap_guard_page_inputs();
     test_hashmap_insert_aliases();
+    test_hashmap_lookup_status();
     puts("hashmap tests passed");
     return 0;
 }

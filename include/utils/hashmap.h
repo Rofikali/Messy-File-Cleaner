@@ -35,4 +35,19 @@ void hashmap_init(HashMap *map, HashEntry *buffer, size_t capacity);
 int hashmap_put(HashMap *map, const char *key, const char *value);
 const char *hashmap_get(HashMap *map, const char *key);
 
+/* Internal status-bearing lookup, same probing/ownership rules as get.
+ * out must be caller-owned, writable and disjoint from the map and key;
+ * cleared on non-hit. Only encountered slots are validated. */
+typedef enum
+{
+    HASHMAP_LOOKUP_FOUND,
+    HASHMAP_LOOKUP_MISS,
+    HASHMAP_LOOKUP_INVALID_KEY,
+    HASHMAP_LOOKUP_INVALID_MAP,
+    HASHMAP_LOOKUP_CORRUPT_ENTRY,
+    HASHMAP_LOOKUP_INVALID_OUTPUT
+} HashMapLookupStatus;
+HashMapLookupStatus hashmap_lookup(HashMap *map, const char *key,
+                                   const char **out);
+
 #endif

@@ -125,6 +125,62 @@ static void test_classifier_protected_path(void)
     puts("classifier_protected_path=PASS cases=13 borrowed_result_identity");
 }
 
+static void test_classifier_checked_route(void)
+{
+    HashEntry entry[1] = {0};
+    HashMap map;
+    Classifier c;
+    char fallback[] = "Fallback/";
+    const char *result = "sentinel";
+    hashmap_init(&map, entry, 1);
+    assert(hashmap_put(&map, ".jpg", "Images/") == 0);
+    classifier_init(&c, &map, fallback);
+    assert(classify_checked(&c, "a.jpg", &result) == CLASSIFIER_ROUTE_FOUND);
+    assert(result == classify(&c, "a.jpg"));
+    assert(classify_checked(&c, "a.missing", &result) == CLASSIFIER_ROUTE_FALLBACK);
+    assert(result == fallback);
+    assert(classify_checked(&c, "a.123456789012345", &result) == CLASSIFIER_ROUTE_FALLBACK);
+    assert(result == fallback);
+    assert(classify_checked(&c, "dir.jpg/plain", &result) == CLASSIFIER_ROUTE_FALLBACK);
+    assert(result == fallback);
+    assert(classify_checked(&c, "", &result) == CLASSIFIER_ROUTE_INVALID_INPUT);
+    assert(result == NULL);
+    assert(classify_checked(&c, NULL, &result) == CLASSIFIER_ROUTE_INVALID_INPUT);
+    assert(result == NULL);
+    assert(classify_checked(NULL, "a.jpg", &result) == CLASSIFIER_ROUTE_INVALID_INPUT);
+    assert(result == NULL);
+    assert(classify_checked(&c, "a.jpg", NULL) == CLASSIFIER_ROUTE_INVALID_INPUT);
+    assert(hashmap_put(&map, ".jpg", "") == 0);
+    assert(classify_checked(&c, "a.jpg", &result) == CLASSIFIER_ROUTE_INVALID_DESTINATION);
+    assert(result == NULL && *classify(&c, "a.jpg") == '\0');
+    assert(hashmap_put(&map, ".jpg", "Images/") == 0);
+    HashMap invalid = map;
+    invalid.size = invalid.capacity + 1;
+    classifier_init(&c, &invalid, fallback);
+    assert(classify_checked(&c, "a.jpg", &result) == CLASSIFIER_ROUTE_MAP_ERROR);
+    assert(result == NULL && classify(&c, "a.jpg") == fallback);
+    classifier_init(&c, NULL, fallback);
+    assert(classify_checked(&c, "a.jpg", &result) == CLASSIFIER_ROUTE_MAP_ERROR);
+    assert(result == NULL);
+    assert(classify_checked(&c, "plain", &result) == CLASSIFIER_ROUTE_FALLBACK);
+    assert(result == fallback);
+    classifier_init(&c, &map, fallback);
+    HashEntry saved = entry[0];
+    memset(entry[0].value, 'x', sizeof(entry[0].value));
+    assert(classify_checked(&c, "a.jpg", &result) == CLASSIFIER_ROUTE_MAP_ERROR);
+    assert(result == NULL && classify(&c, "a.jpg") == fallback);
+    entry[0] = saved;
+    assert(classify_checked(&c, "a.jpg", &result) == CLASSIFIER_ROUTE_FOUND);
+    assert(result == classify(&c, "a.jpg"));
+    classifier_init(&c, &map, NULL);
+    assert(classify_checked(&c, "plain", &result) == CLASSIFIER_ROUTE_INVALID_DESTINATION);
+    assert(result == NULL);
+    classifier_init(&c, &map, "");
+    assert(classify_checked(&c, "a.missing", &result) == CLASSIFIER_ROUTE_INVALID_DESTINATION);
+    assert(result == NULL);
+    puts("classifier_checked_route=PASS legacy_compatibility_preserved");
+}
+
 int main(void)
 {
     HashEntry entries[16];
@@ -158,6 +214,7 @@ int main(void)
     assert(map.size == 5);
     test_classifier_result_contract();
     test_classifier_protected_path();
+    test_classifier_checked_route();
     puts("classifier tests passed");
     return 0;
 }

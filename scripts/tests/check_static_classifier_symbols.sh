@@ -22,11 +22,11 @@ if ! awk '
     exit 1
 fi
 sort "$work/unsorted" > "$work/actual"
-printf '%s\n' classifier_init classify hashmap_get hashmap_init hashmap_put > "$work/expected"
+printf '%s\n' classifier_init classify classify_checked hashmap_get hashmap_init hashmap_lookup hashmap_put > "$work/expected"
 # Do not deduplicate: duplicate definitions are also a failure.
 if ! cmp -s "$work/expected" "$work/actual"; then
     echo "unexpected archive global definitions" >&2
     diff -u "$work/expected" "$work/actual" >&2 || :
     exit 1
 fi
-printf 'static_classifier_symbols=PASS definitions=5\n'
+printf 'static_classifier_symbols=PASS definitions=7\n'

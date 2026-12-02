@@ -123,29 +123,39 @@ int hashmap_put(HashMap *map, const char *key, const char *value)
     return -1;
 }
 
-const char *hashmap_get(HashMap *map, const char *key)
+HashMapLookupStatus hashmap_lookup(HashMap *map, const char *key,
+                                   const char **out)
 {
-    if (!valid_map(map) || key == NULL || key[0] == '\0' ||
+    if (!out)
+        return HASHMAP_LOOKUP_INVALID_OUTPUT;
+    *out = NULL;
+    if (!valid_map(map))
+        return HASHMAP_LOOKUP_INVALID_MAP;
+    if (key == NULL || key[0] == '\0' ||
         bounded_length(key, MAX_KEY_LEN) >= MAX_KEY_LEN)
-        return NULL;
+        return HASHMAP_LOOKUP_INVALID_KEY;
 
     size_t idx = (size_t)(hash_str(key) & (unsigned long)(map->capacity - 1));
-
     for (size_t i = 0; i < map->capacity; i++)
     {
         HashEntry *entry = &map->entries[idx];
-
         if (!entry->used)
-            return NULL;
-
+            return HASHMAP_LOOKUP_MISS;
         if (!valid_occupied_entry(entry))
-            return NULL;
-
+            return HASHMAP_LOOKUP_CORRUPT_ENTRY;
         if (strcmp(entry->key, key) == 0)
-            return entry->value;
-
+        {
+            *out = entry->value;
+            return HASHMAP_LOOKUP_FOUND;
+        }
         idx = (idx + 1) & (map->capacity - 1);
     }
+    return HASHMAP_LOOKUP_MISS;
+}
 
-    return NULL;
+const char *hashmap_get(HashMap *map, const char *key)
+{
+    const char *value = NULL;
+    (void)hashmap_lookup(map, key, &value);
+    return value;
 }

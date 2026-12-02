@@ -1676,9 +1676,10 @@
         444,
         445,
         446,
-        447
+        447,
+        448
       ],
-      "summary": "#447 exact head 13/13 plus watcher/worker/FCJ4 TSan PASS, identical merge tree, no review threads; integrated-main not independently verified. Candidate real batch scanner full-ring abandonment, exact FIFO/incomplete report/ownership and configuration/classifier full-map update, byte-identical rollback and recovery. Local build and candidate CI NOT RUN; scoped acceptance and key reachability review next.",
+      "summary": "#447 exact head 13/13 plus watcher/worker/FCJ4 TSan PASS, identical merge tree, no review threads; integrated-main not independently verified. PR #448 candidate real batch scanner full-ring abandonment, exact FIFO/incomplete report/ownership and configuration/classifier full-map update, byte-identical rollback and recovery. Local build and candidate CI NOT RUN; scoped acceptance and key reachability review next.",
       "last_merged_pr": 447,
       "last_merge_sha": "5e75feddcb8d39185abe0f151b37edf851216bb8",
       "tested_head_sha": "05ee5aede557914d5b8abda73ccf2f6ab8330aa4"

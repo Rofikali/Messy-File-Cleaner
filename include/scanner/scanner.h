@@ -15,7 +15,8 @@ typedef int (*event_handler_fn)(const char *path);
  * Returns 0 on complete success, or -1 on traversal/callback/cancellation.
  * Valid pre-cancelled requests fail with ECANCELED before opening the root.
  * Cancellation is cooperative: checked before root access, during traversal,
- * and before callback handoff. It cannot interrupt a running syscall/callback.
+ * before callback handoff and on successful directory EOF. It cannot
+ * interrupt a running syscall/callback or guarantee a wall-clock deadline.
  * Entry fstatat EINTR is retried at most three total attempts, checking
  * cancellation before each attempt and after final EINTR exhaustion;
  * cancellation observed there returns ECANCELED, otherwise exhausted EINTR
@@ -38,6 +39,9 @@ int fc_test_scanner_frame_growth_size(size_t current, size_t *next,
                                       size_t *bytes);
 /* Single-threaded test only: fail the next directory read at a given frame depth. */
 void fc_test_fail_scanner_read_at_depth(size_t depth, int error);
+/* Set stop at real successful EOF at this depth; caller owns signal until
+ * consumed or disarmed with NULL. Exclusive single-threaded fixture only. */
+void fc_test_cancel_scanner_at_eof(size_t depth, atomic_int *signal);
 /* Single-threaded test only: fail the next entry metadata lookup. */
 void fc_test_fail_next_scanner_stat(int error);
 /* Simulate an ancestor alias after successful real child identity validation. */

@@ -557,8 +557,84 @@ static void test_root_identity_retry(void)
     assert(count_open_fds() == baseline);
 }
 
+/* Trigger cancellation only after the real directory stream reports EOF. */
+static void test_eof_cancellation(void)
+{
+    char root[] = "/tmp/fc-scan-eof-XXXXXX";
+    assert(mkdtemp(root) != NULL);
+    size_t baseline = count_open_fds();
+    atomic_int stop;
+    atomic_init(&stop, 0);
+
+    found_count = 0;
+    fc_test_cancel_scanner_at_eof(1, &stop);
+    errno = 0;
+    assert(scan_directory(root, collect, &stop) == -1);
+    assert(errno == ECANCELED && atomic_load(&stop) == 1);
+    assert(found_count == 0 && count_open_fds() == baseline);
+    atomic_store(&stop, 0);
+    assert(scan_directory(root, collect, &stop) == 0);
+    assert(found_count == 0 && count_open_fds() == baseline);
+
+    char child[PATH_MAX], file[PATH_MAX];
+    int n = snprintf(child, sizeof child, "%s/child", root);
+    assert(n > 0 && (size_t)n < sizeof child);
+    assert(mkdir(child, 0700) == 0);
+    n = snprintf(file, sizeof file, "%s/fixture", child);
+    assert(n > 0 && (size_t)n < sizeof file);
+    write_file(file);
+    struct stat before, after;
+    assert(stat(file, &before) == 0);
+
+    for (size_t depth = 1; depth <= 2; ++depth)
+    {
+        found_count = 0;
+        atomic_store(&stop, 0);
+        fc_test_cancel_scanner_at_eof(depth, &stop);
+        errno = 0;
+        assert(scan_directory(root, collect, &stop) == -1);
+        assert(errno == ECANCELED && atomic_load(&stop) == 1);
+        assert(found_count == 1 && strcmp(found[0], file) == 0);
+        assert(count_open_fds() == baseline);
+        atomic_store(&stop, 0);
+        found_count = 0;
+        assert(scan_directory(root, collect, &stop) == 0);
+        assert(found_count == 1 && strcmp(found[0], file) == 0);
+        assert(count_open_fds() == baseline);
+    }
+
+    /* A previous metadata failure must still win over EOF cancellation. */
+    found_count = 0;
+    atomic_store(&stop, 0);
+    fc_test_fail_next_scanner_stat(EACCES);
+    fc_test_cancel_scanner_at_eof(1, &stop);
+    errno = 0;
+    assert(scan_directory(root, collect, &stop) == -1);
+    assert(errno == EACCES && atomic_load(&stop) == 1);
+    assert(found_count == 0 && count_open_fds() == baseline);
+    fc_test_cancel_scanner_at_eof(0, NULL);
+    atomic_store(&stop, 0);
+    assert(scan_directory(root, collect, &stop) == 0);
+    assert(found_count == 1 && strcmp(found[0], file) == 0);
+    assert(count_open_fds() == baseline);
+
+    assert(stat(file, &after) == 0);
+    assert(before.st_dev == after.st_dev && before.st_ino == after.st_ino);
+    assert(before.st_mode == after.st_mode && before.st_size == after.st_size);
+    FILE *fp = fopen(file, "r");
+    assert(fp != NULL);
+    char bytes[16];
+    assert(fgets(bytes, sizeof bytes, fp) != NULL);
+    assert(strcmp(bytes, "fixture\n") == 0 && fgetc(fp) == EOF);
+    assert(!ferror(fp) && fclose(fp) == 0);
+    assert(unlink(file) == 0 && rmdir(child) == 0 && rmdir(root) == 0);
+    assert(count_open_fds() == baseline);
+    puts("scanner_eof_cancel=PASS empty=1 root=1 nested=1 first_error=1 recovery=4 preserved=1");
+}
+
 int main(void)
 {
+    test_eof_cancellation();
     test_root_identity_retry();
     test_opened_identity_cancellation();
     test_opened_identity_retry();

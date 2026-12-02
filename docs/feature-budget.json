@@ -2,8 +2,8 @@
   "schema_version": 2,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-30",
-  "snapshot_main_sha": "aba0b1f35a070aba62a225cce9df28630e6411cc",
-  "active_feature_id": "SCANNER-ENTRY-CANCEL-FINAL-EINTR-01",
+  "snapshot_main_sha": "bd39f1dcd6c49c245b3ce7659935b306e477c374",
+  "active_feature_id": "SCANNER-EOF-CANCEL-01",
   "features": [
     {
       "id": "PERF-01",
@@ -1773,11 +1773,23 @@
     {
       "id": "SCANNER-ENTRY-CANCEL-FINAL-EINTR-01",
       "title": "Observe cancellation after final interrupted scanner entry metadata lookup",
-      "status": "ACTIVE",
+      "status": "DONE",
       "prs": [
         458
       ],
-      "summary": "PR #458 candidate: match opened-directory fstat bounded policy after third EINTR, preserve uncancelled EINTR and first-error semantics, extend exact-attempt/no-callback/fd-restoration/recovery test to third attempt. Candidate CI/local full build NOT RUN."
+      "summary": "#458 exact head 13/13 required PASS, identical tree, no review threads; C17 Release scanner_security PASS. Conditional TSan not returned and independent integrated-main CI unavailable. Scoped cancellation regression accepted.",
+      "last_merged_pr": 458,
+      "last_merge_sha": "bd39f1dcd6c49c245b3ce7659935b306e477c374",
+      "tested_head_sha": "d0007c9b820b7923f38bb627e9f98934d0d73638"
+    },
+    {
+      "id": "SCANNER-EOF-CANCEL-01",
+      "title": "Observe scanner cancellation at successful directory EOF",
+      "status": "ACTIVE",
+      "prs": [
+        459
+      ],
+      "summary": "PR #459 candidate: check stop after successful real readdir EOF, preserve first error and unwind; four deterministic fixture cases, callback counts, fd restoration, file identity/mode/size/content and recovery. Candidate CI/local full build NOT RUN."
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

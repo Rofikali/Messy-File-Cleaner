@@ -38,6 +38,8 @@ typedef struct
     atomic_int watcher_error;
     atomic_int stop_signal;
     atomic_int dry_run;
+    /* Zero by default; caller sets before start, immutable until all joins. */
+    int quiet_preview;
 
     Classifier classifier;
     Config cfg;

@@ -1690,8 +1690,10 @@
       "id": "FIXTURE-GENERATOR-JOIN-01",
       "title": "Preserve fixture generator resource ownership on unconfirmed thread join",
       "status": "ACTIVE",
-      "prs": [],
-      "summary": "Standalone generator fail-closed _Exit on unconfirmed join; preserve first error during partial startup; Linux linker fixture positive/partial startup/live join error, no post-failure cleanup/retry and ordinary target symbol isolation. Owner requested repository __pycache__/ ignore. Candidate CI/local test NOT RUN."
+      "prs": [
+        451
+      ],
+      "summary": "PR #451 candidate: Standalone generator fail-closed _Exit on unconfirmed join; preserve first error during partial startup; Linux linker fixture positive/partial startup/live join error, no post-failure cleanup/retry and ordinary target symbol isolation. Owner requested repository __pycache__/ ignore. Candidate CI/local test NOT RUN."
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

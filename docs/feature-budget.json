@@ -2,8 +2,8 @@
   "schema_version": 2,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-30",
-  "snapshot_main_sha": "3a953d3e1920a4ad12a0ae5187d9d317d52353c6",
-  "active_feature_id": "SCANNER-CHILD-OPEN-EINTR-01",
+  "snapshot_main_sha": "ed25a764ee7af3b9a4dbc7b21f20d4675c296e3a",
+  "active_feature_id": "SCANNER-ROOT-OPEN-EINTR-01",
   "features": [
     {
       "id": "PERF-01",
@@ -1797,11 +1797,23 @@
     {
       "id": "SCANNER-CHILD-OPEN-EINTR-01",
       "title": "Bound interrupted child directory acquisition",
-      "status": "ACTIVE",
+      "status": "DONE",
       "prs": [
         460
       ],
-      "summary": "PR #460 candidate: three-attempt child openat EINTR retry with cancellation, unchanged flags and post-open identity validation; exact-attempt/callback/fd/recovery and preservation tests, non-EINTR policy unchanged. Candidate CI/local full build NOT RUN."
+      "summary": "#460 exact head 13/13 required PASS, identical tree, no review threads; C17 Release scanner_security PASS. Conditional TSan not returned, independent integrated-main CI unavailable. Scoped child acquisition regression accepted.",
+      "last_merged_pr": 460,
+      "last_merge_sha": "ed25a764ee7af3b9a4dbc7b21f20d4675c296e3a",
+      "tested_head_sha": "563319f483ca38ccf2323a871ddf8378e1f0d284"
+    },
+    {
+      "id": "SCANNER-ROOT-OPEN-EINTR-01",
+      "title": "Bound interrupted root directory acquisition",
+      "status": "ACTIVE",
+      "prs": [
+        461
+      ],
+      "summary": "PR #461 candidate: three-attempt root open EINTR retry with cancellation, unchanged flags and fstat; pre-cancel, symlink/missing-root rejection, exact attempts, fd restoration and recovery. No ancestor pinning. Candidate CI/local full build NOT RUN."
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

@@ -62,6 +62,10 @@ static atomic_int *test_opened_stat_cancel_signal;
 static unsigned int test_root_stat_failures_remaining;
 static unsigned int test_root_stat_attempts;
 static int test_root_stat_error;
+static unsigned int test_root_open_failures_remaining;
+static unsigned int test_root_open_attempts;
+static int test_root_open_error;
+static atomic_int *test_root_open_cancel_signal;
 static atomic_int *test_root_stat_cancel_signal;
 static int test_frame_growths_before_failure = -1;
 static int test_child_open_error;
@@ -71,6 +75,26 @@ static unsigned int test_child_open_failures_remaining;
 static atomic_int *test_child_open_cancel_signal;
 static int test_stream_error;
 static int test_streams_before_failure;
+
+void fc_test_fail_scanner_root_open_times(unsigned int count, int error)
+{
+    test_root_open_failures_remaining = count;
+    test_root_open_error = count != 0 ? error : 0;
+    test_root_open_attempts = 0;
+    test_root_open_cancel_signal = NULL;
+}
+
+void fc_test_cancel_scanner_root_open_after(unsigned int interruptions,
+                                            atomic_int *stop_signal)
+{
+    fc_test_fail_scanner_root_open_times(interruptions, EINTR);
+    test_root_open_cancel_signal = interruptions != 0 ? stop_signal : NULL;
+}
+
+unsigned int fc_test_scanner_root_open_attempts(void)
+{
+    return test_root_open_attempts;
+}
 
 void fc_test_fail_scanner_stream_after(int successful_streams, int error)
 {
@@ -409,6 +433,49 @@ static int is_resource_exhaustion(int error)
     return error == EMFILE || error == ENFILE || error == ENOMEM;
 }
 
+static int open_root_directory(const char *path)
+{
+#ifdef FC_SCANNER_TESTING
+    ++test_root_open_attempts;
+    if (test_root_open_error != 0 && test_root_open_failures_remaining != 0)
+    {
+        errno = test_root_open_error;
+        if (--test_root_open_failures_remaining == 0)
+        {
+            test_root_open_error = 0;
+            if (test_root_open_cancel_signal)
+            {
+                atomic_store_explicit(test_root_open_cancel_signal, 1, memory_order_relaxed);
+                test_root_open_cancel_signal = NULL;
+            }
+        }
+        return -1;
+    }
+#endif
+    return open(path, O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
+}
+
+/* No descriptor exists on failed open; retry only EINTR using the same
+ * normalized pathname. This does not pin ancestor path components. */
+static int open_root_directory_retry(const char *path, const atomic_int *stop_signal)
+{
+    enum { MAX_ATTEMPTS = 3 };
+    for (int attempt = 0; attempt < MAX_ATTEMPTS; ++attempt)
+    {
+        if (stop_signal && atomic_load_explicit(stop_signal, memory_order_relaxed) != 0)
+        {
+            errno = ECANCELED;
+            return -1;
+        }
+        int fd = open_root_directory(path);
+        if (fd >= 0 || errno != EINTR)
+            return fd;
+    }
+    if (stop_signal && atomic_load_explicit(stop_signal, memory_order_relaxed) != 0)
+        errno = ECANCELED;
+    return -1;
+}
+
 static int open_child_directory(int parent_fd, const char *name)
 {
 #ifdef FC_SCANNER_TESTING
@@ -499,7 +566,7 @@ int scan_directory(const char *path, event_handler_fn handler,
     if (!root_path)
         return -1;
 
-    int root_fd = open(root_path, O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
+    int root_fd = open_root_directory_retry(root_path, stop_signal);
     if (root_fd < 0)
     {
         int saved_errno = errno;

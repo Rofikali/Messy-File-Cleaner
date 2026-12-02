@@ -33,6 +33,7 @@ typedef struct
     const char *config_path;
     int dry_run;
     int report_json;
+    int quiet_preview;
     int force;
     int mode_override;
     Mode mode;
@@ -115,8 +116,8 @@ static void print_metrics(const AppContext *app_ctx)
 static void print_usage(void)
 {
     fprintf(stderr,
-            "Usage: file-cleaner <root> [--config <file>] [--dry-run] [--once|--watch] [--workers <n>] [--force] [--report-json]\n"
-            "       file-cleaner --root <root> [--config <file>] [--dry-run] [--once|--watch] [--workers <n>] [--force] [--report-json]\n");
+            "Usage: file-cleaner <root> [--config <file>] [--dry-run] [--once|--watch] [--workers <n>] [--force] [--report-json] [--quiet-preview]\n"
+            "       file-cleaner --root <root> [--config <file>] [--dry-run] [--once|--watch] [--workers <n>] [--force] [--report-json] [--quiet-preview]\n");
 }
 
 static int parse_cli(int argc, char **argv, CliOptions *opts)
@@ -128,6 +129,7 @@ static int parse_cli(int argc, char **argv, CliOptions *opts)
     opts->config_path = "configs/default.conf";
     opts->dry_run = 0;
     opts->report_json = 0;
+    opts->quiet_preview = 0;
     opts->force = 0;
     opts->mode_override = 0;
     opts->mode = MODE_BATCH;
@@ -153,6 +155,8 @@ static int parse_cli(int argc, char **argv, CliOptions *opts)
             opts->dry_run = 1;
         else if (strcmp(argv[i], "--report-json") == 0)
             opts->report_json = 1;
+        else if (strcmp(argv[i], "--quiet-preview") == 0)
+            opts->quiet_preview = 1;
         else if (strcmp(argv[i], "--force") == 0)
             opts->force = 1;
         else if (strcmp(argv[i], "--once") == 0)
@@ -207,6 +211,13 @@ static int parse_cli(int argc, char **argv, CliOptions *opts)
     if (opts->report_json && (!opts->dry_run ||
                               (opts->mode_override && opts->mode != MODE_BATCH)))
         return -1;
+    /* Quiet mode is explicitly batch-only and must retain aggregate evidence. */
+    if (opts->quiet_preview && (!opts->dry_run || !opts->report_json ||
+                                !opts->mode_override || opts->mode != MODE_BATCH))
+    {
+        fputs("--quiet-preview requires --dry-run --once --report-json.\n", stderr);
+        return -1;
+    }
     return opts->root ? 0 : -1;
 }
 
@@ -557,6 +568,7 @@ int main(int argc, char *argv[])
     atomic_store(&ctx.active_workers, 0);
     atomic_store(&ctx.scanning_done, 0);
     atomic_store(&ctx.dry_run, opts.dry_run);
+    ctx.quiet_preview = opts.quiet_preview;
     init_metrics(&ctx);
 
     if (install_signal_handlers() != 0)

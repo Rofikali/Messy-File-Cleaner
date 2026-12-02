@@ -258,6 +258,8 @@ def main() -> int:
     parser.add_argument("--runs", type=int, default=20, help="Measured repetitions (default: 20)")
     parser.add_argument("--workers", type=int, default=2, help="Worker count (default: 2)")
     parser.add_argument("--diagnostics", action="store_true", help="Capture and print CLI stderr on failure")
+    parser.add_argument("--quiet-preview", action="store_true",
+                        help="Suppress only successful per-file preview diagnostics in the native CLI")
     parser.add_argument("--output", default="benchmark-results/cli-dry-run",
                         help="Output base path; writes .csv and .json")
     args = parser.parse_args()
@@ -306,6 +308,8 @@ def main() -> int:
 
         command = [str(binary), str(fixture_root), "--config", str(config),
                    "--dry-run", "--once", "--workers", str(args.workers), "--report-json"]
+        if args.quiet_preview:
+            command.append("--quiet-preview")
 
         def verify_checkpoint() -> None:
             verify_measurement_checkpoint(fixture_root, args.files, binary, config, fingerprints)
@@ -377,6 +381,7 @@ def main() -> int:
         "fixture_file_bytes": len(b"benchmark fixture\n"),
         "measured_runs": args.runs,
         "workers": args.workers,
+        "quiet_preview": args.quiet_preview,
         "warmup_runs": 2,
         "measurement_clock": "time.perf_counter_ns (monotonic)",
         "stdout_stderr": ("stdout aggregate report captured and validated; "
@@ -419,7 +424,8 @@ def main() -> int:
         "scope_note": (
             "Measures process startup plus recursive scan/classification in dry-run mode. "
             "It is not a disk-move benchmark; includes bounded aggregate report read/validation "
-            "and diagnostic formatting; stderr capture policy affects comparability. "
+            "and (unless quiet_preview is true) per-file diagnostic formatting; "
+            "quiet-preview and stderr capture policies affect comparability. "
             "Fixture checks are outside timed intervals."
         ),
     }

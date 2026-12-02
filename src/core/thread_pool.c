@@ -425,7 +425,8 @@ static void process_event(AppContext *ctx, const FileEvent *event)
         return;
     }
 
-    fc_log_preview(stderr, event->path, folder);
+    if (!ctx->quiet_preview)
+        fc_log_preview(stderr, event->path, folder);
     atomic_fetch_add(&ctx->metrics.dry_run_moves, 1);
 }
 

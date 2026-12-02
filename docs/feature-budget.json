@@ -1671,9 +1671,10 @@
       "status": "ACTIVE",
       "prs": [
         441,
-        442
+        442,
+        443
       ],
-      "summary": "#442 corrected exact head 13/13 plus worker/watcher TSan PASS; integrated main 13/13 PASS, identical tree, no review threads. Candidate checked worker routing, per-event drain, EIO and five real worker scenarios including recovery; actual PR number pending; local build NOT RUN.",
+      "summary": "#442 corrected exact head 13/13 plus worker/watcher TSan PASS; integrated main 13/13 PASS, identical tree, no review threads. Candidate checked worker routing, per-event drain, EIO and five real worker scenarios including recovery; PR #443 registered; candidate CI pending; local build NOT RUN.",
       "last_merged_pr": 442,
       "last_merge_sha": "aa334fefd375900803bf9dc44a390bfd2f38358e",
       "tested_head_sha": "951479e28aa75d1b3c2a791799bc88a41b65936d"

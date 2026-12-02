@@ -366,7 +366,7 @@ def main() -> int:
         "binary": str(binary),
         "binary_sha256": fingerprints["binary_sha256"],
         "config_sha256": fingerprints["config_sha256"],
-        "input_fingerprint_scope_note": "SHA-256 of executable and configuration before execution, after warm-up, after each measured run and at benchmark completion; detects changes at checkpoints, not concurrent modifications or provenance.",
+        "input_fingerprint_scope_note": "SHA-256 of executable and configuration before execution, after each warm-up, after each measured run and at benchmark completion; detects changes at checkpoints, not concurrent modifications or provenance.",
         "config": str(config),
         "files": args.files,
         "fixture_directories": fixture_directory_count,

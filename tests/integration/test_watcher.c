@@ -799,6 +799,152 @@ static void test_live_watcher_backpressure_cancellation(void)
     puts("watcher_live_backpressure_cancellation=PASS cases=2 fifo_and_fixture_preserved");
 }
 
+/* The real worker holds one dequeued fixture at the existing test gate.
+ * The watcher fills that freed slot, then encounters a full ring on the
+ * second real event. No controller queue access while either thread lives.
+ * Exercise both resume and cancel before releasing the consumer. */
+static void test_live_watcher_consumer_recovery(void)
+{
+    char root[] = "/tmp/fc-watch-recovery-XXXXXX";
+    assert(mkdtemp(root) != NULL);
+    char paths[3][256];
+    const char *names[] = {"first.txt", "pending.txt", "resumed.txt"};
+    for (size_t i = 0; i < 3; ++i)
+    {
+        int n = snprintf(paths[i], sizeof(paths[i]), "%s/%s", root, names[i]);
+        assert(n > 0 && (size_t)n < sizeof(paths[i]));
+    }
+    const size_t baseline = watcher_fd_count();
+    for (int cancel = 0; cancel <= 1; ++cancel)
+    {
+        assert(ctx.num_workers == 0);
+        assert(atomic_load(&ctx.active_workers) == 0);
+        fill_watcher_fixture_ring();
+        const unsigned long seen = atomic_load(&ctx.metrics.events_seen);
+        const unsigned long watched = atomic_load(&ctx.metrics.watcher_events);
+        const unsigned long queued = atomic_load(&ctx.metrics.events_enqueued);
+        const unsigned long waits = atomic_load(&ctx.metrics.queue_backpressure_waits);
+        const unsigned long dry = atomic_load(&ctx.metrics.dry_run_moves);
+        const unsigned long moved = atomic_load(&ctx.metrics.files_moved);
+        const unsigned long failures = atomic_load(&ctx.metrics.move_failures);
+        atomic_store(&ctx.running, 1);
+        atomic_store(&ctx.stop_signal, 0);
+        atomic_store(&ctx.watcher_error, 0);
+        atomic_store(&ctx.metrics.watcher_idle_polls, 0);
+        assert(atomic_load(&ctx.dry_run) == 1);
+        fc_test_pause_worker_before_process();
+        assert(start_workers(&ctx, 1) == 0);
+        assert(fc_test_wait_for_worker_pause(3000) == 0);
+        assert(atomic_load(&ctx.active_workers) == 1);
+        assert(atomic_load(&ctx.metrics.dry_run_moves) == dry);
+        assert(watcher_fd_count() == baseline + 1);
+
+        pthread_t watcher;
+        assert(pthread_create(&watcher, NULL, watcher_entry, root) == 0);
+        for (int wait = 0; wait < 3000 &&
+             atomic_load(&ctx.metrics.watcher_idle_polls) == 0 &&
+             atomic_load(&ctx.watcher_error) == 0; ++wait)
+            sleep_milliseconds(1);
+        assert(atomic_load(&ctx.watcher_error) == 0);
+        assert(atomic_load(&ctx.metrics.watcher_idle_polls) > 0);
+        assert(watcher_fd_count() == baseline + 2);
+        struct stat before[3], after;
+        int fd = open(paths[0], O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0600);
+        assert(fd >= 0 && write(fd, "keep", 4) == 4 && close(fd) == 0);
+        assert(lstat(paths[0], &before[0]) == 0);
+        for (int wait = 0; wait < 3000 &&
+             atomic_load(&ctx.metrics.events_enqueued) == queued &&
+             atomic_load(&ctx.watcher_error) == 0; ++wait)
+            sleep_milliseconds(1);
+        assert(atomic_load(&ctx.metrics.events_enqueued) == queued + 1);
+        assert(atomic_load(&ctx.metrics.queue_backpressure_waits) == waits);
+
+        fd = open(paths[1], O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0600);
+        assert(fd >= 0 && write(fd, "keep", 4) == 4 && close(fd) == 0);
+        assert(lstat(paths[1], &before[1]) == 0);
+        for (int wait = 0; wait < 3000 &&
+             atomic_load(&ctx.metrics.queue_backpressure_waits) == waits &&
+             atomic_load(&ctx.watcher_error) == 0; ++wait)
+            sleep_milliseconds(1);
+        assert(atomic_load(&ctx.metrics.queue_backpressure_waits) > waits);
+        assert(atomic_load(&ctx.metrics.events_enqueued) == queued + 1);
+        assert(atomic_load(&ctx.metrics.events_seen) == seen + 2);
+        assert(atomic_load(&ctx.metrics.dry_run_moves) == dry);
+        assert(atomic_load(&ctx.active_workers) == 1);
+        assert(atomic_load(&ctx.watcher_error) == 0);
+        assert(atomic_load(&ctx.worker_error) == 0);
+
+        if (cancel)
+        {
+            /* Stop intake first, while the pending record cannot fit. */
+            atomic_store(&ctx.stop_signal, 1);
+            assert(pthread_join(watcher, NULL) == 0);
+            assert(watcher_fd_count() == baseline + 1);
+            assert(atomic_load(&ctx.metrics.events_enqueued) == queued + 1);
+            fc_test_release_worker();
+        }
+        else
+        {
+            fc_test_release_worker();
+            const unsigned long target = dry + QUEUE_SIZE + 1UL;
+            for (int wait = 0; wait < 5000 &&
+                 atomic_load(&ctx.metrics.dry_run_moves) < target &&
+                 atomic_load(&ctx.worker_error) == 0 &&
+                 atomic_load(&ctx.watcher_error) == 0; ++wait)
+                sleep_milliseconds(1);
+            assert(atomic_load(&ctx.metrics.dry_run_moves) == target);
+            assert(atomic_load(&ctx.metrics.events_enqueued) == queued + 2);
+            /* An additional real event proves intake resumes after recovery. */
+            fd = open(paths[2], O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0600);
+            assert(fd >= 0 && write(fd, "keep", 4) == 4 && close(fd) == 0);
+            assert(lstat(paths[2], &before[2]) == 0);
+            for (int wait = 0; wait < 3000 &&
+                 atomic_load(&ctx.metrics.dry_run_moves) < target + 1 &&
+                 atomic_load(&ctx.worker_error) == 0 &&
+                 atomic_load(&ctx.watcher_error) == 0; ++wait)
+                sleep_milliseconds(1);
+            assert(atomic_load(&ctx.metrics.dry_run_moves) == target + 1);
+            atomic_store(&ctx.stop_signal, 1);
+            assert(pthread_join(watcher, NULL) == 0);
+            assert(watcher_fd_count() == baseline + 1);
+        }
+
+        /* Producers have joined; worker shutdown may now drain and close. */
+        assert(join_workers(&ctx) == 0);
+        const unsigned long admitted = cancel ? 1UL : 3UL;
+        const unsigned long observed = cancel ? 2UL : 3UL;
+        assert(atomic_load(&ctx.metrics.events_seen) == seen + observed);
+        assert(atomic_load(&ctx.metrics.watcher_events) == watched + observed);
+        assert(atomic_load(&ctx.metrics.events_enqueued) == queued + admitted);
+        assert(atomic_load(&ctx.metrics.dry_run_moves) == dry + QUEUE_SIZE - 1UL + admitted);
+        assert(atomic_load(&ctx.metrics.files_moved) == moved);
+        assert(atomic_load(&ctx.metrics.move_failures) == failures);
+        assert(atomic_load(&ctx.watcher_error) == 0);
+        assert(atomic_load(&ctx.worker_error) == 0);
+        assert(atomic_load(&ctx.active_workers) == 0);
+        assert(ctx.num_workers == 0 && ctx.efd[0] == -1);
+        assert(lf_is_empty(&ctx.queues[0]));
+        int expected_index = (int)((QUEUE_SIZE - 1UL + admitted) % QUEUE_SIZE);
+        assert(atomic_load(&ctx.queues[0].head) == expected_index);
+        assert(atomic_load(&ctx.queues[0].tail) == expected_index);
+        assert(watcher_fd_count() == baseline);
+        for (size_t i = 0; i < (cancel ? 2U : 3U); ++i)
+        {
+            char bytes[5] = {0};
+            fd = open(paths[i], O_RDONLY | O_CLOEXEC);
+            assert(fd >= 0 && read(fd, bytes, sizeof(bytes)) == 4);
+            assert(memcmp(bytes, "keep", 4) == 0 && close(fd) == 0);
+            assert(lstat(paths[i], &after) == 0);
+            assert(before[i].st_dev == after.st_dev && before[i].st_ino == after.st_ino);
+            assert(before[i].st_mode == after.st_mode && before[i].st_size == after.st_size);
+            assert(unlink(paths[i]) == 0);
+        }
+        atomic_store(&ctx.stop_signal, 0);
+    }
+    assert(rmdir(root) == 0 && watcher_fd_count() == baseline);
+    puts("watcher_live_consumer_recovery=PASS resume=1 cancel=1 exact_counts_and_indices");
+}
+
 int main(void)
 {
     test_bounded_watcher_read();
@@ -923,6 +1069,7 @@ int main(void)
     test_watcher_read_retry_lifecycle();
     test_watcher_backoff_cancellation();
     test_live_watcher_backpressure_cancellation();
+    test_live_watcher_consumer_recovery();
 
     puts("watcher integration tests passed");
     return 0;

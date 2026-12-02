@@ -1155,7 +1155,8 @@ int main(void) { return P_PIDFD == P_PID ? 1 : 0; }
   )
   target_include_directories(test_watcher PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
   target_link_libraries(test_watcher PRIVATE Threads::Threads)
-  target_compile_definitions(test_watcher PRIVATE FC_WATCHER_TESTING)
+  # Reuse the existing worker gate in this test executable only.
+  target_compile_definitions(test_watcher PRIVATE FC_WATCHER_TESTING FC_TESTING)
   target_compile_options(test_watcher PRIVATE -Wall -Wextra -Wpedantic -Wformat=2 -Wshadow -UNDEBUG)
   add_test(NAME watcher_integration COMMAND test_watcher)
   set_tests_properties(watcher_integration PROPERTIES TIMEOUT 30)

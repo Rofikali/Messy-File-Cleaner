@@ -17,7 +17,9 @@ typedef int (*event_handler_fn)(const char *path);
  * Cancellation is cooperative: checked before root access, during traversal,
  * and before callback handoff. It cannot interrupt a running syscall/callback.
  * Entry fstatat EINTR is retried at most three total attempts, checking
- * cancellation before each attempt; exhausted EINTR remains a scan error.
+ * cancellation before each attempt and after final EINTR exhaustion;
+ * cancellation observed there returns ECANCELED, otherwise exhausted EINTR
+ * remains a scan error.
  * Root and opened-child fstat use the same three-attempt limit on the owned fd,
  * without reopening the path or bypassing identity validation.
  * The first traversal/callback/cancellation failure is retained in errno;

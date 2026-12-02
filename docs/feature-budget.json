@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-30",
-  "snapshot_main_sha": "c1d35762bf88eab986cdcabc534b60df8d64118c",
+  "snapshot_main_sha": "84330a024f228f96fe44972f190469344f521b68",
   "active_feature_id": "WATCHER-BACKOFF-CANCEL-01",
   "features": [
     {
@@ -1645,10 +1645,10 @@
         435,
         436
       ],
-      "summary": "#435 exact-head 13/13 PASS, zero changed paths, no review threads, integrated C17 watcher_integration PASS; integrated main 13/13 PASS. Live real watcher/full-ring cancellation test candidate, no production changes. PR #436 registered; candidate CI pending; local build NOT RUN.",
-      "last_merged_pr": 435,
-      "last_merge_sha": "c1d35762bf88eab986cdcabc534b60df8d64118c",
-      "tested_head_sha": "baf4ed06311d0e03e0ce848ee0368681e34f5299"
+      "summary": "#436 exact head 13/13 PASS, identical merge tree, no review threads; integrated main initially pending. Candidate actual consumer gated saturation resume and cancellation/drain, exact aggregate counts and terminal indices. Actual PR number pending; local build NOT RUN.",
+      "last_merged_pr": 436,
+      "last_merge_sha": "84330a024f228f96fe44972f190469344f521b68",
+      "tested_head_sha": "b950cfd3ddac3e07bd7d1e8c3b2719486cbd7ed5"
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

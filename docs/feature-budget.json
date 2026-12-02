@@ -2,8 +2,8 @@
   "schema_version": 2,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-30",
-  "snapshot_main_sha": "ed25a764ee7af3b9a4dbc7b21f20d4675c296e3a",
-  "active_feature_id": "SCANNER-ROOT-OPEN-EINTR-01",
+  "snapshot_main_sha": "22c506491b6525d4a84aa33c2d3573ebdec509db",
+  "active_feature_id": "SCANNER-STREAM-ACQUIRE-EINTR-01",
   "features": [
     {
       "id": "PERF-01",
@@ -1809,11 +1809,23 @@
     {
       "id": "SCANNER-ROOT-OPEN-EINTR-01",
       "title": "Bound interrupted root directory acquisition",
-      "status": "ACTIVE",
+      "status": "DONE",
       "prs": [
         461
       ],
-      "summary": "PR #461 candidate: three-attempt root open EINTR retry with cancellation, unchanged flags and fstat; pre-cancel, symlink/missing-root rejection, exact attempts, fd restoration and recovery. No ancestor pinning. Candidate CI/local full build NOT RUN."
+      "summary": "#461 exact head 13/13 required PASS, identical tree, no review threads; C17 Release scanner_security PASS. Conditional TSan not returned, independent integrated-main CI unavailable. Scoped root acquisition regression accepted.",
+      "last_merged_pr": 461,
+      "last_merge_sha": "22c506491b6525d4a84aa33c2d3573ebdec509db",
+      "tested_head_sha": "16d4ddbf3d3251071f9444a0db849a05e10b6e3f"
+    },
+    {
+      "id": "SCANNER-STREAM-ACQUIRE-EINTR-01",
+      "title": "Bound interrupted directory stream acquisition",
+      "status": "ACTIVE",
+      "prs": [
+        462
+      ],
+      "summary": "PR #462 candidate: three-attempt fdopendir EINTR retry on same owned descriptor under GNU libc failure contract, cancellation, single ownership transfer, root/child fault tests and descriptor restoration; readdir/closedir unchanged. Candidate CI/local full build NOT RUN."
     }
   ],
   "completion_policy": "EVIDENCE_BASED"

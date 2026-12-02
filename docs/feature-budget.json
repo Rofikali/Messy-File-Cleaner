@@ -1675,9 +1675,10 @@
         443,
         444,
         445,
-        446
+        446,
+        447
       ],
-      "summary": "#446 corrected head 13/13 plus worker/watcher TSan PASS, identical merge tree, no review threads; integrated-main workflows not independently verified. Candidate actual watcher full-ring abandonment with FIFO and real batch scanner late admission with test-only linker wrappers and exact incomplete report/ownership. Local build and candidate CI NOT RUN; scanner saturation/configuration consistency next.",
+      "summary": "#446 corrected head 13/13 plus worker/watcher TSan PASS, identical merge tree, no review threads; integrated-main workflows not independently verified. PR #447 candidate actual watcher full-ring abandonment with FIFO and real batch scanner late admission with test-only linker wrappers and exact incomplete report/ownership. Local build and candidate CI NOT RUN; scanner saturation/configuration consistency next.",
       "last_merged_pr": 446,
       "last_merge_sha": "3c24da97798a0198b2723624d33cb0b6e825f031",
       "tested_head_sha": "877884771aa855f87514f76e3a863e45cf9a54c7"

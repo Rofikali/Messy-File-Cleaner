@@ -19,6 +19,11 @@ int start_watcher(const char *path, AppContext *ctx);
 
 #ifdef FC_WATCHER_TESTING
 #include <sys/types.h>
+/* Exclusive live fixture: pause after intake check, before queue publication.
+ * Arm only for the next desired event; release before joining the watcher. */
+void fc_test_pause_watcher_admission(void);
+int fc_test_watcher_admission_paused(void);
+void fc_test_release_watcher_admission(void);
 /* Exclusive test helper: synthetic EINTR around actual descriptor reads. */
 ssize_t fc_test_watcher_read_retry(int fd, void *buffer, size_t length,
                                    atomic_int *stop_signal,

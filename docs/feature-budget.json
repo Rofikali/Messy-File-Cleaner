@@ -1642,9 +1642,10 @@
       "title": "Recheck watcher cancellation and capacity after interrupted queue backoff",
       "status": "ACTIVE",
       "prs": [
-        435
+        435,
+        436
       ],
-      "summary": "#435 exact-head 13/13 PASS, zero changed paths, no review threads, integrated C17 watcher_integration PASS; remaining integrated checks initially pending. Live real watcher/full-ring cancellation test candidate, no production changes. Actual PR number pending; local build NOT RUN.",
+      "summary": "#435 exact-head 13/13 PASS, zero changed paths, no review threads, integrated C17 watcher_integration PASS; integrated main 13/13 PASS. Live real watcher/full-ring cancellation test candidate, no production changes. PR #436 registered; candidate CI pending; local build NOT RUN.",
       "last_merged_pr": 435,
       "last_merge_sha": "c1d35762bf88eab986cdcabc534b60df8d64118c",
       "tested_head_sha": "baf4ed06311d0e03e0ce848ee0368681e34f5299"

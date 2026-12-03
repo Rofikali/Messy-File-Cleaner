@@ -844,8 +844,107 @@ static void test_root_open_retry(void)
     puts("scanner_root_open_retry=PASS interruptions=0,1,2,3 cancel=1,2,3 pre_cancel=1 non_eintr=4 symlink=1 missing=1 recovery=4");
 }
 
+/* Real root/child streams, with failures injected before ownership transfer. */
+static void test_stream_acquisition_retry(void)
+{
+    char root[] = "/tmp/fc-scan-stream-retry-XXXXXX";
+    assert(mkdtemp(root) != NULL);
+    char child[PATH_MAX], path[PATH_MAX];
+    int n = snprintf(child, sizeof child, "%s/child", root);
+    assert(n > 0 && (size_t)n < sizeof child);
+    assert(mkdir(child, 0700) == 0);
+    n = snprintf(path, sizeof path, "%s/keep.txt", child);
+    assert(n > 0 && (size_t)n < sizeof path);
+    write_file(path);
+    const size_t baseline = count_open_fds();
+    struct stat before, after;
+    assert(stat(path, &before) == 0);
+    atomic_int stop;
+    atomic_init(&stop, 0);
+
+    for (int successful = 0; successful <= 1; ++successful)
+    {
+        for (unsigned int interruptions = 0; interruptions <= 3; ++interruptions)
+        {
+            found_count = 0;
+            fc_test_fail_scanner_stream_times(successful, interruptions, EINTR);
+            fc_test_fail_scanner_root_open_times(0, 0);
+            fc_test_fail_scanner_child_open_after(0, 0);
+            errno = 0;
+            int result = scan_directory(root, collect, NULL);
+            if (interruptions < 3)
+            {
+                assert(result == 0 && found_count == 1);
+                assert(strcmp(found[0], path) == 0);
+                assert(fc_test_scanner_stream_attempts() == 2U + interruptions);
+                assert(fc_test_scanner_child_open_attempts() == 1);
+            }
+            else
+            {
+                assert(result == -1 && errno == EINTR && found_count == 0);
+                assert(fc_test_scanner_stream_attempts() == (unsigned int)successful + 3U);
+                assert(fc_test_scanner_child_open_attempts() == (unsigned int)successful);
+            }
+            assert(fc_test_scanner_root_open_attempts() == 1);
+            assert(count_open_fds() == baseline);
+        }
+
+        for (unsigned int interruptions = 1; interruptions <= 3; ++interruptions)
+        {
+            found_count = 0;
+            atomic_store(&stop, 0);
+            fc_test_cancel_scanner_stream_after(successful, interruptions, &stop);
+            fc_test_fail_scanner_root_open_times(0, 0);
+            fc_test_fail_scanner_child_open_after(0, 0);
+            errno = 0;
+            assert(scan_directory(root, collect, &stop) == -1);
+            assert(errno == ECANCELED && atomic_load(&stop) == 1);
+            assert(found_count == 0);
+            assert(fc_test_scanner_stream_attempts() == (unsigned int)successful + interruptions);
+            assert(fc_test_scanner_root_open_attempts() == 1);
+            assert(fc_test_scanner_child_open_attempts() == (unsigned int)successful);
+            assert(count_open_fds() == baseline);
+
+            atomic_store(&stop, 0);
+            fc_test_fail_scanner_stream_times(0, 0, 0);
+            assert(scan_directory(root, collect, &stop) == 0);
+            assert(found_count == 1 && strcmp(found[0], path) == 0);
+            assert(fc_test_scanner_stream_attempts() == 2);
+            assert(count_open_fds() == baseline);
+        }
+
+        const int errors[] = {EACCES, EMFILE, ENOMEM, ENFILE};
+        for (size_t i = 0; i < sizeof errors / sizeof errors[0]; ++i)
+        {
+            found_count = 0;
+            fc_test_fail_scanner_stream_times(successful, 1, errors[i]);
+            errno = 0;
+            assert(scan_directory(root, collect, NULL) == -1 && errno == errors[i]);
+            assert(fc_test_scanner_stream_attempts() == (unsigned int)successful + 1U);
+            assert(found_count == 0 && count_open_fds() == baseline);
+        }
+
+        fc_test_fail_scanner_stream_times(0, 0, 0);
+        assert(scan_directory(root, collect, NULL) == 0);
+        assert(found_count == 1 && strcmp(found[0], path) == 0);
+        assert(fc_test_scanner_stream_attempts() == 2);
+        assert(count_open_fds() == baseline);
+    }
+    assert(stat(path, &after) == 0);
+    assert(before.st_dev == after.st_dev && before.st_ino == after.st_ino);
+    assert(before.st_mode == after.st_mode && before.st_size == after.st_size);
+    int fd = open(path, O_RDONLY | O_CLOEXEC);
+    char bytes[16] = {0};
+    assert(fd >= 0 && read(fd, bytes, sizeof bytes) == 8);
+    assert(memcmp(bytes, "fixture\n", 8) == 0 && close(fd) == 0);
+    assert(unlink(path) == 0 && rmdir(child) == 0 && rmdir(root) == 0);
+    assert(count_open_fds() == baseline);
+    puts("scanner_stream_retry=PASS depths=2 interruptions=0,1,2,3 cancel=1,2,3 non_eintr=8 recovery=8");
+}
+
 int main(void)
 {
+    test_stream_acquisition_retry();
     test_root_open_retry();
     test_child_open_retry();
     test_eof_cancellation();

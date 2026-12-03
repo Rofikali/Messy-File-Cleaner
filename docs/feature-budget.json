@@ -2,8 +2,8 @@
   "schema_version": 2,
   "repository": "Rofikali/Messy-File-Cleaner",
   "policy_effective_date": "2026-11-30",
-  "snapshot_main_sha": "22c506491b6525d4a84aa33c2d3573ebdec509db",
-  "active_feature_id": "SCANNER-STREAM-ACQUIRE-EINTR-01",
+  "snapshot_main_sha": "dd9e8367d2f0eeecdde3bd7bbce6525632e9f5c8",
+  "active_feature_id": "SCANNER-READDIR-CONTRACT-01",
   "features": [
     {
       "id": "PERF-01",
@@ -1821,11 +1821,21 @@
     {
       "id": "SCANNER-STREAM-ACQUIRE-EINTR-01",
       "title": "Bound interrupted directory stream acquisition",
-      "status": "ACTIVE",
+      "status": "DONE",
       "prs": [
         462
       ],
-      "summary": "PR #462 candidate: three-attempt fdopendir EINTR retry on same owned descriptor under GNU libc failure contract, cancellation, single ownership transfer, root/child fault tests and descriptor restoration; readdir/closedir unchanged. Candidate CI/local full build NOT RUN."
+      "summary": "#462 merged; 13/13 required PR jobs and four integrated main workflow families passed. Scoped fdopendir retry/cancellation and ownership regression accepted. No actual signal storm, hard deadline, readdir/closedir retry safety or speed claim.",
+      "last_merged_pr": 462,
+      "last_merge_sha": "dd9e8367d2f0eeecdde3bd7bbce6525632e9f5c8",
+      "tested_head_sha": "89fbb4c69d1a9b5bc580a332d871e57c49b99893"
+    },
+    {
+      "id": "SCANNER-READDIR-CONTRACT-01",
+      "title": "Characterize scanner readdir error and stream position contract",
+      "status": "ACTIVE",
+      "prs": [],
+      "summary": "Specification and source audit first: distinguish EOF, EINTR, other errors and cancellation, stream ownership and directory mutation. No retry or production behavior change until documented safe position/ownership semantics and deterministic regression evidence. No release or destructive activation."
     }
   ],
   "completion_policy": "EVIDENCE_BASED"
